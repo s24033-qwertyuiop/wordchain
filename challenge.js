@@ -1,0 +1,264 @@
+import { lookupDictionaryWord } from "./dictionary.js";
+
+const $ = id => document.getElementById(id);
+const POS_JA = { noun: "名詞", verb: "動詞", adjective: "形容詞", adverb: "副詞" };
+const POS_KEYS = Object.keys(POS_JA);
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+let state = null;
+let tick = null;
+let checking = false;
+let announcementTimer = null;
+
+const RESTRICTION_POOL = [
+  { family: "length", id: "len4", title: "4文字以上", detail: "4文字未満の単語は使用できません。", difficulty: "easy", weight: 6, min: 4 },
+  { family: "length", id: "len6", title: "6文字以上", detail: "6文字未満の単語は使用できません。", difficulty: "medium", weight: 4, min: 6 },
+  { family: "length", id: "len10", title: "10文字以上", detail: "10文字未満の単語は使用できません。", difficulty: "hard", weight: 2, min: 10 },
+  ...["t", "s", "e", "n", "r", "d", "y", "g"].map(letter => ({ family: "ending", id: `end-${letter}`, title: `「${letter.toUpperCase()}」で終わる単語は禁止`, detail: `最後の文字が ${letter.toUpperCase()} の単語は使用できません。`, difficulty: "medium", weight: 3, letter })),
+  ...POS_KEYS.map(pos => ({ family: `pos-${pos}`, id: `pos-${pos}`, title: `${POS_JA[pos]}は禁止`, detail: `${POS_JA[pos]}として使う単語は使用できません。別の品詞としても使える単語は、その品詞が許可されていれば使用できます。`, difficulty: pos === "verb" || pos === "noun" ? "hard" : "medium", weight: pos === "verb" || pos === "noun" ? 2 : 3, pos }))
+];
+
+function showScreen(id) {
+  ["homeScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"].forEach(screen => $(screen)?.classList.toggle("active", screen === id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function chooseWeighted(items) {
+  const total = items.reduce((sum, item) => sum + item.weight, 0);
+  let pick = Math.random() * total;
+  for (const item of items) { pick -= item.weight; if (pick <= 0) return item; }
+  return items[items.length - 1];
+}
+function nextRestrictionDelay(count) {
+  const ranges = count === 0 ? [45000, 65000] : count === 1 ? [35000, 50000] : count === 2 ? [28000, 42000] : count === 3 ? [22000, 34000] : [16000, 28000];
+  return ranges[0] + Math.random() * (ranges[1] - ranges[0]);
+}
+function getAvailableRestrictions() {
+  const usedFamilies = new Set(state.restrictions.map(item => item.family));
+  const endingCount = state.restrictions.filter(item => item.family === "ending").length;
+  const bannedPos = new Set(state.restrictions.filter(item => item.pos).map(item => item.pos));
+  return RESTRICTION_POOL.filter(item => {
+    if (usedFamilies.has(item.family)) return false;
+    if (item.family === "ending" && endingCount >= 3) return false;
+    if (item.pos && bannedPos.size >= 3) return false;
+    return true;
+  });
+}
+function scheduleRestriction() {
+  const candidates = getAvailableRestrictions();
+  if (!candidates.length) { state.nextRestriction = null; return; }
+  state.nextRestriction = chooseWeighted(candidates);
+  state.nextRestrictionAt = Date.now() + nextRestrictionDelay(state.restrictions.length);
+  renderRestrictionPreview();
+}
+function renderRestrictionPreview() {
+  const node = $("nextRestriction");
+  if (!state?.nextRestriction) { node.textContent = "追加される制限はありません"; return; }
+  node.textContent = `次の制限：${state.nextRestriction.title}（追加時刻は非公開）`;
+  node.className = `next-restriction ${state.nextRestriction.difficulty}`;
+}
+function renderRestrictions() {
+  const root = $("activeRestrictions");
+  if (!state.restrictions.length) {
+    root.innerHTML = '<span class="restriction-empty">まだ制限はありません</span>';
+    return;
+  }
+  root.innerHTML = state.restrictions.map((item, index) => {
+    const symbol = item.min ? String(item.min) : item.letter ? `×${item.letter.toUpperCase()}` : `×${POS_JA[item.pos][0]}`;
+    return `<button type="button" class="restriction-tile ${item.difficulty}" data-index="${index}" aria-label="${item.title}">${symbol}<span>${index + 1}</span></button>`;
+  }).join("");
+}
+function showAnnouncement(item) {
+  const layer = $("restrictionAnnouncement");
+  layer.textContent = `新しい制限：${item.title}`;
+  layer.className = `restriction-announcement show ${item.difficulty}`;
+  clearTimeout(announcementTimer);
+  announcementTimer = setTimeout(() => layer.classList.remove("show"), 2400);
+}
+function activateRestriction() {
+  if (!state.nextRestriction) return;
+  const item = state.nextRestriction;
+  state.restrictions.push(item);
+  showAnnouncement(item);
+  renderRestrictions();
+  scheduleRestriction();
+}
+function startChallenge() {
+  const seconds = Number($("challengeSeconds").value || 20);
+  const startLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  state = {
+    startedAt: Date.now(), deadline: Date.now() + seconds * 1000, seconds,
+    lastWord: "", requiredLetter: startLetter, usedWords: new Set(), usedLemmas: new Set(),
+    restrictions: [], score: 0, wordCount: 0, highestRarity: "なし", rarityRank: 0,
+    nextRestriction: null, nextRestrictionAt: 0, recentWords: [],
+    rarityCounts: { common: 0, uncommon: 0, rare: 0, ultra: 0 }
+  };
+  $("challengeCurrentWord").textContent = startLetter.toUpperCase();
+  $("challengeHint").textContent = `「${startLetter.toUpperCase()}」から始まる単語を入力`;
+  $("challengeInput").value = "";
+  $("challengeScore").textContent = "0";
+  $("challengeWordCount").textContent = "0";
+  $("challengeMessage").textContent = "最初の単語を入力しよう。";
+  $("challengeMessage").className = "notice good";
+  $("challengeInput").disabled = false;
+  $("challengeSubmit").disabled = false;
+  renderRestrictions();
+  scheduleRestriction();
+  renderChallengeClock();
+  showScreen("challengeGameScreen");
+  $("challengeInput").focus();
+  if (tick) clearInterval(tick);
+  tick = setInterval(updateChallenge, 200);
+}
+function updateChallenge() {
+  if (!state) return;
+  const now = Date.now();
+  const secondsLeft = Math.max(0, Math.ceil((state.deadline - now) / 1000));
+  $("challengeTimer").textContent = secondsLeft;
+  $("challengeTimer").classList.toggle("urgent", secondsLeft <= 5);
+  if (state.nextRestrictionAt && now >= state.nextRestrictionAt) activateRestriction();
+  if (secondsLeft <= 0 && !checking) finishChallenge();
+}
+function renderChallengeClock() {
+  $("challengeTimer").textContent = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+}
+function rarityFor(word) {
+  // wordfreqのZipfデータを追加したら、ここで実測値を参照する。
+  // 頻度が不明な語を「超レア」と誤判定しないため、現段階では倍率を付けない。
+  return { key: "common", label: "頻度データ未登録", multiplier: 1, score: null };
+}
+function checkRestrictions(word, entry) {
+  for (const item of state.restrictions) {
+    if (item.min && word.length < item.min) return `${item.title}の制限に違反しています。`;
+    if (item.letter && word.endsWith(item.letter)) return `${item.title}の制限に違反しています。`;
+  }
+  const bannedParts = new Set(state.restrictions.filter(item => item.pos).map(item => item.pos));
+  if (bannedParts.size) {
+    const parts = entry.parts || [];
+    // 品詞が複数ある単語は、禁止されていない品詞として使えるなら許可する。
+    if (parts.length && parts.every(part => bannedParts.has(part))) {
+      return `使用できる品詞がありません（${[...bannedParts].map(pos => POS_JA[pos]).join("・")}は禁止）。`;
+    }
+  }
+  return "";
+}
+function scoreFor(word, rarity) {
+  const lengthBonus = word.length >= 11 ? 15 : word.length >= 9 ? 12 : word.length >= 7 ? 8 : word.length >= 5 ? 6 : word.length >= 3 ? 4 : 2;
+  return Math.round(lengthBonus * rarity.multiplier);
+}
+async function submitChallengeWord() {
+  if (!state || checking) return;
+  const word = $("challengeInput").value.trim().toLowerCase();
+  if (!/^[a-z]{2,}$/.test(word)) { $("challengeInput").value = ""; setChallengeMessage("英字2文字以上で入力してください。", "bad"); return; }
+  if (word[0] !== state.requiredLetter) { $("challengeInput").value = ""; setChallengeMessage(`「${state.requiredLetter.toUpperCase()}」から始まる単語を入力してください。`, "bad"); return; }
+  if (state.usedWords.has(word)) { $("challengeInput").value = ""; setChallengeMessage("その単語はすでに使われています。", "bad"); return; }
+  checking = true;
+  $("challengeInput").value = "";
+  $("challengeInput").disabled = true;
+  $("challengeSubmit").disabled = true;
+  setChallengeMessage("辞書で確認しています…", "");
+  try {
+    const entry = await lookupDictionaryWord(word);
+    if (Date.now() >= state.deadline) {
+      finishChallenge();
+      return;
+    }
+    const restrictionError = checkRestrictions(word, entry);
+    if (restrictionError) throw new Error(restrictionError);
+    if (state.usedLemmas.has(entry.lemma)) throw new Error(`同じ原形（${entry.lemma}）の単語はすでに使われています。`);
+    const rarity = rarityFor(word);
+    const points = scoreFor(word, rarity);
+    state.usedWords.add(word);
+    state.usedLemmas.add(entry.lemma);
+    state.lastWord = word;
+    state.requiredLetter = word.slice(-1);
+    state.score += points;
+    state.wordCount += 1;
+    state.rarityCounts[rarity.key] += 1;
+    state.recentWords.unshift({ word, japanese: entry.japanese, points });
+    state.recentWords = state.recentWords.slice(0, 8);
+    state.deadline = Date.now() + state.seconds * 1000;
+    $("challengeCurrentWord").textContent = word;
+    $("challengeHint").textContent = `次は「${state.requiredLetter.toUpperCase()}」から始まる単語`;
+    $("challengeScore").textContent = state.score;
+    $("challengeWordCount").textContent = state.wordCount;
+    const translation = entry.japanese ? ` — ${entry.japanese}` : " — 日本語訳なし";
+    setChallengeMessage(`正解！ ${word}${translation}　+${points} pt`, "good");
+    if (entry.sourceUrl && /^https:\/\//i.test(entry.sourceUrl)) {
+      const sourceLink = document.createElement("a");
+      sourceLink.href = entry.sourceUrl;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener noreferrer";
+      sourceLink.textContent = " Wiktionaryの出典";
+      sourceLink.className = "dictionary-source-link";
+      $("challengeMessage").append(sourceLink);
+    }
+    renderRecentWords();
+    renderChallengeClock();
+  } catch (error) {
+    setChallengeMessage(error.message || "判定に失敗しました。", "bad");
+  } finally {
+    checking = false;
+    if (state && $("challengeGameScreen").classList.contains("active")) {
+      $("challengeInput").disabled = false;
+      $("challengeSubmit").disabled = false;
+      $("challengeInput").focus();
+    }
+  }
+}
+function setChallengeMessage(message, kind) {
+  $("challengeMessage").textContent = message;
+  $("challengeMessage").className = `notice ${kind}`.trim();
+}
+function renderRecentWords() {
+  $("challengeHistory").innerHTML = state.recentWords.map(item => `<div class="history-row"><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")}</span><b>+${item.points}</b></div>`).join("") || '<span class="restriction-empty">まだありません</span>';
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+}
+function finishChallenge() {
+  if (!state) return;
+  if (tick) clearInterval(tick);
+  tick = null;
+  const duration = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
+  $("challengeResultScore").textContent = `${state.score} pt`;
+  $("challengeResultWords").textContent = state.wordCount;
+  $("challengeResultDuration").textContent = `${Math.floor(duration / 60)}分${duration % 60}秒`;
+  $("challengeResultRestrictions").textContent = state.restrictions.length;
+  $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
+  $("challengeResultRarity").textContent = "頻度データ未接続";
+  showScreen("challengeResultScreen");
+  state = null;
+}
+function confirmLeaveChallenge() {
+  if (!state) { showScreen("homeScreen"); return; }
+  if (!confirm("Challengeを終了してホームに戻りますか？今回の結果は保存されません。")) return;
+  if (tick) clearInterval(tick);
+  tick = null;
+  state = null;
+  showScreen("homeScreen");
+}
+function initChallenge() {
+  $("openChallenge").addEventListener("click", () => showScreen("challengeSetupScreen"));
+  $("challengeBack").addEventListener("click", () => showScreen("homeScreen"));
+  $("challengeStart").addEventListener("click", startChallenge);
+  $("challengeSubmit").addEventListener("click", submitChallengeWord);
+  $("challengeInput").addEventListener("keydown", event => { if (event.key === "Enter") submitChallengeWord(); });
+  $("challengeLeave").addEventListener("click", confirmLeaveChallenge);
+  $("challengeRetry").addEventListener("click", startChallenge);
+  $("challengeResultHome").addEventListener("click", () => { state = null; showScreen("homeScreen"); });
+  $("activeRestrictions").addEventListener("click", event => {
+    const button = event.target.closest("button[data-index]");
+    if (!button || !state) return;
+    const item = state.restrictions[Number(button.dataset.index)];
+    if (item) alert(`${item.title}\n\n${item.detail}`);
+  });
+  document.addEventListener("keydown", event => {
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+    if (state && !typing && event.code === "Space" && $("challengeGameScreen").classList.contains("active")) {
+      event.preventDefault(); $("challengeInput").focus();
+    }
+    if (event.key === "Escape" && state && $("challengeGameScreen").classList.contains("active")) confirmLeaveChallenge();
+  });
+}
+
+initChallenge();

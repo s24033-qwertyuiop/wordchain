@@ -54,7 +54,7 @@
           <div class="section-kicker">HOW TO PLAY</div>
           <h3>遊び方</h3>
           <ol class="how-list"><li><span>01</span><div><strong>ルームを作成</strong><small>友達にコードを共有しよう。</small></div></li><li><span>02</span><div><strong>英単語をつなぐ</strong><small>前の単語の最後の文字からスタート。</small></div></li><li><span>03</span><div><strong>勝利を目指す</strong><small>時間内に正しい単語を入力しよう。</small></div></li></ol>
-          <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div>
+          <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div><button class="secondary-button challenge-open-button" id="openChallenge" type="button">CHALLENGE MODE　→<small>1人で制限に挑戦</small></button>
         </aside>
       </div>
       <div class="home-footer"><span>WORD CHAIN</span><span>THINK FAST. CONNECT WORDS.</span></div>
@@ -87,6 +87,42 @@
     <section class="screen" id="resultScreen">
       <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
     </section>
+
+    <!-- CHALLENGE SETUP -->
+    <section class="screen" id="challengeSetupScreen">
+      <div class="screen-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><h1>Challenge<span class="heading-period">.</span></h1><p>時間とともに制限が増えていく1人用モード。</p></div><button class="text-button" id="challengeBack" type="button">← ホームへ戻る</button></div>
+      <section class="surface challenge-setup-card">
+        <div class="section-kicker">GAME SETTINGS</div><h2>制限時間</h2>
+        <p>1単語ごとの入力時間。正解するとタイマーがリセットされます。</p>
+        <select id="challengeSeconds" aria-label="1単語ごとの制限時間"><option value="15">15秒</option><option value="20" selected>20秒</option><option value="30">30秒</option><option value="45">45秒</option></select>
+        <div class="challenge-rules-intro"><strong>CHALLENGE RULES</strong><ul><li>最初は制限なし。時間経過で新しい制限が追加されます。</li><li>次に追加される制限名は事前に表示されます。</li><li>追加された制限はゲーム終了まで累積します。</li><li>不正解や制限違反はゲーム終了にならず、再入力できます。</li></ul></div>
+        <button class="primary-button full-button" id="challengeStart" type="button">チャレンジ開始 <b>→</b></button>
+      </section>
+    </section>
+
+    <!-- CHALLENGE GAME -->
+    <section class="screen" id="challengeGameScreen">
+      <div class="game-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><div class="turn-line">SCORE <strong id="challengeScore">0</strong> PT　/　WORDS <strong id="challengeWordCount">0</strong></div></div><div class="timer-box"><span>TIME LEFT</span><strong class="timer" id="challengeTimer">--</strong></div></div>
+      <section class="surface challenge-play-card">
+        <div class="word-caption">CURRENT WORD</div><div class="word-display" id="challengeCurrentWord">A</div><div class="next-hint" id="challengeHint">「A」から始まる単語を入力</div>
+        <div class="word-entry challenge-word-entry"><label for="challengeInput">YOUR WORD</label><div class="word-input-row"><input id="challengeInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="challengeSubmit" type="button">送信 <b>→</b></button></div><div id="challengeMessage" class="notice good">最初の単語を入力しよう。</div><p class="input-caption">Space：入力欄へ移動　/　Enter：回答　/　Esc：終了確認</p></div>
+      </section>
+      <div class="surface challenge-restrictions-card"><div class="section-kicker">UPCOMING RESTRICTION</div><div id="nextRestriction" class="next-restriction">次の制限を準備中...</div><div class="section-kicker active-restrictions-heading">ACTIVE RESTRICTIONS</div><div id="activeRestrictions" class="active-restrictions"><span class="restriction-empty">まだ制限はありません</span></div></div>
+      <section class="surface challenge-history-card"><div class="section-kicker">RECENT WORDS</div><div id="challengeHistory" class="challenge-history"><span class="restriction-empty">まだありません</span></div></section>
+      <button class="text-button game-home-button" id="challengeLeave" type="button">← チャレンジを終了</button>
+      <div id="restrictionAnnouncement" class="restriction-announcement" aria-live="assertive"></div>
+    </section>
+
+    <!-- CHALLENGE RESULT -->
+    <section class="screen" id="challengeResultScreen">
+      <div class="result-wrap surface challenge-result-wrap"><div class="result-symbol">✦</div><span class="eyebrow">CHALLENGE COMPLETE</span><h1>Time's up<span class="heading-period">.</span></h1>
+        <div class="challenge-result-grid"><div><small>TOTAL SCORE</small><strong id="challengeResultScore">0 pt</strong></div><div><small>WORDS</small><strong id="challengeResultWords">0</strong></div><div><small>PLAY TIME</small><strong id="challengeResultDuration">0分0秒</strong></div><div><small>RESTRICTIONS</small><strong id="challengeResultRestrictions">0</strong></div></div>
+        <div class="section-kicker result-kicker">FINAL RESTRICTIONS</div><ul id="challengeResultList" class="challenge-result-list"></ul>
+        <p class="result-summary" id="challengeResultRarity">レア度データ</p>
+        <button class="primary-button full-button" id="challengeRetry" type="button">もう一度挑戦 <b>↻</b></button><button class="secondary-button full-button challenge-home-result" id="challengeResultHome" type="button">モード選択へ戻る</button>
+      </div>
+    </section>
+
     <button class="chat-fab hidden" id="chatToggle" type="button" aria-label="チャットを開く">CHAT <span id="chatUnread" class="chat-unread hidden">•</span></button>
     <aside class="chat-drawer" id="chatDrawer" aria-label="チャットとリアクション" aria-hidden="true">
       <div class="chat-header"><div><div class="section-kicker">ROOM SOCIAL</div><strong>Chat & Reactions</strong></div><button class="chat-close" id="chatClose" type="button" aria-label="閉じる">×</button></div>
@@ -98,7 +134,7 @@
       <p class="chat-footnote">チャットでは個人情報を送らないでください。</p>
     </aside>
     <div class="reaction-floats" id="reactionFloats" aria-live="polite"></div>
-    <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span></footer>
+    <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
 </body>
 </html>

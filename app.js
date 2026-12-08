@@ -1,7 +1,9 @@
 import { connectSupabase, getSupabaseClient, rpc } from "./supabase.js";
+import { lookupDictionaryWord } from "./dictionary.js";
+import "./challenge.js";
 
 const $ = (id) => document.getElementById(id);
-const screens = ["homeScreen", "lobbyScreen", "gameScreen", "resultScreen"];
+const screens = ["homeScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"];
 let room = null;
 let poller = null;
 let timerTicker = null;
@@ -225,26 +227,36 @@ async function submitWord() {
   busy = true;
   $("submitWord").disabled = true;
   setNotice("wordMessage", "辞書で単語を確認しています…");
+  let finalNotice = "";
+  let finalNoticeKind = "";
+  let finalSourceUrl = "";
   try {
-    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
-    if (!response.ok) throw new Error("辞書に見つからない単語です。別の単語を入力してください。");
-    const entries = await response.json();
-    if (!Array.isArray(entries) || !entries.length) throw new Error("辞書に見つからない単語です。");
+    const dictionaryEntry = await lookupDictionaryWord(word);
     room = await rpc("wc_word", { p_id: room.id, p_pid: playerId, p_word: word });
     $("wordInput").value = "";
-    let japanese = "";
-    try {
-      const translation = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ja`);
-      const data = await translation.json();
-      japanese = data?.responseData?.translatedText || "";
-    } catch (_) { /* 翻訳に失敗してもゲーム進行は継続 */ }
-    setNotice("wordMessage", `正解！ ${word}${japanese ? ` — ${japanese}` : ""}`, "good");
+    const japanese = dictionaryEntry.japanese || "";
+    finalNotice = `正解！ ${word}${japanese ? ` — ${japanese}` : " — 日本語訳なし"}`;
+    finalNoticeKind = "good";
+    finalSourceUrl = dictionaryEntry.sourceUrl || "";
     render();
   } catch (error) {
-    setNotice("wordMessage", error.message || "送信に失敗しました。", "bad");
+    finalNotice = error.message || "送信に失敗しました。";
+    finalNoticeKind = "bad";
   } finally {
     busy = false;
     render();
+    if (finalNotice) {
+      setNotice("wordMessage", finalNotice, finalNoticeKind);
+      if (finalSourceUrl && /^https:\/\//i.test(finalSourceUrl)) {
+        const sourceLink = document.createElement("a");
+        sourceLink.href = finalSourceUrl;
+        sourceLink.target = "_blank";
+        sourceLink.rel = "noopener noreferrer";
+        sourceLink.textContent = " Wiktionaryの出典";
+        sourceLink.className = "dictionary-source-link";
+        $("wordMessage").append(sourceLink);
+      }
+    }
   }
 }
 
@@ -366,6 +378,9 @@ document.addEventListener("keydown", event => {
   if (!typing && event.key.toLowerCase() === "c" && room) {
     event.preventDefault();
     $("chatDrawer").classList.contains("open") ? closeChat() : openChat();
+  }
+  if (!typing && event.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn()) {
+    event.preventDefault(); $("wordInput").focus();
   }
   if (event.key === "Escape") closeChat();
 });
