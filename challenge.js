@@ -122,7 +122,6 @@ function renderChallengeClock() {
   $("challengeTimer").textContent = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
 }
 
-// 文字希少度・語長・日本語訳の有無から単語のレア度と倍率を算出
 function rarityFor(word, entry) {
   const rareChars = (word.match(/[qzxjkv]/g) || []).length;
   const hasJa = Boolean(entry?.japanese);
