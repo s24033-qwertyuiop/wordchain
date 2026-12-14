@@ -11,6 +11,8 @@ let busy = false;
 let connected = false;
 let chatPoller = null;
 let lastReactionId = null;
+let lastChatId = null;
+let usedLemmas = new Set();
 const allowedReactions = ["👍", "🔥", "😂", "👏", "😮", "❤️", "😭", "🎉"];
 
 const playerId = (() => {
@@ -47,6 +49,16 @@ function players() { return room?.game_state?.players || []; }
 function currentPlayer() { return players()[room?.game_state?.turnIndex]; }
 function isMyTurn() { return room?.status === "playing" && currentPlayer()?.id === playerId; }
 function modeName() { return room?.mode === "score" ? "SCORE MODE" : "SURVIVAL MODE"; }
+
+function speakWord(word) {
+  if (!word || word === "START" || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(word);
+  utter.lang = "en-US";
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+}
+
 function stopLoops() {
   if (poller) clearInterval(poller);
   if (timerTicker) clearInterval(timerTicker);
@@ -61,6 +73,9 @@ function escapeHtml(value) {
 
 async function boot() {
   setTheme(localStorage.getItem("wc_theme") || "dark");
+  const savedName = localStorage.getItem("wc_player_name");
+  if (savedName) $("player").value = savedName;
+
   try {
     await connectSupabase();
     connected = true;
@@ -75,6 +90,7 @@ async function boot() {
 
 async function createRoom() {
   if (!connected) return;
+  localStorage.setItem("wc_player_name", playerName());
   $("create").disabled = true;
   try {
     const code = Array.from({ length: 6 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[Math.floor(Math.random() * 36)]).join("");
@@ -92,6 +108,7 @@ async function createRoom() {
 
 async function joinRoom() {
   if (!connected) return;
+  localStorage.setItem("wc_player_name", playerName());
   $("join").disabled = true;
   try {
     const code = $("roomcode").value.trim().toUpperCase();
@@ -108,6 +125,7 @@ async function joinRoom() {
 
 function enterRoom(data) {
   room = data;
+  usedLemmas = new Set(room?.game_state?.usedWords || []);
   render();
   showRoomScreen();
   stopLoops();
@@ -116,6 +134,7 @@ function enterRoom(data) {
   startChatPolling();
   $("chatToggle").classList.remove("hidden");
 }
+
 function showRoomScreen() {
   if (!room) return;
   if (room.status === "finished") showScreen("resultScreen");
@@ -130,7 +149,11 @@ async function refreshRoom() {
     if (fresh.status === "playing" && Number(fresh.game_state?.deadline || 0) <= Date.now()) {
       fresh = await rpc("wc_timeout", { p_id: room.id });
     }
+    const prevWord = room.game_state?.lastWord;
     room = fresh;
+    if (room.game_state?.lastWord && room.game_state.lastWord !== prevWord) {
+      usedLemmas.add(room.game_state.lastWord.toLowerCase());
+    }
     render();
     showRoomScreen();
   } catch (error) {
@@ -155,7 +178,7 @@ function render() {
   if (!room) return;
   const list = players();
   $("lobbyCode").textContent = room.id;
-  $("lobbyInfo").textContent = `${modeName()}　/　${room.time_limit} SEC　/　MAX ${room.max_players}`;
+  $("lobbyInfo").textContent = `${modeName()} / ${room.time_limit} SEC / MAX ${room.max_players}`;
   $("playerCount").textContent = `${list.length}/${room.max_players} PLAYERS`;
   $("lobbyPlayers").innerHTML = list.map((p, i) => playerMarkup(p, i)).join("");
   $("start").disabled = room.host_id !== playerId || list.length < 2 || room.status !== "lobby";
@@ -164,10 +187,22 @@ function render() {
 
   $("gameMode").textContent = modeName();
   $("turnCount").textContent = room.game_state?.turnCount || 1;
-  $("lastWord").textContent = room.game_state?.lastWord || "START";
+  const currentWord = room.game_state?.lastWord || "START";
+  $("lastWord").textContent = currentWord;
+  $("speakWordBtn")?.classList.toggle("hidden", currentWord === "START");
+
   $("nextHint").textContent = room.game_state?.lastWord
     ? `次の単語は「${room.game_state.lastWord.slice(-1).toUpperCase()}」から始まります。`
     : "最初の単語を入力してください。";
+
+  // 使用済み単語の履歴チップ表示
+  const usedList = room.game_state?.usedWords || [];
+  if ($("multiHistory")) {
+    $("multiHistory").innerHTML = usedList.length
+      ? usedList.slice(-12).reverse().map(w => `<span class="word-chip">${escapeHtml(w)}</span>`).join("")
+      : '<span class="restriction-empty">まだ単語はありません</span>';
+  }
+
   $("gamePlayers").innerHTML = list.map((p, i) => playerMarkup(p, i, true)).join("");
   $("gamePlayerCount").textContent = list.length;
   $("wordArea").classList.toggle("hidden", room.status !== "playing");
@@ -188,7 +223,7 @@ function renderResult(list) {
   $("resultSummary").textContent = room.mode === "survival"
     ? `勝者：${winner?.name || "—"}`
     : `最高得点：${winner?.name || "—"}（${winner?.score || 0} pt）`;
-  $("resultPlayers").innerHTML = sorted.map((p, i) => `<div class="player-row"><span class="player-name">${i + 1}位　${escapeHtml(p.name)}${p.id === playerId ? "（あなた）" : ""}</span><span class="player-meta">${room.mode === "score" ? `${Number(p.score || 0)} pt` : p.alive === false ? "OUT" : "WINNER"}</span></div>`).join("");
+  $("resultPlayers").innerHTML = sorted.map((p, i) => `<div class="player-row"><span class="player-name">${i + 1}位 ${escapeHtml(p.name)}${p.id === playerId ? "（あなた）" : ""}</span><span class="player-meta">${room.mode === "score" ? `${Number(p.score || 0)} pt` : p.alive === false ? "OUT" : "WINNER"}</span></div>`).join("");
 }
 
 function renderTimer() {
@@ -206,6 +241,7 @@ async function startGame() {
   if (!room) return;
   $("start").disabled = true;
   try {
+    usedLemmas.clear();
     room = await rpc("wc_start", { p_id: room.id, p_pid: playerId });
     render();
     showScreen("gameScreen");
@@ -232,7 +268,12 @@ async function submitWord() {
   let finalSourceUrl = "";
   try {
     const dictionaryEntry = await lookupDictionaryWord(word);
+    if (usedLemmas.has(dictionaryEntry.lemma) && dictionaryEntry.lemma !== word) {
+      throw new Error(`同じ原形（${dictionaryEntry.lemma}）の単語がすでに使われています。`);
+    }
     room = await rpc("wc_word", { p_id: room.id, p_pid: playerId, p_word: word });
+    usedLemmas.add(word);
+    usedLemmas.add(dictionaryEntry.lemma);
     $("wordInput").value = "";
     const japanese = dictionaryEntry.japanese || "";
     finalNotice = `正解！ ${word}${japanese ? ` — ${japanese}` : " — 日本語訳なし"}`;
@@ -265,12 +306,12 @@ function goHome() {
   stopLoops();
   room = null;
   busy = false;
+  usedLemmas.clear();
   $("chatToggle").classList.add("hidden");
   closeChat();
   $("entryMessage").textContent = "";
   showScreen("homeScreen");
 }
-
 
 async function loadChat() {
   if (!room || !connected) return;
@@ -282,9 +323,17 @@ async function loadChat() {
     feed.innerHTML = '<p class="chat-empty">メッセージはまだありません。</p>';
     return;
   }
+  const newest = data[data.length - 1];
+  const isDrawerOpen = $("chatDrawer").classList.contains("open");
+  if (lastChatId && newest.id !== lastChatId && newest.player_id !== playerId && !isDrawerOpen) {
+    $("chatUnread").classList.remove("hidden");
+  }
+  lastChatId = newest.id;
+
   feed.innerHTML = data.map(item => `<article class="chat-message ${item.player_id === playerId ? "mine" : ""}"><div class="chat-author">${escapeHtml(item.player_name || "Player")}</div><div class="chat-text">${escapeHtml(item.message)}</div><div class="chat-time">${new Date(item.created_at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}</div></article>`).join("");
   feed.scrollTop = feed.scrollHeight;
 }
+
 async function loadReactions() {
   if (!room || !connected) return;
   const client = getSupabaseClient();
@@ -292,9 +341,10 @@ async function loadReactions() {
   if (error) throw error;
   if (!data?.length) return;
   const newest = data[0];
-  if (lastReactionId && newest.id !== lastReactionId) showReaction(newest);
+  if (lastReactionId && newest.id !== lastReactionId && newest.player_id !== playerId) showReaction(newest);
   lastReactionId = newest.id;
 }
+
 function showReaction(item) {
   const node = document.createElement("div");
   node.className = "reaction-pop";
@@ -302,9 +352,11 @@ function showReaction(item) {
   $("reactionFloats").appendChild(node);
   setTimeout(() => node.remove(), 2300);
 }
+
 function startChatPolling() {
   if (chatPoller) clearInterval(chatPoller);
   lastReactionId = null;
+  lastChatId = null;
   const update = async () => {
     try { await loadChat(); await loadReactions(); }
     catch (error) { console.warn("Chat sync:", error.message); }
@@ -312,6 +364,7 @@ function startChatPolling() {
   update();
   chatPoller = setInterval(update, 2500);
 }
+
 function openChat() {
   $("chatDrawer").classList.add("open");
   $("chatDrawer").setAttribute("aria-hidden", "false");
@@ -322,6 +375,7 @@ function closeChat() {
   $("chatDrawer").classList.remove("open");
   $("chatDrawer").setAttribute("aria-hidden", "true");
 }
+
 async function sendChat(event) {
   event.preventDefault();
   const message = $("chatInput").value.trim();
@@ -338,6 +392,7 @@ async function sendChat(event) {
     $("chatInput").placeholder = "送信できませんでした";
   } finally { $("chatInput").disabled = false; $("chatInput").focus(); }
 }
+
 async function sendReaction(emoji) {
   if (!room || !allowedReactions.includes(emoji)) return;
   const client = getSupabaseClient();
@@ -362,6 +417,7 @@ $("roomcode").addEventListener("input", () => { $("roomcode").value = $("roomcod
 $("start").addEventListener("click", startGame);
 $("submitWord").addEventListener("click", submitWord);
 $("wordInput").addEventListener("keydown", event => { if (event.key === "Enter") submitWord(); });
+$("speakWordBtn")?.addEventListener("click", () => speakWord($("lastWord").textContent));
 $("leave").addEventListener("click", goHome);
 $("backHome").addEventListener("click", goHome);
 $("resultHome").addEventListener("click", goHome);
