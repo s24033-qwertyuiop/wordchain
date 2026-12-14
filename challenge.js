@@ -44,14 +44,14 @@ function getAvailableRestrictions() {
 }
 function scheduleRestriction() {
   const candidates = getAvailableRestrictions();
-  if (!candidates.length) { state.nextRestriction = null; return; }
+  if (!candidates.length) { state.nextRestriction = null; renderRestrictionPreview(); return; }
   state.nextRestriction = chooseWeighted(candidates);
   state.nextRestrictionAt = Date.now() + nextRestrictionDelay(state.restrictions.length);
   renderRestrictionPreview();
 }
 function renderRestrictionPreview() {
   const node = $("nextRestriction");
-  if (!state?.nextRestriction) { node.textContent = "追加される制限はありません"; return; }
+  if (!state?.nextRestriction) { node.textContent = "これ以上追加される制限はありません"; return; }
   node.textContent = `次の制限：${state.nextRestriction.title}（追加時刻は非公開）`;
   node.className = `next-restriction ${state.nextRestriction.difficulty}`;
 }
@@ -87,7 +87,7 @@ function startChallenge() {
   state = {
     startedAt: Date.now(), deadline: Date.now() + seconds * 1000, seconds,
     lastWord: "", requiredLetter: startLetter, usedWords: new Set(), usedLemmas: new Set(),
-    restrictions: [], score: 0, wordCount: 0, highestRarity: "なし", rarityRank: 0,
+    restrictions: [], score: 0, wordCount: 0, highestRarity: "COMMON", rarityRank: 1,
     nextRestriction: null, nextRestrictionAt: 0, recentWords: [],
     rarityCounts: { common: 0, uncommon: 0, rare: 0, ultra: 0 }
   };
@@ -101,6 +101,7 @@ function startChallenge() {
   $("challengeInput").disabled = false;
   $("challengeSubmit").disabled = false;
   renderRestrictions();
+  renderRecentWords();
   scheduleRestriction();
   renderChallengeClock();
   showScreen("challengeGameScreen");
@@ -120,11 +121,19 @@ function updateChallenge() {
 function renderChallengeClock() {
   $("challengeTimer").textContent = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
 }
-function rarityFor(word) {
-  // wordfreqのZipfデータを追加したら、ここで実測値を参照する。
-  // 頻度が不明な語を「超レア」と誤判定しないため、現段階では倍率を付けない。
-  return { key: "common", label: "頻度データ未登録", multiplier: 1, score: null };
+
+// 文字希少度・語長・日本語訳の有無から単語のレア度と倍率を算出
+function rarityFor(word, entry) {
+  const rareChars = (word.match(/[qzxjkv]/g) || []).length;
+  const hasJa = Boolean(entry?.japanese);
+  const rarityScore = word.length * 1.2 + rareChars * 4 + (hasJa ? 0 : 3);
+
+  if (rarityScore >= 18) return { key: "ultra", rank: 4, label: "ULTRA RARE", multiplier: 2.0 };
+  if (rarityScore >= 13) return { key: "rare", rank: 3, label: "RARE", multiplier: 1.5 };
+  if (rarityScore >= 9) return { key: "uncommon", rank: 2, label: "UNCOMMON", multiplier: 1.25 };
+  return { key: "common", rank: 1, label: "COMMON", multiplier: 1.0 };
 }
+
 function checkRestrictions(word, entry) {
   for (const item of state.restrictions) {
     if (item.min && word.length < item.min) return `${item.title}の制限に違反しています。`;
@@ -133,7 +142,6 @@ function checkRestrictions(word, entry) {
   const bannedParts = new Set(state.restrictions.filter(item => item.pos).map(item => item.pos));
   if (bannedParts.size) {
     const parts = entry.parts || [];
-    // 品詞が複数ある単語は、禁止されていない品詞として使えるなら許可する。
     if (parts.length && parts.every(part => bannedParts.has(part))) {
       return `使用できる品詞がありません（${[...bannedParts].map(pos => POS_JA[pos]).join("・")}は禁止）。`;
     }
@@ -142,7 +150,8 @@ function checkRestrictions(word, entry) {
 }
 function scoreFor(word, rarity) {
   const lengthBonus = word.length >= 11 ? 15 : word.length >= 9 ? 12 : word.length >= 7 ? 8 : word.length >= 5 ? 6 : word.length >= 3 ? 4 : 2;
-  return Math.round(lengthBonus * rarity.multiplier);
+  const restrictionBonus = 1 + state.restrictions.length * 0.15;
+  return Math.round(lengthBonus * rarity.multiplier * restrictionBonus);
 }
 async function submitChallengeWord() {
   if (!state || checking) return;
@@ -164,7 +173,7 @@ async function submitChallengeWord() {
     const restrictionError = checkRestrictions(word, entry);
     if (restrictionError) throw new Error(restrictionError);
     if (state.usedLemmas.has(entry.lemma)) throw new Error(`同じ原形（${entry.lemma}）の単語はすでに使われています。`);
-    const rarity = rarityFor(word);
+    const rarity = rarityFor(word, entry);
     const points = scoreFor(word, rarity);
     state.usedWords.add(word);
     state.usedLemmas.add(entry.lemma);
@@ -173,7 +182,11 @@ async function submitChallengeWord() {
     state.score += points;
     state.wordCount += 1;
     state.rarityCounts[rarity.key] += 1;
-    state.recentWords.unshift({ word, japanese: entry.japanese, points });
+    if (rarity.rank >= state.rarityRank) {
+      state.rarityRank = rarity.rank;
+      state.highestRarity = `${rarity.label}（${word}）`;
+    }
+    state.recentWords.unshift({ word, japanese: entry.japanese, points, rarity: rarity.label });
     state.recentWords = state.recentWords.slice(0, 8);
     state.deadline = Date.now() + state.seconds * 1000;
     $("challengeCurrentWord").textContent = word;
@@ -181,7 +194,8 @@ async function submitChallengeWord() {
     $("challengeScore").textContent = state.score;
     $("challengeWordCount").textContent = state.wordCount;
     const translation = entry.japanese ? ` — ${entry.japanese}` : " — 日本語訳なし";
-    setChallengeMessage(`正解！ ${word}${translation}　+${points} pt`, "good");
+    const rarityTag = rarity.rank >= 2 ? ` [${rarity.label}]` : "";
+    setChallengeMessage(`正解！ ${word}${translation}${rarityTag} +${points} pt`, "good");
     if (entry.sourceUrl && /^https:\/\//i.test(entry.sourceUrl)) {
       const sourceLink = document.createElement("a");
       sourceLink.href = entry.sourceUrl;
@@ -224,7 +238,10 @@ function finishChallenge() {
   $("challengeResultDuration").textContent = `${Math.floor(duration / 60)}分${duration % 60}秒`;
   $("challengeResultRestrictions").textContent = state.restrictions.length;
   $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
-  $("challengeResultRarity").textContent = "頻度データ未接続";
+  const c = state.rarityCounts;
+  $("challengeResultRarity").textContent = state.wordCount
+    ? `最高レア度：${state.highestRarity}（ULTRA:${c.ultra} / RARE:${c.rare} / UNCOMMON:${c.uncommon} / COMMON:${c.common}）`
+    : "単語は入力されませんでした。";
   showScreen("challengeResultScreen");
   state = null;
 }
