@@ -1172,8 +1172,10 @@ function bindEvents() {
     const panel = $("accountPanel");
     const isOpen = panel.classList.toggle("hidden") === false;
     $("accountToggle").setAttribute("aria-expanded", String(isOpen));
-    if (isOpen) $("settingsPanel")?.classList.add("hidden");
-    $("settingsToggle")?.setAttribute("aria-expanded", "false");
+    if (isOpen) {
+      $("settingsPanel")?.classList.add("hidden");
+      $("settingsToggle")?.setAttribute("aria-expanded", "false");
+    }
   });
 
   // 設定・テーマ
@@ -1181,6 +1183,30 @@ function bindEvents() {
     const panel = $("settingsPanel");
     const isOpen = panel.classList.toggle("hidden") === false;
     $("settingsToggle").setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      $("accountPanel")?.classList.add("hidden");
+      $("accountToggle")?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // パネル外をクリックしたら閉じる
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#accountPanel, #accountToggle")) {
+      $("accountPanel")?.classList.add("hidden");
+      $("accountToggle")?.setAttribute("aria-expanded", "false");
+    }
+    if (!event.target.closest("#settingsPanel, #settingsToggle")) {
+      $("settingsPanel")?.classList.add("hidden");
+      $("settingsToggle")?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    $("accountPanel")?.classList.add("hidden");
+    $("settingsPanel")?.classList.add("hidden");
+    $("accountToggle")?.setAttribute("aria-expanded", "false");
+    $("settingsToggle")?.setAttribute("aria-expanded", "false");
   });
   $("darkTheme")?.addEventListener("click", () => applyTheme("dark"));
   $("lightTheme")?.addEventListener("click", () => applyTheme("light"));
