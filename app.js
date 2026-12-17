@@ -228,6 +228,18 @@ function generateRoomCode() {
   return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
 }
 
+function normalizeRoomCode(value) {
+  return Array.from(String(value || "").normalize("NFC").toUpperCase()
+    .replace(/[^A-Z0-9０-９\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}ー々〆ヵヶ]/gu, ""))
+    .slice(0, 30).join("");
+}
+
+function isValidRoomCode(code) {
+  const length = Array.from(code).length;
+  return length >= 4 && length <= 30 &&
+    /^[A-Z0-9０-９\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}ー々〆ヵヶ]+$/u.test(code);
+}
+
 async function handleCreateRoom() {
   if (!state.connected || state.roomActionInFlight || state.room) return;
   state.roomActionInFlight = true;
@@ -238,9 +250,9 @@ async function handleCreateRoom() {
   setEntryError("");
 
   try {
-    const code = $("createRoomCode").value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(code)) {
-      throw new Error("ルームコードは英数字6桁で設定してください。");
+    const code = normalizeRoomCode($("createRoomCode").value);
+    if (!isValidRoomCode(code)) {
+      throw new Error("ルームコードは、ひらがな・カタカナ・漢字・英字・数字を使って4〜30文字で設定してください（記号・空白は使えません）。");
     }
     $("createRoomCode").value = code;
     const roomData = await rpc("wc2_create", {
@@ -271,10 +283,11 @@ async function handleJoinRoom() {
   setEntryError("");
 
   try {
-    const code = $("roomcode").value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(code)) {
-      throw new Error("6桁の英数字ルームコードを入力してください。");
+    const code = normalizeRoomCode($("roomcode").value);
+    if (!isValidRoomCode(code)) {
+      throw new Error("ルームコードは4〜30文字で入力してください（ひらがな・カタカナ・漢字・英字・数字）。");
     }
+    $("roomcode").value = code;
     await rpc("wc2_join", {
       p_id: code,
       p_pid: playerId,
@@ -1200,7 +1213,7 @@ function bindEvents() {
 
   // アカウント
   $("createRoomCode")?.addEventListener("input", () => {
-    $("createRoomCode").value = $("createRoomCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    $("createRoomCode").value = normalizeRoomCode($("createRoomCode").value);
   });
   $("createRoomCode")?.addEventListener("keydown", event => {
     if (event.key === "Enter") handleCreateRoom();
@@ -1278,7 +1291,7 @@ function bindEvents() {
   $("create")?.addEventListener("click", handleCreateRoom);
   $("join")?.addEventListener("click", handleJoinRoom);
   $("roomcode")?.addEventListener("input", () => {
-    $("roomcode").value = $("roomcode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    $("roomcode").value = normalizeRoomCode($("roomcode").value);
   });
   $("roomcode")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") handleJoinRoom();
