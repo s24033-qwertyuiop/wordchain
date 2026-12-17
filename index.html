@@ -89,40 +89,61 @@
 
     <!-- ONLINE SETUP -->
     <section class="screen" id="onlineSetupScreen">
-      <div class="screen-heading"><div><span class="eyebrow">ONLINE / SETUP</span><h1>Online battle<span class="heading-period">.</span></h1><p>ルームを作成するか、コードを入力して参加してください。</p></div><button class="text-button" id="closeOnline" class="home-return-button" type="button">← モード選択へ</button></div>
-      <div class="home-online-panel" id="onlineSetup">
-        
-      <div class="home-grid">
-        <section class="surface setup-card">
-          <div class="section-kicker">01 / PLAYER</div>
-          <h2>プレイヤー設定</h2>
-          <label for="player">プレイヤー名</label>
-          <input id="player" maxlength="16" placeholder="名前を入力" autocomplete="nickname">
-          <div class="form-grid">
+      <div class="screen-heading">
+        <div><span class="eyebrow">ONLINE / SETUP</span><h1>Online battle<span class="heading-period">.</span></h1><p>ルームを作成するか、招待コードを入力して参加してください。</p></div>
+        <button class="home-return-button" id="closeOnline" type="button"><span aria-hidden="true">←</span> ホームへ戻る</button>
+      </div>
+      <div class="online-setup-layout" id="onlineSetup">
+        <section class="surface setup-card player-settings-card">
+          <div class="section-kicker">PLAYER SETTINGS</div>
+          <h2>対戦設定</h2>
+          <div class="player-settings-grid">
+            <div><label for="player">プレイヤー名</label><input id="player" maxlength="16" placeholder="名前を入力" autocomplete="nickname"></div>
             <div><label for="mode">ゲームモード</label><select id="mode"><option value="survival">SURVIVAL</option><option value="score">SCORE</option></select></div>
             <div><label for="limit">制限時間</label><select id="limit"><option value="10">10秒</option><option value="15" selected>15秒</option><option value="20">20秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option></select></div>
           </div>
-          <div class="divider-label"><span>ROOM</span></div>
-          <label for="createRoomCode">作成するルームコード（英数字6桁）</label>
-          <input id="createRoomCode" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="例：ABC123" aria-describedby="entryMessage">
-          <button class="primary-button full-button" id="create" disabled><span>このコードでルームを作成</span><b>↗</b></button>
-          <div class="join-row"><input id="roomcode" maxlength="6" placeholder="ルームコード" aria-label="ルームコード"><button class="secondary-button" id="join" disabled>参加する</button></div>
-          <p class="form-message" id="entryMessage" aria-live="polite"></p>
         </section>
-        <aside class="surface info-card">
-          <div class="section-kicker">HOW TO PLAY</div>
-          <h3>遊び方</h3>
-          <ol class="how-list"><li><span>01</span><div><strong>ルームを作成</strong><small>友達にコードを共有しよう。</small></div></li><li><span>02</span><div><strong>英単語をつなぐ</strong><small>前の単語の最後の文字からスタート。</small></div></li><li><span>03</span><div><strong>勝利を目指す</strong><small>時間内に正しい単語を入力しよう。</small></div></li></ol>
-          <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div><div class="mode-note-foot">ソロプレイはホームのモード選択から開始できます。</div>
-        </aside>
-      </div>
-      </div>
 
+        <div class="room-actions-grid">
+          <section class="surface room-action-card create-room-card">
+            <div class="room-action-icon" aria-hidden="true">＋</div>
+            <div class="section-kicker">CREATE ROOM</div>
+            <h2>ルームを作成</h2>
+            <p>自分がホストになって対戦を始めます。好きな英数字6桁を設定して、友達に共有しましょう。</p>
+            <label for="createRoomCode">ルームコード（英数字6桁）</label>
+            <input id="createRoomCode" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="例：ABC123" aria-describedby="entryMessage">
+            <button class="primary-button full-button" id="create" disabled><span>このコードでルームを作成</span><b>↗</b></button>
+          </section>
+
+          <section class="surface room-action-card join-room-card">
+            <div class="room-action-icon" aria-hidden="true">↗</div>
+            <div class="section-kicker">JOIN ROOM</div>
+            <h2>ルームに参加</h2>
+            <p>友達から受け取ったルームコードを入力してください。</p>
+            <label for="roomcode">招待コード</label>
+            <input id="roomcode" maxlength="6" inputmode="text" autocomplete="off" placeholder="6桁のコードを入力" aria-label="ルームコード">
+            <button class="secondary-button full-button" id="join" disabled>このコードで参加する <b>→</b></button>
+          </section>
+        </div>
+        <p class="form-message online-entry-message" id="entryMessage" aria-live="polite"></p>
+
+        <details class="surface how-to-disclosure">
+          <summary><span><span class="section-kicker">HOW TO PLAY</span><strong>遊び方を確認する</strong></span><span class="how-to-hint">初めての人はこちら</span></summary>
+          <div class="how-to-content">
+            <ol class="how-list">
+              <li><span>01</span><div><strong>ルームを作成・参加</strong><small>ホストはコードを作成し、参加者は同じコードを入力します。</small></div></li>
+              <li><span>02</span><div><strong>英単語をつなぐ</strong><small>前の単語の最後の文字から始まる英単語を入力します。</small></div></li>
+              <li><span>03</span><div><strong>時間内に回答して勝利</strong><small>自分のターンが来たら、制限時間内に正しい単語を送信します。</small></div></li>
+            </ol>
+            <div class="how-to-foot">最大10人で対戦できます。ソロプレイはホーム画面から選択できます。</div>
+          </div>
+        </details>
+      </div>
     </section>
 
     <!-- PROFILE / OFFICIAL MATCH HISTORY -->
     <section class="screen" id="profileScreen">
-      <div class="screen-heading"><div><span class="eyebrow">PLAYER / RECORD</span><h1>My record<span class="heading-period">.</span></h1><p>サーバーに保存された公式対戦履歴。</p></div><button class="text-button" id="profileBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">PLAYER / RECORD</span><h1>My record<span class="heading-period">.</span></h1><p>サーバーに保存された公式対戦履歴。</p></div><button class="home-return-button" id="profileBack" type="button">← ホームへ戻る</button></div>
       <section class="surface profile-card">
         <div class="section-kicker">MATCH SUMMARY</div>
         <p class="profile-display-name" id="profileDisplayName">Player</p>
@@ -134,7 +155,7 @@
 
     <!-- RANKINGS -->
     <section class="screen" id="rankingsScreen">
-      <div class="screen-heading"><div><span class="eyebrow">SEASON / LEADERBOARD</span><h1>Rankings<span class="heading-period">.</span></h1><p id="rankingsSeason">開催中のシーズンを読み込み中...</p></div><button class="text-button" id="rankingsBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">SEASON / LEADERBOARD</span><h1>Rankings<span class="heading-period">.</span></h1><p id="rankingsSeason">開催中のシーズンを読み込み中...</p></div><button class="home-return-button" id="rankingsBack" type="button">← ホームへ戻る</button></div>
       <section class="surface rankings-card">
         <div class="rankings-toolbar">
           <div><div class="section-kicker">RANKING CATEGORY</div><label class="sr-only" for="rankingCategory">ランキング種別</label>
@@ -158,7 +179,7 @@
 
     <!-- LOBBY -->
     <section class="screen" id="lobbyScreen">
-      <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="text-button" id="leave" class="home-return-button" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="home-return-button" id="leave" type="button">← ホームへ戻る</button></div>
       <div class="lobby-grid">
         <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
         <section class="surface participants-card"><div class="card-title-row"><div><div class="section-kicker">PLAYERS</div><h2>参加者</h2></div><span class="live-label"><i></i> LIVE</span></div><div id="lobbyPlayers" class="players-list"></div></section>
@@ -183,7 +204,7 @@
         </section>
         <aside class="surface game-players-card" id="gamePlayersCard"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
       </div>
-      <button class="secondary-button game-home-button" id="backHome" class="home-return-button" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
+      <button class="secondary-button game-home-button home-return-button" id="backHome" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
     </section>
 
     <!-- RESULT -->
@@ -193,7 +214,7 @@
 
     <!-- CHALLENGE SETUP -->
     <section class="screen" id="challengeSetupScreen">
-      <div class="screen-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><h1>Challenge<span class="heading-period">.</span></h1><p>時間とともに制限が増えていく1人用モード。</p></div><button class="text-button" id="challengeBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><h1>Challenge<span class="heading-period">.</span></h1><p>時間とともに制限が増えていく1人用モード。</p></div><button class="home-return-button" id="challengeBack" type="button">← ホームへ戻る</button></div>
       <section class="surface challenge-setup-card">
         <div class="section-kicker">GAME SETTINGS</div><h2>制限時間</h2>
         <p>1単語ごとの入力時間。正解するとタイマーがリセットされます。</p>
