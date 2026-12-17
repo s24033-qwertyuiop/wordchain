@@ -957,22 +957,39 @@ async function saveGuestAccount() {
   }
 }
 async function logoutToGuest() {
-  if (!state.connected || !state.accountUser || state.accountUser.is_anonymous) return;
-  if (state.room) {
-    $("accountMessage").textContent = "対戦中はログアウトできません。ホームに戻ってから操作してください。";
+  const message = $("accountMessage");
+  const button = $("accountLogout");
+  if (!state.connected) {
+    message.textContent = "ログアウトできません：サーバーに接続されていません。ページを再読み込みしてください。";
     return;
   }
+  if (!state.accountUser) {
+    message.textContent = "ログアウトできません：アカウント情報を取得できていません。ページを再読み込みしてください。";
+    return;
+  }
+  if (state.accountUser.is_anonymous) {
+    updateAccountStatus("現在すでにゲストとしてプレイ中です。登録アカウントからはログアウト済みです。");
+    return;
+  }
+  if (state.room) {
+    message.textContent = "対戦中はログアウトできません。対戦を終了してから操作してください。";
+    return;
+  }
+  message.textContent = "ログアウトボタンを確認しました。確認画面を開きます...";
   const confirmed = window.confirm("ログアウトしますか？\n登録アカウントの戦績は削除されません。再ログインすると引き続き利用できます。");
-  if (!confirmed) return;
-  const button = $("accountLogout");
+  if (!confirmed) {
+    message.textContent = "ログアウトをキャンセルしました。登録アカウントでログイン中です。";
+    return;
+  }
   button.disabled = true;
-  $("accountMessage").textContent = "ログアウトしています...";
+  message.textContent = "ログアウト処理中...";
   try {
     const guest = await signOutToGuest();
+    if (!guest?.is_anonymous) throw new Error("ゲストセッションへの切り替えを確認できませんでした。");
     state.accountUser = guest;
-    updateAccountStatus("ログアウトしました。現在はゲストとしてプレイ中です。登録アカウントの戦績は保存されています。");
+    updateAccountStatus("ログアウト成功！現在はゲストとしてプレイ中です。登録アカウントの戦績は保存されています。");
   } catch (error) {
-    $("accountMessage").textContent = `ログアウトできませんでした：${error.message}`;
+    message.textContent = `ログアウトできませんでした：${error.message || "原因不明のエラー"}`;
   } finally {
     button.disabled = false;
   }
@@ -1127,7 +1144,7 @@ function bindEvents() {
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
   $("accountLogin")?.addEventListener("click", loginExistingAccount);
-  $("accountLogout")?.addEventListener("click", logoutToGuest);
+  $("accountLogout")?.addEventListener("click", () => { void logoutToGuest(); });
 
   // プロフィール
   $("profileOpen")?.addEventListener("click", openProfile);
