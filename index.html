@@ -125,8 +125,7 @@
         <div class="section-kicker">MATCH SUMMARY</div>
         <p class="profile-display-name" id="profileDisplayName">Player</p>
         <div class="profile-stats"><div><small>試合数</small><strong id="profileMatches">0</strong></div><div><small>勝利</small><strong id="profileWins">0</strong></div><div><small>勝率</small><strong id="profileWinRate">—</strong></div></div>
-        <div class="profile-history-heading"><div class="section-kicker">RECENT MATCHES</div><span id="profileHistoryCount" class="muted-copy">0件</span></div>
-        <div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div>
+        <details class="compact-disclosure profile-history-disclosure"><summary><span>最近の対戦</span><span id="profileHistoryCount" class="muted-copy">0件</span></summary><div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div></details>
         <p id="profileMessage" class="form-message" aria-live="polite"></p>
       </section>
     </section>
@@ -178,10 +177,7 @@
           
           <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
-          <div class="multi-history-wrap">
-            <div class="section-kicker">RECENT WORDS</div>
-            <div id="multiHistory" class="word-chips"><span class="restriction-empty">まだ単語はありません</span></div>
-          </div>
+          <details class="multi-history-wrap compact-disclosure"><summary><span>最近の単語</span><span class="muted-copy">履歴を見る</span></summary><div id="multiHistory" class="word-chips"><span class="restriction-empty">まだ単語はありません</span></div></details>
         </section>
         <aside class="surface game-players-card" id="gamePlayersCard"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
       </div>
@@ -190,7 +186,7 @@
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
-      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><div class="section-kicker result-kicker">WORD HISTORY</div><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
+      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><details class="result-history-disclosure compact-disclosure"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div></details><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
     </section>
 
     <!-- CHALLENGE SETUP -->
@@ -212,8 +208,8 @@
         <div class="word-caption">CURRENT WORD</div><div class="word-display" id="challengeCurrentWord">A</div><div class="next-hint" id="challengeHint">「A」から始まる単語を入力</div>
         <div class="word-entry challenge-word-entry"><label for="challengeInput">YOUR WORD</label><div class="word-input-row"><input id="challengeInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="challengeSubmit" type="button">送信 <b>→</b></button></div><div id="challengeMessage" class="notice good">最初の単語を入力しよう。</div><p class="input-caption">Space：入力欄へ移動 / Enter：回答 / Esc：終了確認</p></div>
       </section>
-      <div class="surface challenge-restrictions-card"><div class="section-kicker">UPCOMING RESTRICTION</div><div id="nextRestriction" class="next-restriction">次の制限を準備中...</div><div class="section-kicker active-restrictions-heading">ACTIVE RESTRICTIONS</div><div id="activeRestrictions" class="active-restrictions"><span class="restriction-empty">まだ制限はありません</span></div></div>
-      <section class="surface challenge-history-card"><div class="section-kicker">RECENT WORDS</div><div id="challengeHistory" class="challenge-history"><span class="restriction-empty">まだありません</span></div></section>
+      <div class="surface challenge-restrictions-card"><div class="section-kicker">UPCOMING RESTRICTION</div><div id="nextRestriction" class="next-restriction">次の制限を準備中...</div><details class="active-restrictions-disclosure compact-disclosure"><summary><span>適用中の制限</span><span class="muted-copy">詳細を見る</span></summary><div id="activeRestrictions" class="active-restrictions"><span class="restriction-empty">まだ制限はありません</span></div></details></div>
+      <details class="surface challenge-history-card compact-disclosure"><summary><span>最近の単語</span><span class="muted-copy">履歴を見る</span></summary><div id="challengeHistory" class="challenge-history"><span class="restriction-empty">まだありません</span></div></details>
       <button class="text-button game-home-button" id="challengeLeave" type="button">← チャレンジを終了</button>
       <div id="restrictionAnnouncement" class="restriction-announcement" aria-live="assertive"></div>
     </section>
