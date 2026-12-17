@@ -121,3 +121,26 @@
 .online-mode-card{background:#1c3558}
 .online-mode-card .home-mode-number,.online-mode-card .home-mode-action{color:#d3e2f8}
 @media(max-width:640px){.account-popover{width:100%}.account-popover .account-actions{grid-template-columns:1fr}.top-actions{gap:7px}.connection-state{display:none}}
+
+/* Header profile menu and account hub */
+.top-actions{gap:10px}
+.top-actions .connection-state{margin-right:5px}
+.icon-button{display:grid;place-items:center;width:42px;height:42px;border-radius:14px}
+.icon-button svg,.account-avatar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-popover{position:absolute;z-index:15;top:82px;right:0;width:min(360px,calc(100vw - 32px))}
+.account-popover .account-card{padding:22px;background:var(--surface);backdrop-filter:blur(18px)}
+.account-panel-top{display:flex;align-items:center;gap:13px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.account-panel-top h2{font-size:19px;margin:5px 0 3px}
+.account-panel-top .muted-copy{margin:0}
+.account-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:16px;background:color-mix(in srgb,var(--blue) 12%,var(--surface2));color:var(--blue)}
+.account-avatar svg{width:25px;height:25px}
+.account-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:15px 0;border-bottom:1px solid var(--line)}
+.account-shortcut{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:750}
+.account-shortcut b{color:var(--blue);font-size:17px}
+.account-shortcut:hover{border-color:var(--blue)}
+.account-form-heading{margin:16px 0 2px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.account-popover .account-fields label:first-child{margin-top:12px}
+.account-popover .account-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.account-popover .account-actions button{min-width:0;white-space:normal}
+.account-popover #accountLogout{grid-column:1/-1}
+@media(max-width:600px){.account-popover{top:70px}.top-actions{gap:7px}.top-actions .connection-state{font-size:9px}}
