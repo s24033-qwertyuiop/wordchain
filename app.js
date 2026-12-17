@@ -407,16 +407,13 @@ function renderAll() {
   }
 
   const lastWord = room.game_state?.lastWord || "";
-  $("lastWord").textContent = lastWord || "START";
+  $("lastWordFront").textContent = lastWord || "START";
   $("speakWordBtn")?.classList.toggle("hidden", !lastWord);
   if (state.meaningWord !== lastWord) {
     state.meaningWord = lastWord;
     state.meaningVisible = false;
-    const meaningNode = $("lastWordMeaning");
-    if (meaningNode) {
-      meaningNode.classList.add("hidden");
-      meaningNode.textContent = "";
-    }
+    $("lastWord").classList.remove("is-flipped");
+    $("lastWordBack").textContent = "意味を表示";
   }
 
   if (lastWord) {
@@ -1215,7 +1212,7 @@ function bindEvents() {
     if (toggle) toggle.textContent = isHidden ? "プレイヤーを表示 (P)" : "プレイヤーを隠す (P)";
   });
   $("speakWordBtn")?.addEventListener("click", () => {
-    speakWord($("lastWord").textContent);
+    speakWord($("lastWordFront").textContent);
   });
   $("leave")?.addEventListener("click", handleLeaveRoom);
   $("backHome")?.addEventListener("click", handleLeaveRoom);
