@@ -450,3 +450,10 @@ input,select{padding:11px 12px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--cyan) 65%,transparent);outline-offset:2px}
 @media(max-width:560px){.turn-status-banner{padding:11px 13px;margin-bottom:10px}.turn-status-banner strong{font-size:13px}.turn-status-banner small{font-size:10px}.player-row{gap:8px;padding:11px 10px}.player-name{font-size:11px}.player-meta{gap:5px}.player-score{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.turn-status-banner.my-turn .turn-status-indicator,.word-display-button.word-updated .word-front{animation:none}}
+
+
+/* Reactions float across the visible play area, not beside the chat button */
+.reaction-floats{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+.reaction-pop{position:absolute;left:0;top:0;width:max-content;max-width:min(220px,65vw);padding:9px 13px;border-radius:999px;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid color-mix(in srgb,var(--cyan) 42%,var(--line));box-shadow:0 12px 32px #0003;font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(12px);animation:reactionPopAcross 2.25s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes reactionPopAcross{0%{opacity:0;transform:translateY(16px) scale(.82)}12%{opacity:1;transform:translateY(0) scale(1)}72%{opacity:1;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){.reaction-pop{animation-duration:1.2s}}
