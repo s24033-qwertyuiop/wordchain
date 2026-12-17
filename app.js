@@ -1,4 +1,4 @@
-import { connectSupabase, getSupabaseClient, getAuthUser, upgradeGuestAccount, signInWithEmail, rpc } from "./supabase.js";
+import { connectSupabase, getSupabaseClient, getAuthUser, upgradeGuestAccount, signInWithEmail, signOutToGuest, rpc } from "./supabase.js";
 import { lookupDictionaryWord } from "./dictionary.js";
 import "./challenge.js";
 
@@ -914,8 +914,11 @@ function updateAccountStatus(message = "") {
   const note = $("accountMessage");
   if (note && message) note.textContent = message;
   $("accountUpgrade")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
-  $("accountLogin")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
-  $("accountFields")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
+  const isRegistered = Boolean(user && !user.is_anonymous);
+  $("accountUpgrade")?.classList.toggle("hidden", isRegistered);
+  $("accountLogin")?.classList.toggle("hidden", isRegistered);
+  $("accountFields")?.classList.toggle("hidden", isRegistered);
+  $("accountLogout")?.classList.toggle("hidden", !isRegistered);
 }
 
 async function saveGuestAccount() {
@@ -954,6 +957,28 @@ async function saveGuestAccount() {
     button.disabled = false;
   }
 }
+async function logoutToGuest() {
+  if (!state.connected || !state.accountUser || state.accountUser.is_anonymous) return;
+  if (state.room) {
+    $("accountMessage").textContent = "対戦中はログアウトできません。ホームに戻ってから操作してください。";
+    return;
+  }
+  const confirmed = window.confirm("ログアウトしますか？\n登録アカウントの戦績は削除されません。再ログインすると引き続き利用できます。");
+  if (!confirmed) return;
+  const button = $("accountLogout");
+  button.disabled = true;
+  $("accountMessage").textContent = "ログアウトしています...";
+  try {
+    const guest = await signOutToGuest();
+    state.accountUser = guest;
+    updateAccountStatus("ログアウトしました。現在はゲストとしてプレイ中です。登録アカウントの戦績は保存されています。");
+  } catch (error) {
+    $("accountMessage").textContent = `ログアウトできませんでした：${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function loginExistingAccount() {
   const email = $("accountEmail").value.trim();
   const password = $("accountPassword").value;
@@ -1103,6 +1128,7 @@ function bindEvents() {
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
   $("accountLogin")?.addEventListener("click", loginExistingAccount);
+  $("accountLogout")?.addEventListener("click", logoutToGuest);
 
   // プロフィール
   $("profileOpen")?.addEventListener("click", openProfile);
