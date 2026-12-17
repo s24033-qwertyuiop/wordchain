@@ -893,11 +893,24 @@ async function fetchReactions(roomCode, epoch) {
 }
 
 function spawnReactionPopup(item) {
+  const layer = $("reactionFloats");
+  if (!layer) return;
+
+  const drawerOpen = $("chatDrawer")?.classList.contains("open");
+  const drawerWidth = drawerOpen ? Math.min(390, window.innerWidth) : 0;
+  const visibleWidth = window.innerWidth - drawerWidth;
+  if (visibleWidth < 150) return;
+
   const node = document.createElement("div");
   node.className = "reaction-pop";
   node.textContent = `${item.emoji} ${item.player_name || "Player"}`;
-  $("reactionFloats")?.appendChild(node);
-  setTimeout(() => node.remove(), 2300);
+  const maxLeft = Math.max(12, visibleWidth - 190);
+  const left = 12 + Math.random() * Math.max(0, maxLeft - 12);
+  const top = 14 + Math.random() * Math.max(0, window.innerHeight * 0.76 - 70);
+  node.style.left = `${left}px`;
+  node.style.top = `${top}px`;
+  layer.appendChild(node);
+  window.setTimeout(() => node.remove(), 2300);
 }
 
 function openChatDrawer() {
