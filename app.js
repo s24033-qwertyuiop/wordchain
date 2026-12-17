@@ -1212,11 +1212,20 @@ function bindEvents() {
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
 
   // アカウント
-  $("createRoomCode")?.addEventListener("input", () => {
+  // 日本語IMEの変換中は入力値を加工しない。確定後にだけ正規化する。
+  $("createRoomCode")?.addEventListener("compositionstart", () => {
+    $("createRoomCode").dataset.composing = "true";
+  });
+  $("createRoomCode")?.addEventListener("compositionend", () => {
+    delete $("createRoomCode").dataset.composing;
+    $("createRoomCode").value = normalizeRoomCode($("createRoomCode").value);
+  });
+  $("createRoomCode")?.addEventListener("input", event => {
+    if (event.isComposing || $("createRoomCode").dataset.composing === "true") return;
     $("createRoomCode").value = normalizeRoomCode($("createRoomCode").value);
   });
   $("createRoomCode")?.addEventListener("keydown", event => {
-    if (event.key === "Enter") handleCreateRoom();
+    if (event.key === "Enter" && !event.isComposing) handleCreateRoom();
   });
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
@@ -1290,11 +1299,20 @@ function bindEvents() {
   // ルーム作成・参加
   $("create")?.addEventListener("click", handleCreateRoom);
   $("join")?.addEventListener("click", handleJoinRoom);
-  $("roomcode")?.addEventListener("input", () => {
+  // 日本語IMEの変換中は入力値を加工しない。確定後にだけ正規化する。
+  $("roomcode")?.addEventListener("compositionstart", () => {
+    $("roomcode").dataset.composing = "true";
+  });
+  $("roomcode")?.addEventListener("compositionend", () => {
+    delete $("roomcode").dataset.composing;
     $("roomcode").value = normalizeRoomCode($("roomcode").value);
   });
-  $("roomcode")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") handleJoinRoom();
+  $("roomcode")?.addEventListener("input", event => {
+    if (event.isComposing || $("roomcode").dataset.composing === "true") return;
+    $("roomcode").value = normalizeRoomCode($("roomcode").value);
+  });
+  $("roomcode")?.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) handleJoinRoom();
   });
 
   // ロビー・ゲーム・リザルト操作
