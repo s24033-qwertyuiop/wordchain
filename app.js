@@ -1181,7 +1181,6 @@ async function openRankings() {
 function bindEvents() {
   // URLと画面を同期し、ブラウザの戻る・進むにも対応する。
   window.addEventListener("popstate", restoreScreenFromUrl);
-  window.addEventListener("hashchange", restoreScreenFromUrl);
   window.addEventListener("wc-screen-change", event => {
     const screenId = event.detail?.screenId;
     if (SCREEN_ROUTES[screenId]) showScreen(screenId);
