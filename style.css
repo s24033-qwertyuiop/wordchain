@@ -61,3 +61,20 @@
 
 /* Stage 27: saved match word history */
 .profile-match-card{border:1px solid var(--line);border-radius:11px;background:var(--surface2);overflow:hidden}.profile-match-card .profile-match-row{border:0;border-radius:0;background:transparent}.profile-match-details{border-top:1px solid var(--line);padding:9px 14px 11px}.profile-match-details summary{cursor:pointer;font-size:10px;font-weight:750;color:var(--muted);user-select:none}.profile-word-list{display:grid;gap:5px;margin-top:9px;max-height:220px;overflow:auto}.profile-word-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;background:var(--surface)}.profile-word-row strong{font-size:11px;overflow-wrap:anywhere}.profile-word-row span{font-size:9px;color:var(--muted)}.profile-word-row b{font-size:10px;white-space:nowrap}
+
+/* Season leaderboard */
+.rankings-card{max-width:820px;margin:0 auto;padding:clamp(18px,3vw,30px)}
+.rankings-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:22px}
+.ranking-select{display:block;min-width:190px;margin-top:8px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;font-weight:750}
+.ranking-list-heading{display:flex;justify-content:space-between;padding:0 14px 9px;border-bottom:1px solid var(--line);font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.rankings-list{display:grid;gap:7px;margin-top:10px}
+.ranking-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+.ranking-place{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--surface);font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.ranking-player{display:grid;gap:4px;min-width:0}
+.ranking-player strong{font-size:12px;overflow-wrap:anywhere}
+.ranking-player small{font-size:10px;color:var(--muted)}
+.ranking-value{font-size:13px;font-weight:900;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ranking-me{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--surface2))}
+.ranking-footnote{margin:18px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:480px){.rankings-toolbar{align-items:stretch}.ranking-select{min-width:0;width:100%}.rankings-toolbar>div{flex:1;min-width:0}.ranking-row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:10px}.ranking-value{font-size:11px}}
