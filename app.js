@@ -918,29 +918,41 @@ function updateAccountStatus(message = "") {
 }
 
 async function saveGuestAccount() {
-  const email = $("accountEmail").value.trim();
-  const password = $("accountPassword").value;
+  const message = $("accountMessage");
+  const button = $("accountUpgrade");
+  const email = $("accountEmail")?.value.trim() || "";
+  const password = $("accountPassword")?.value || "";
+
   if (!email || password.length < 6) {
-    $("accountMessage").textContent = "メールアドレスと6文字以上のパスワードを入力してください。";
+    message.textContent = "メールアドレスと6文字以上のパスワードを入力してください。";
     return;
   }
-  if (!state.accountUser?.is_anonymous) {
-    $("accountMessage").textContent = "現在はゲストアカウントではありません。";
+  if (!state.connected || !state.accountUser?.is_anonymous) {
+    message.textContent = state.connected
+      ? "ゲスト状態を確認できません。ページを再読み込みして、もう一度お試しください。"
+      : "サーバーに接続されていません。接続状態を確認してください。";
     return;
   }
-  $("accountUpgrade").disabled = true;
+
+  button.disabled = true;
+  message.textContent = "登録処理中... サーバーに接続しています。";
   try {
     const user = await upgradeGuestAccount(email, password);
+    if (!user) throw new Error("登録結果を取得できませんでした。");
     state.accountUser = user;
     await syncProfileName(user, getPlayerName());
-    updateAccountStatus("アカウント登録が完了しました。ゲスト時のユーザーIDと戦績は引き継がれます。");
+    updateAccountStatus(
+      user.email_confirmed_at
+        ? "登録が完了しました。ゲスト時のユーザーIDと戦績は引き継がれています。"
+        : "登録申請を受け付けました。確認メールが届いている場合は、メール内のリンクを開いて登録を完了してください。"
+    );
   } catch (error) {
-    $("accountMessage").textContent = `登録できませんでした：${error.message}`;
+    console.error("Account registration failed:", error);
+    message.textContent = `登録できませんでした：${error.message || "原因不明のエラー"}`;
   } finally {
-    $("accountUpgrade").disabled = false;
+    button.disabled = false;
   }
 }
-
 async function loginExistingAccount() {
   const email = $("accountEmail").value.trim();
   const password = $("accountPassword").value;
