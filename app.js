@@ -638,7 +638,24 @@ async function toggleLastWordMeaning() {
   try {
     const entry = await lookupDictionaryWord(word);
     if (state.room?.game_state?.lastWord !== requestedWord || !card.classList.contains("is-flipped")) return;
-    const pos = entry.parts?.length ? `（${entry.parts.join("・")}）` : "";
+    const partNamesJa = {
+      noun: "名詞",
+      verb: "動詞",
+      adjective: "形容詞",
+      adverb: "副詞",
+      pronoun: "代名詞",
+      preposition: "前置詞",
+      conjunction: "接続詞",
+      interjection: "感嘆詞",
+      determiner: "限定詞",
+      article: "冠詞",
+      numeral: "数詞",
+      "proper noun": "固有名詞",
+      "auxiliary verb": "助動詞",
+      particle: "助詞"
+    };
+    const partsJa = [...new Set((entry.parts || []).map(part => partNamesJa[String(part).toLowerCase()]).filter(Boolean))];
+    const pos = partsJa.length ? `（${partsJa.join("・")}）` : "";
     back.textContent = `${entry.japanese || "日本語訳なし"}${pos}`;
   } catch (error) {
     if (state.room?.game_state?.lastWord === requestedWord && card.classList.contains("is-flipped")) {
