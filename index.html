@@ -13,7 +13,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="WORD CHAIN ホーム">
+      <a class="brand" id="homeBrand" href="#home" aria-label="WORD CHAIN ホーム" title="ホームへ戻る">
         <span class="brand-mark">W</span>
         <span><strong>WORD CHAIN</strong><small>ONLINE ENGLISH WORD GAME</small></span>
       </a>
@@ -89,7 +89,7 @@
 
     <!-- ONLINE SETUP -->
     <section class="screen" id="onlineSetupScreen">
-      <div class="screen-heading"><div><span class="eyebrow">ONLINE / SETUP</span><h1>Online battle<span class="heading-period">.</span></h1><p>ルームを作成するか、コードを入力して参加してください。</p></div><button class="text-button" id="closeOnline" type="button">← モード選択へ</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">ONLINE / SETUP</span><h1>Online battle<span class="heading-period">.</span></h1><p>ルームを作成するか、コードを入力して参加してください。</p></div><button class="text-button" id="closeOnline" class="home-return-button" type="button">← モード選択へ</button></div>
       <div class="home-online-panel" id="onlineSetup">
         
       <div class="home-grid">
@@ -103,7 +103,9 @@
             <div><label for="limit">制限時間</label><select id="limit"><option value="10">10秒</option><option value="15" selected>15秒</option><option value="20">20秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option></select></div>
           </div>
           <div class="divider-label"><span>ROOM</span></div>
-          <button class="primary-button full-button" id="create" disabled><span>ルームを作成</span><b>↗</b></button>
+          <label for="createRoomCode">作成するルームコード（英数字6桁）</label>
+          <input id="createRoomCode" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="例：ABC123" aria-describedby="entryMessage">
+          <button class="primary-button full-button" id="create" disabled><span>このコードでルームを作成</span><b>↗</b></button>
           <div class="join-row"><input id="roomcode" maxlength="6" placeholder="ルームコード" aria-label="ルームコード"><button class="secondary-button" id="join" disabled>参加する</button></div>
           <p class="form-message" id="entryMessage" aria-live="polite"></p>
         </section>
@@ -120,7 +122,7 @@
 
     <!-- PROFILE / OFFICIAL MATCH HISTORY -->
     <section class="screen" id="profileScreen">
-      <div class="screen-heading"><div><span class="eyebrow">PLAYER / RECORD</span><h1>My record<span class="heading-period">.</span></h1><p>サーバーに保存された公式対戦履歴。</p></div><button class="text-button" id="profileBack" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">PLAYER / RECORD</span><h1>My record<span class="heading-period">.</span></h1><p>サーバーに保存された公式対戦履歴。</p></div><button class="text-button" id="profileBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
       <section class="surface profile-card">
         <div class="section-kicker">MATCH SUMMARY</div>
         <p class="profile-display-name" id="profileDisplayName">Player</p>
@@ -132,7 +134,7 @@
 
     <!-- RANKINGS -->
     <section class="screen" id="rankingsScreen">
-      <div class="screen-heading"><div><span class="eyebrow">SEASON / LEADERBOARD</span><h1>Rankings<span class="heading-period">.</span></h1><p id="rankingsSeason">開催中のシーズンを読み込み中...</p></div><button class="text-button" id="rankingsBack" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">SEASON / LEADERBOARD</span><h1>Rankings<span class="heading-period">.</span></h1><p id="rankingsSeason">開催中のシーズンを読み込み中...</p></div><button class="text-button" id="rankingsBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
       <section class="surface rankings-card">
         <div class="rankings-toolbar">
           <div><div class="section-kicker">RANKING CATEGORY</div><label class="sr-only" for="rankingCategory">ランキング種別</label>
@@ -156,9 +158,9 @@
 
     <!-- LOBBY -->
     <section class="screen" id="lobbyScreen">
-      <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="text-button" id="leave" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="text-button" id="leave" class="home-return-button" type="button">← ホームへ戻る</button></div>
       <div class="lobby-grid">
-        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="コードをコピー">▢</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
+        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
         <section class="surface participants-card"><div class="card-title-row"><div><div class="section-kicker">PLAYERS</div><h2>参加者</h2></div><span class="live-label"><i></i> LIVE</span></div><div id="lobbyPlayers" class="players-list"></div></section>
       </div>
     </section>
@@ -181,17 +183,17 @@
         </section>
         <aside class="surface game-players-card" id="gamePlayersCard"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
       </div>
-      <button class="secondary-button game-home-button" id="backHome" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
+      <button class="secondary-button game-home-button" id="backHome" class="home-return-button" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
     </section>
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
-      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><details class="result-history-disclosure compact-disclosure"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div></details><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
+      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><details class="result-history-disclosure compact-disclosure"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div></details><button class="primary-button full-button home-return-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
     </section>
 
     <!-- CHALLENGE SETUP -->
     <section class="screen" id="challengeSetupScreen">
-      <div class="screen-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><h1>Challenge<span class="heading-period">.</span></h1><p>時間とともに制限が増えていく1人用モード。</p></div><button class="text-button" id="challengeBack" type="button">← ホームへ戻る</button></div>
+      <div class="screen-heading"><div><span class="eyebrow">SOLO / CHALLENGE</span><h1>Challenge<span class="heading-period">.</span></h1><p>時間とともに制限が増えていく1人用モード。</p></div><button class="text-button" id="challengeBack" class="home-return-button" type="button">← ホームへ戻る</button></div>
       <section class="surface challenge-setup-card">
         <div class="section-kicker">GAME SETTINGS</div><h2>制限時間</h2>
         <p>1単語ごとの入力時間。正解するとタイマーがリセットされます。</p>
@@ -221,7 +223,7 @@
         <div class="section-kicker result-kicker">FINAL RESTRICTIONS</div><ul id="challengeResultList" class="challenge-result-list"></ul>
         <p class="result-summary" id="challengeResultRarity">レア度データ</p>
         <details class="compact-disclosure challenge-result-history-wrap"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="challengeResultHistory" class="challenge-result-history"><p class="restriction-empty">単語履歴はありません。</p></div></details>
-         <button class="primary-button full-button" id="challengeRetry" type="button">もう一度挑戦 <b>↻</b></button><button class="secondary-button full-button challenge-home-result" id="challengeResultHome" type="button">モード選択へ戻る</button>
+         <button class="primary-button full-button" id="challengeRetry" type="button">もう一度挑戦 <b>↻</b></button><button class="primary-button full-button challenge-home-result home-return-button" id="challengeResultHome" type="button">モード選択へ戻る</button>
       </div>
     </section>
 
