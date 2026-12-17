@@ -1189,7 +1189,10 @@ function bindEvents() {
   $("homeBrand")?.addEventListener("click", event => {
     event.preventDefault();
     if (state.room) handleLeaveRoom();
-    else showScreen("homeScreen");
+    else {
+      showScreen("homeScreen");
+      window.dispatchEvent(new CustomEvent("wc-screen-restore", { detail: { screenId: "homeScreen" } }));
+    }
   });
 
   // ホームのモード選択
