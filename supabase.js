@@ -48,6 +48,16 @@ export async function signInWithEmail(email, password) {
   return data.user;
 }
 
+// 登録アカウントをログアウトし、新しいゲストセッションへ切り替える。
+export async function signOutToGuest() {
+  if (!client) throw new Error("Supabaseに接続されていません。");
+  const { error: signOutError } = await client.auth.signOut();
+  if (signOutError) throw signOutError;
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) throw error;
+  return data.user;
+}
+
 
 export async function rpc(name, args) {
   if (!client) throw new Error("Supabaseに接続されていません。");
