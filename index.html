@@ -19,13 +19,33 @@
       </a>
       <div class="top-actions">
         <span class="connection-state" id="connectionState"><i></i> 接続中...</span>
-        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="secondary-button profile-open-button" id="rankingsOpen" type="button">ランキング</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
+        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="secondary-button profile-open-button" id="rankingsOpen" type="button">ランキング</button><button class="icon-button account-toggle" id="accountToggle" type="button" aria-label="アカウント" aria-expanded="false" title="アカウント">人</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
       </div>
     </header>
 
     <section class="settings-popover hidden" id="settingsPanel" aria-label="設定">
       <div class="settings-heading">DISPLAY SETTINGS</div>
       <div class="setting-row"><span>テーマ</span><div class="theme-switch"><button id="darkTheme" type="button">ダーク</button><button id="lightTheme" type="button">ライト</button></div></div>
+    </section>
+
+    <section class="account-popover hidden" id="accountPanel" aria-label="アカウント">
+      <section class="surface account-card" aria-label="アカウント設定">
+        <div class="section-kicker">ACCOUNT / SAVE YOUR DATA</div>
+        <h2>戦績を保存する</h2>
+        <p id="accountStatus" class="muted-copy">接続中...</p>
+        <div id="accountFields" class="account-fields">
+          <label for="accountEmail">メールアドレス</label>
+          <input id="accountEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+          <label for="accountPassword">パスワード（6文字以上）</label>
+          <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" placeholder="パスワード">
+        </div>
+        <div class="account-actions">
+          <button class="primary-button" id="accountUpgrade" type="button">ゲストデータを登録</button>
+          <button class="secondary-button" id="accountLogin" type="button">既存アカウントでログイン</button>
+          <button class="secondary-button" id="accountLogout" type="button">ログアウト</button>
+        </div>
+        <p id="accountMessage" class="form-message" aria-live="polite">ゲストのままでも遊べます。登録すると別端末でも同じアカウントで利用できます。</p>
+      </section>
     </section>
 
     <!-- HOME -->
@@ -81,23 +101,7 @@
         </aside>
       </div>
       </div>
-      <section class="surface account-card" aria-label="アカウント設定">
-        <div class="section-kicker">ACCOUNT / SAVE YOUR DATA</div>
-        <h2>戦績を保存する</h2>
-        <p id="accountStatus" class="muted-copy">接続中...</p>
-        <div id="accountFields" class="account-fields">
-          <label for="accountEmail">メールアドレス</label>
-          <input id="accountEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
-          <label for="accountPassword">パスワード（6文字以上）</label>
-          <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" placeholder="パスワード">
-        </div>
-        <div class="account-actions">
-          <button class="primary-button" id="accountUpgrade" type="button">ゲストデータを登録</button>
-          <button class="secondary-button" id="accountLogin" type="button">既存アカウントでログイン</button>
-          <button class="secondary-button" id="accountLogout" type="button">ログアウト</button>
-        </div>
-        <p id="accountMessage" class="form-message" aria-live="polite">ゲストのままでも遊べます。登録すると別端末でも同じアカウントで利用できます。</p>
-      </section>
+
       <div class="home-footer"><span>WORD CHAIN</span><span>THINK FAST. CONNECT WORDS.</span></div>
     </section>
 
