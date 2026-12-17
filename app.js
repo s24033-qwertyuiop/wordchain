@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 const SCREENS = [
   "homeScreen",
   "profileScreen",
+  "rankingsScreen",
   "lobbyScreen",
   "gameScreen",
   "resultScreen",
@@ -1024,6 +1025,76 @@ async function openProfile() {
   }
 }
 
+async function openRankings() {
+  showScreen("rankingsScreen");
+  const epoch = ++state.profileEpoch;
+  const category = $("rankingCategory")?.value || "overall";
+  $("rankingsMessage").textContent = "";
+  $("rankingsList").innerHTML = '<p class="restriction-empty">ランキングを読み込み中...</p>';
+  $("rankingsSeason").textContent = "シーズンを確認中...";
+  try {
+    const client = getSupabaseClient();
+    const { data: seasons, error: seasonError } = await client
+      .from("wc_seasons")
+      .select("season_id, title, starts_at, ends_at, is_active")
+      .eq("is_active", true)
+      .order("starts_at", { ascending: false })
+      .limit(1);
+    if (seasonError) throw seasonError;
+    if (epoch !== state.profileEpoch) return;
+    const season = (seasons || []).find(item =>
+      new Date(item.starts_at).getTime() <= Date.now() &&
+      new Date(item.ends_at).getTime() > Date.now()
+    );
+    if (!season) {
+      $("rankingsSeason").textContent = "開催中のシーズンはありません";
+      $("rankingsList").innerHTML = '<p class="restriction-empty">現在開催中のシーズンはありません。</p>';
+      return;
+    }
+    $("rankingsSeason").textContent = season.title;
+    const { data, error } = await client
+      .from("wc_rankings")
+      .select("user_id, category, rating, matches, wins")
+      .eq("season_id", season.season_id)
+      .eq("category", category)
+      .order("rating", { ascending: false })
+      .order("wins", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    if (epoch !== state.profileEpoch) return;
+    const rows = data || [];
+    if (!rows.length) {
+      $("rankingsList").innerHTML = '<p class="restriction-empty">まだランキングデータがありません。公式対戦を完了すると集計が始まります。</p>';
+      return;
+    }
+    let lastRating = null;
+    let lastRank = 0;
+    $("rankingsList").innerHTML = rows.map((row, index) => {
+      const rating = Number(row.rating || 0);
+      if (rating !== lastRating) lastRank = index + 1;
+      lastRating = rating;
+      const isMe = row.user_id === state.accountUser?.id;
+      const playerName = isMe ? getPlayerName() : `プレイヤー ${String(index + 1).padStart(2, "0")}`;
+      let value;
+      if (category === "win_rate") value = `${(rating / 100).toFixed(1)}%`;
+      else if (category === "score") value = `${rating.toLocaleString("ja-JP")} pt`;
+      else if (category === "win") value = `${rating.toLocaleString("ja-JP")} 勝`;
+      else if (category === "rare") value = `${rating.toLocaleString("ja-JP")} 語`;
+      else if (category === "streak") value = `${rating.toLocaleString("ja-JP")} 連勝`;
+      else value = `${rating.toLocaleString("ja-JP")} RP`;
+      return `<article class="ranking-row ${isMe ? "ranking-me" : ""}">
+        <span class="ranking-place">${lastRank}</span>
+        <span class="ranking-player"><strong>${escapeHtml(playerName)}${isMe ? "（あなた）" : ""}</strong><small>${Number(row.matches || 0)}試合 ・ ${Number(row.wins || 0)}勝</small></span>
+        <strong class="ranking-value">${value}</strong>
+      </article>`;
+    }).join("");
+  } catch (error) {
+    if (epoch !== state.profileEpoch) return;
+    $("rankingsList").innerHTML = '<p class="restriction-empty">ランキングを読み込めませんでした。</p>';
+    $("rankingsMessage").textContent = `読み込みエラー：${error.message}`;
+  }
+}
+
 // ==========================================
 // 9. イベントリスナー登録
 // ==========================================
@@ -1035,7 +1106,11 @@ function bindEvents() {
 
   // プロフィール
   $("profileOpen")?.addEventListener("click", openProfile);
+  $("rankingsOpen")?.addEventListener("click", openRankings);
+  $("rankingCategory")?.addEventListener("change", openRankings);
+  $("rankingsRefresh")?.addEventListener("click", openRankings);
   $("profileBack")?.addEventListener("click", () => showScreen("homeScreen"));
+  $("rankingsBack")?.addEventListener("click", () => showScreen("homeScreen"));
 
   // 設定・テーマ
   $("settingsToggle")?.addEventListener("click", () => {
