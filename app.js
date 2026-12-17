@@ -1,4 +1,4 @@
-import { connectSupabase, getSupabaseClient, rpc } from "./supabase.js";
+import { connectSupabase, getSupabaseClient, getAuthUser, upgradeGuestAccount, signInWithEmail, rpc } from "./supabase.js";
 import { lookupDictionaryWord } from "./dictionary.js";
 import "./challenge.js";
 
@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 const SCREENS = [
   "homeScreen",
+  "profileScreen",
   "lobbyScreen",
   "gameScreen",
   "resultScreen",
@@ -24,11 +25,18 @@ const CHAT_POLL_INTERVAL_MS = 2500;
 
 const state = {
   connected: false,
+  accountUser: null,
   room: null,
   busy: false,
+  roomActionInFlight: false,
+  startInFlight: false,
   usedLemmas: new Set(),
   lastChatId: null,
   lastReactionId: null,
+  socialEpoch: 0,
+  profileEpoch: 0,
+  meaningWord: "",
+  meaningVisible: false,
   timers: {
     roomPoller: null,
     timerTicker: null,
@@ -103,6 +111,7 @@ function stopAllTimers() {
 // 3. 画面・UI制御
 // ==========================================
 function showScreen(targetId) {
+  if (targetId !== "profileScreen") state.profileEpoch += 1;
   for (const id of SCREENS) {
     $(id)?.classList.toggle("active", id === targetId);
   }
@@ -140,7 +149,7 @@ function setEntryError(message = "") {
 // 4. 起動・Supabase接続
 // ==========================================
 async function initApp() {
-  applyTheme(localStorage.getItem("wc_theme") || "dark");
+  applyTheme(localStorage.getItem("wc_theme") || "light");
 
   const savedName = localStorage.getItem("wc_player_name");
   if (savedName && $("player")) {
@@ -152,10 +161,18 @@ async function initApp() {
   try {
     setConnectionStatus("接続中...");
     await connectSupabase();
+    state.accountUser = await getAuthUser();
     state.connected = true;
+    try {
+      await syncProfileName(state.accountUser);
+    } catch (profileError) {
+      console.warn("Profile sync skipped:", profileError.message);
+    }
     $("create").disabled = false;
     $("join").disabled = false;
     setConnectionStatus("オンライン");
+    updateAccountStatus();
+    await restoreRoomSession();
   } catch (error) {
     state.connected = false;
     setConnectionStatus("接続エラー", true);
@@ -172,17 +189,19 @@ function generateRoomCode() {
 }
 
 async function handleCreateRoom() {
-  if (!state.connected) return;
+  if (!state.connected || state.roomActionInFlight || state.room) return;
+  state.roomActionInFlight = true;
+  $("create").disabled = true;
+  $("join").disabled = true;
   const name = getPlayerName();
   localStorage.setItem("wc_player_name", name);
   setEntryError("");
-  $("create").disabled = true;
 
   try {
     const code = generateRoomCode();
-    const roomData = await rpc("wc_create", {
+    const roomData = await rpc("wc2_create", {
       p_id: code,
-      p_host: playerId,
+      p_pid: playerId,
       p_mode: $("mode").value,
       p_seconds: Number($("limit").value),
       p_max: 10,
@@ -192,49 +211,79 @@ async function handleCreateRoom() {
   } catch (error) {
     setEntryError(`ルーム作成エラー：${error.message}`);
   } finally {
-    $("create").disabled = !state.connected;
+    state.roomActionInFlight = false;
+    $("create").disabled = !state.connected || Boolean(state.room);
+    $("join").disabled = !state.connected || Boolean(state.room);
   }
 }
 
 async function handleJoinRoom() {
-  if (!state.connected) return;
+  if (!state.connected || state.roomActionInFlight || state.room) return;
+  state.roomActionInFlight = true;
+  $("create").disabled = true;
+  $("join").disabled = true;
   const name = getPlayerName();
   localStorage.setItem("wc_player_name", name);
   setEntryError("");
-  $("join").disabled = true;
 
   try {
     const code = $("roomcode").value.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) {
       throw new Error("6桁の英数字ルームコードを入力してください。");
     }
-    await rpc("wc_join", {
+    await rpc("wc2_join", {
       p_id: code,
       p_pid: playerId,
       p_name: name
     });
-    const roomData = await rpc("wc_get", { p_id: code });
+    const roomData = await rpc("wc2_get", { p_id: code });
     enterRoom(roomData);
   } catch (error) {
     setEntryError(`参加エラー：${error.message}`);
   } finally {
-    $("join").disabled = !state.connected;
+    state.roomActionInFlight = false;
+    $("create").disabled = !state.connected || Boolean(state.room);
+    $("join").disabled = !state.connected || Boolean(state.room);
+  }
+}
+
+async function restoreRoomSession() {
+  const savedRoomCode = localStorage.getItem("wc_active_room");
+  if (!savedRoomCode || !state.connected) return;
+  try {
+    const roomData = await rpc("wc2_get", { p_id: savedRoomCode });
+    enterRoom(roomData);
+    setEntryError("前回のオンライン対戦ルームに再接続しました。");
+  } catch (error) {
+    localStorage.removeItem("wc_active_room");
   }
 }
 
 function enterRoom(roomData) {
+  state.socialEpoch += 1;
   state.room = roomData;
+  // 新しいルームではプレイヤー一覧を初期表示に戻す。
+  $("gamePlayersCard")?.classList.remove("hidden");
+  $("gameLayout")?.classList.remove("players-collapsed");
+  $("togglePlayers")?.setAttribute("aria-pressed", "true");
+  if ($("togglePlayers")) $("togglePlayers").textContent = "プレイヤーを隠す (P)";
+  $("create").disabled = true;
+  $("join").disabled = true;
+  state.pollInFlight = false;
+  localStorage.setItem("wc_active_room", roomData.id);
   state.usedLemmas = new Set(roomData?.game_state?.usedWords || []);
   stopAllTimers();
 
   renderAll();
   syncScreenWithRoomStatus();
 
-  state.timers.roomPoller = setInterval(pollRoomState, ROOM_POLL_INTERVAL_MS);
-  state.timers.timerTicker = setInterval(renderCountdownTimer, TIMER_TICK_INTERVAL_MS);
-  startSocialPolling();
+  if (roomData.status !== "finished") {
+    state.timers.roomPoller = setInterval(pollRoomState, ROOM_POLL_INTERVAL_MS);
+    state.timers.timerTicker = setInterval(renderCountdownTimer, TIMER_TICK_INTERVAL_MS);
+    startSocialPolling();
+  }
 
-  $("chatToggle")?.classList.remove("hidden");
+  $("chatToggle")?.classList.toggle("hidden", roomData.status === "finished");
 }
 
 function syncScreenWithRoomStatus() {
@@ -249,14 +298,24 @@ function syncScreenWithRoomStatus() {
 }
 
 async function pollRoomState() {
-  if (!state.room || !state.connected) return;
+  // 遅い通信によるポーリングの重複と、退出後の古い応答による画面復帰を防ぐ。
+  if (!state.room || !state.connected || state.pollInFlight) return;
+  const roomCode = state.room.id;
+  const pollEpoch = state.socialEpoch;
+  state.pollInFlight = true;
   try {
-    let latest = await rpc("wc_get", { p_id: state.room.id });
+    let latest = await rpc("wc2_get", { p_id: roomCode });
+    // 同じルームコードへ再接続した場合も、前の通信応答を採用しない。
+    if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
 
     // 時間切れ判定
     const deadline = Number(latest.game_state?.deadline || 0);
-    if (latest.status === "playing" && deadline > 0 && deadline <= Date.now()) {
-      latest = await rpc("wc_timeout", { p_id: state.room.id });
+    const matchDeadline = Number(latest.game_state?.matchDeadline || 0);
+    const turnExpired = deadline > 0 && deadline <= Date.now();
+    const matchExpired = latest.mode === "score" && matchDeadline > 0 && matchDeadline <= Date.now();
+    if (latest.status === "playing" && (turnExpired || matchExpired)) {
+      latest = await rpc("wc2_timeout", { p_id: roomCode });
+      if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
     }
 
     const prevWord = state.room.game_state?.lastWord;
@@ -269,9 +328,17 @@ async function pollRoomState() {
 
     renderAll();
     syncScreenWithRoomStatus();
+    if (state.room.status === "finished") {
+      stopAllTimers();
+      $("chatToggle")?.classList.add("hidden");
+    }
   } catch (error) {
-    const noticeTarget = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
-    setNotice(noticeTarget, `同期エラー：${error.message}`, "bad");
+    if (state.room?.id === roomCode && state.socialEpoch === pollEpoch) {
+      const noticeTarget = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
+      setNotice(noticeTarget, `同期エラー：${error.message}`, "bad");
+    }
+  } finally {
+    if (state.socialEpoch === pollEpoch) state.pollInFlight = false;
   }
 }
 
@@ -312,7 +379,7 @@ function renderAll() {
   $("playerCount").textContent = `${list.length}/${room.max_players} PLAYERS`;
   $("lobbyPlayers").innerHTML = list.map((p, i) => renderPlayerRow(p, i, false)).join("");
 
-  $("start").disabled = !isHost || list.length < 2 || room.status !== "lobby";
+  $("start").disabled = !isHost || list.length < 2 || room.status !== "lobby" || state.startInFlight;
   $("start").innerHTML = isHost
     ? 'ゲーム開始 <b>→</b>'
     : "ホストが開始するまでお待ちください";
@@ -328,9 +395,27 @@ function renderAll() {
   // --- ゲーム画面 ---
   $("gameMode").textContent = getModeLabel();
   $("turnCount").textContent = room.game_state?.turnCount || 1;
+  const matchTimerBox = $("matchTimerBox");
+  if (matchTimerBox) matchTimerBox.classList.toggle("hidden", room.mode !== "score");
+  renderMultiHistory();
+  if (room.status === "finished" && room.game_state?.matchEndReason === "time_limit") {
+    $("finishedMessage").textContent = "3分間の試合時間が終了しました。";
+  } else if (room.status === "finished") {
+    $("finishedMessage").textContent = "対戦が終了しました。";
+  }
 
   const lastWord = room.game_state?.lastWord || "";
   $("lastWord").textContent = lastWord || "START";
+  $("speakWordBtn")?.classList.toggle("hidden", !lastWord);
+  if (state.meaningWord !== lastWord) {
+    state.meaningWord = lastWord;
+    state.meaningVisible = false;
+    const meaningNode = $("lastWordMeaning");
+    if (meaningNode) {
+      meaningNode.classList.add("hidden");
+      meaningNode.textContent = "";
+    }
+  }
 
   if (lastWord) {
     const nextChar = lastWord.slice(-1).toUpperCase();
@@ -366,6 +451,25 @@ function renderAll() {
   renderCountdownTimer();
 }
 
+function renderMultiHistory() {
+  const container = $("multiHistory");
+  if (!container || !state.room) return;
+  const history = state.room.game_state?.wordHistory || [];
+  if (!history.length) {
+    container.innerHTML = '<span class="restriction-empty">まだ単語はありません</span>';
+    return;
+  }
+  container.innerHTML = [...history].slice(-30).reverse().map((item) => {
+    const rarity = item.rarity === "ultra_rare" ? "ULTRA RARE" :
+      item.rarity === "rare" ? "RARE" : item.rarity === "common" ? "COMMON" : "";
+    const combo = Number(item.combo || 0);
+    return `<article class="history-word-card">
+      <div class="history-word-main"><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.playerName || "Player")}</span></div>
+      <div class="history-word-meta"><span>${Number(item.points || 0)} pt</span>${rarity ? `<span>${rarity}</span>` : ""}${combo > 1 ? `<span>${combo} COMBO</span>` : ""}</div>
+    </article>`;
+  }).join("");
+}
+
 function renderResultScreen(list) {
   const isSurvival = state.room.mode === "survival";
   const sorted = isSurvival
@@ -373,21 +477,60 @@ function renderResultScreen(list) {
     : [...list].sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
 
   const winner = sorted[0];
-  $("resultSummary").textContent = isSurvival
-    ? `勝者：${winner?.name || "—"}`
-    : `最高得点：${winner?.name || "—"}（${winner?.score || 0} pt）`;
+  if (isSurvival) {
+    $("resultSummary").textContent = winner && winner.alive !== false
+      ? `勝者：${winner.name}`
+      : "勝者なし";
+  } else {
+    const topScore = Number(winner?.score || 0);
+    const topPlayers = sorted.filter((p) => Number(p.score || 0) === topScore);
+    const topNames = topPlayers.map((p) => p.name).join("・");
+    $("resultSummary").textContent = topPlayers.length > 1
+      ? `引き分け：${topNames}（${topScore} pt）`
+      : `最高得点：${topNames || "—"}（${topScore} pt）`;
+  }
 
+  let previousScore = null;
+  let previousRank = 0;
   $("resultPlayers").innerHTML = sorted.map((p, i) => {
+    let rank;
+    if (isSurvival) {
+      rank = p.alive === false ? "OUT" : "1位";
+    } else {
+      const score = Number(p.score || 0);
+      if (score !== previousScore) previousRank = i + 1;
+      previousScore = score;
+      rank = `${previousRank}位`;
+    }
     const badge = isSurvival
       ? (p.alive === false ? "OUT" : "WINNER")
       : `${Number(p.score || 0)} pt`;
     return `
       <div class="player-row">
-        <span class="player-name">${i + 1}位 ${escapeHtml(p.name)}${p.id === playerId ? "（あなた）" : ""}</span>
+        <span class="player-name">${rank} ${escapeHtml(p.name)}${p.id === playerId ? "（あなた）" : ""}</span>
         <span class="player-meta">${badge}</span>
       </div>
     `;
   }).join("");
+
+  // 対戦終了後も、今回の単語履歴を結果画面から確認できるようにする。
+  const historyEl = $("resultWordHistory");
+  const wordHistory = state.room.game_state?.wordHistory || [];
+  if (historyEl) {
+    if (!wordHistory.length) {
+      historyEl.innerHTML = '<p class="restriction-empty">この対戦で使われた単語はありません。</p>';
+    } else {
+      historyEl.innerHTML = [...wordHistory].reverse().map((item, index) => {
+        const rarity = item.rarity === "ultra_rare" ? "ULTRA RARE" :
+          item.rarity === "rare" ? "RARE" : item.rarity === "common" ? "COMMON" : "";
+        return `<article class="result-word-row">
+          <span class="result-word-index">${wordHistory.length - index}</span>
+          <div class="result-word-main"><strong>${escapeHtml(item.word)}</strong><small>${escapeHtml(item.playerName || "Player")}</small></div>
+          <span class="result-word-points">${Number(item.points || 0)} pt${rarity ? `<small>${rarity}</small>` : ""}</span>
+        </article>`;
+      }).join("");
+    }
+  }
 }
 
 function renderCountdownTimer() {
@@ -397,6 +540,11 @@ function renderCountdownTimer() {
   if (!state.room || state.room.status !== "playing") {
     timerEl.textContent = state.room?.status === "finished" ? "END" : "--";
     timerEl.classList.remove("urgent");
+    const matchTimerEl = $("matchTimer");
+    if (matchTimerEl) {
+      matchTimerEl.textContent = state.room?.status === "finished" && state.room.mode === "score" ? "END" : "--:--";
+      matchTimerEl.classList.remove("urgent");
+    }
     return;
   }
 
@@ -404,28 +552,74 @@ function renderCountdownTimer() {
   const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   timerEl.textContent = secondsLeft;
   timerEl.classList.toggle("urgent", secondsLeft <= 5);
+
+  const matchTimerEl = $("matchTimer");
+  if (matchTimerEl) {
+    const matchDeadline = Number(state.room.game_state?.matchDeadline || 0);
+    if (state.room.mode !== "score" || !matchDeadline) {
+      matchTimerEl.textContent = "--:--";
+      matchTimerEl.classList.remove("urgent");
+    } else {
+      const totalSeconds = Math.max(0, Math.ceil((matchDeadline - Date.now()) / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      matchTimerEl.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
+      matchTimerEl.classList.toggle("urgent", totalSeconds <= 15);
+    }
+  }
+}
+
+async function toggleLastWordMeaning() {
+  const word = state.room?.game_state?.lastWord || "";
+  const panel = $("lastWordMeaning");
+  if (!word || !panel) return;
+  if (state.meaningVisible && state.meaningWord === word) {
+    state.meaningVisible = false;
+    panel.classList.add("hidden");
+    return;
+  }
+  panel.textContent = "意味を検索しています…";
+  panel.classList.remove("hidden");
+  state.meaningVisible = true;
+  state.meaningWord = word;
+  try {
+    const entry = await lookupDictionaryWord(word);
+    if (state.room?.game_state?.lastWord !== word || !state.meaningVisible) return;
+    const pos = entry.parts?.length ? `（${entry.parts.join("・")}）` : "";
+    panel.textContent = `${entry.japanese || "日本語訳なし"}${pos}`;
+  } catch (error) {
+    if (state.room?.game_state?.lastWord === word && state.meaningVisible) {
+      panel.textContent = error.message || "意味を取得できませんでした。";
+    }
+  }
 }
 
 // ==========================================
 // 7. ゲーム進行（開始・単語送信・退出）
 // ==========================================
 async function handleStartGame() {
-  if (!state.room) return;
+  if (!state.room || state.startInFlight || state.room.status !== "lobby") return;
+  state.startInFlight = true;
+  const startingRoomCode = state.room.id;
+  const startingEpoch = state.socialEpoch;
   $("start").disabled = true;
 
   try {
     state.usedLemmas.clear();
-    state.room = await rpc("wc_start", {
-      p_id: state.room.id,
+    const startedRoom = await rpc("wc2_start", {
+      p_id: startingRoomCode,
       p_pid: playerId
     });
+    if (!state.room || state.room.id !== startingRoomCode || state.socialEpoch !== startingEpoch) return;
+    state.room = startedRoom;
     renderAll();
     showScreen("gameScreen");
     if (isMyTurn()) $("wordInput")?.focus();
   } catch (error) {
-    setNotice("lobbyMessage", `開始できません：${error.message}`, "bad");
+    if (state.room?.id === startingRoomCode && state.socialEpoch === startingEpoch) setNotice("lobbyMessage", `開始できません：${error.message}`, "bad");
   } finally {
-    renderAll();
+    if (state.socialEpoch === startingEpoch) state.startInFlight = false;
+    if (state.room?.id === startingRoomCode && state.socialEpoch === startingEpoch) renderAll();
   }
 }
 
@@ -450,71 +644,54 @@ async function handleSubmitWord() {
     }
   }
 
+  const submittingRoomCode = state.room.id;
+  const submittingEpoch = state.socialEpoch;
   state.busy = true;
   $("submitWord").disabled = true;
   $("wordInput").disabled = true;
-  setNotice("wordMessage", "辞書で単語を確認しています…");
+  setNotice("wordMessage", "サーバーで単語を判定しています…");
 
   let resultMessage = "";
   let resultKind = "";
-  let sourceUrl = "";
-
   try {
-    // 辞書APIで実在確認と原形(lemma)・日本語訳取得
-    const entry = await lookupDictionaryWord(rawInput);
-
-    if (entry.lemma !== rawInput && state.usedLemmas.has(entry.lemma)) {
-      throw new Error(`同じ原形（${entry.lemma}）の単語がすでに使われています。`);
-    }
-
-    // Supabase RPCへ送信
-    state.room = await rpc("wc_word", {
-      p_id: state.room.id,
+    // 有効性・重複・原形・得点はサーバー側で確定する。外部辞書APIを待たず即送信。
+    const updatedRoom = await rpc("wc2_word", {
+      p_id: submittingRoomCode,
       p_pid: playerId,
       p_word: rawInput
     });
-
+    if (!state.room || state.room.id !== submittingRoomCode || state.socialEpoch !== submittingEpoch) return;
+    state.room = updatedRoom;
     state.usedLemmas.add(rawInput);
-    state.usedLemmas.add(entry.lemma);
     $("wordInput").value = "";
-
-    const jaText = entry.japanese ? ` — ${entry.japanese}` : " — 日本語訳なし";
-    resultMessage = `正解！ ${rawInput}${jaText}`;
+    resultMessage = `正解！ ${rawInput}`;
     resultKind = "good";
-    sourceUrl = entry.sourceUrl || "";
   } catch (error) {
     resultMessage = error.message || "送信に失敗しました。";
     resultKind = "bad";
   } finally {
+    if (state.socialEpoch !== submittingEpoch) return;
     state.busy = false;
+    if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
-
-    if (resultMessage) {
-      setNotice("wordMessage", resultMessage, resultKind);
-      if (sourceUrl && /^https:\/\//i.test(sourceUrl)) {
-        const link = document.createElement("a");
-        link.href = sourceUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = " Wiktionaryの出典";
-        link.className = "dictionary-source-link";
-        $("wordMessage")?.append(link);
-      }
-    }
-
-    if (resultKind === "bad" && isMyTurn()) {
-      $("wordInput")?.focus();
-    }
+    if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
+    if (resultKind === "bad" && isMyTurn()) $("wordInput")?.focus();
   }
 }
-
 function handleLeaveRoom() {
   if (state.room?.status === "playing") {
     if (!confirm("ゲーム中です。ホームに戻りますか？")) return;
   }
   stopAllTimers();
+  state.socialEpoch += 1;
+  localStorage.removeItem("wc_active_room");
   state.room = null;
+  state.pollInFlight = false;
   state.busy = false;
+  state.startInFlight = false;
+  state.roomActionInFlight = false;
+  $("create").disabled = !state.connected;
+  $("join").disabled = !state.connected;
   state.usedLemmas.clear();
   $("chatToggle")?.classList.add("hidden");
   closeChatDrawer();
@@ -530,11 +707,20 @@ function startSocialPolling() {
   state.lastChatId = null;
   state.lastReactionId = null;
 
+  const roomCode = state.room?.id;
+  const epoch = state.socialEpoch;
+  let syncInFlight = false;
   const syncSocial = async () => {
+    if (syncInFlight || !state.room || state.room.id !== roomCode || state.socialEpoch !== epoch) return;
+    syncInFlight = true;
     try {
-      await Promise.all([fetchChatMessages(), fetchReactions()]);
+      await Promise.all([fetchChatMessages(roomCode, epoch), fetchReactions(roomCode, epoch)]);
     } catch (error) {
-      console.warn("Social sync warning:", error.message);
+      if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+        console.warn("Social sync warning:", error.message);
+      }
+    } finally {
+      syncInFlight = false;
     }
   };
 
@@ -542,17 +728,18 @@ function startSocialPolling() {
   state.timers.chatPoller = setInterval(syncSocial, CHAT_POLL_INTERVAL_MS);
 }
 
-async function fetchChatMessages() {
-  if (!state.room || !state.connected) return;
+async function fetchChatMessages(roomCode, epoch) {
+  if (!roomCode || !state.connected || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
   const client = getSupabaseClient();
   const { data, error } = await client
     .from("chat_messages")
     .select("id,player_id,player_name,message,created_at")
-    .eq("room_code", state.room.id)
+    .eq("room_code", roomCode)
     .order("created_at", { ascending: true })
     .limit(100);
 
   if (error) throw error;
+  if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
 
   const feed = $("chatFeed");
   if (!data?.length) {
@@ -584,18 +771,18 @@ async function fetchChatMessages() {
   feed.scrollTop = feed.scrollHeight;
 }
 
-async function fetchReactions() {
-  if (!state.room || !state.connected) return;
+async function fetchReactions(roomCode, epoch) {
+  if (!roomCode || !state.connected || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
   const client = getSupabaseClient();
   const { data, error } = await client
     .from("reactions")
     .select("id,player_id,player_name,emoji,created_at")
-    .eq("room_code", state.room.id)
+    .eq("room_code", roomCode)
     .order("created_at", { ascending: false })
     .limit(12);
 
   if (error) throw error;
-  if (!data?.length) return;
+  if (state.room?.id !== roomCode || state.socialEpoch !== epoch || !data?.length) return;
 
   const newest = data[0];
   if (state.lastReactionId && newest.id !== state.lastReactionId && newest.player_id !== playerId) {
@@ -629,43 +816,199 @@ async function handleSendChat(event) {
   const text = $("chatInput").value.trim();
   if (!text || !state.room || !state.connected) return;
 
-  const client = getSupabaseClient();
+  const roomCode = state.room.id;
+  const epoch = state.socialEpoch;
   $("chatInput").disabled = true;
 
   try {
-    const { error } = await client.from("chat_messages").insert({
-      room_code: state.room.id,
-      player_id: playerId,
-      player_name: getPlayerName(),
-      message: text
+    await rpc("wc2_chat_send", {
+      p_id: roomCode,
+      p_message: text
     });
-    if (error) throw error;
+    // 送信中に退出・ルーム変更されていたら、新しい画面には触れない。
+    if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     $("chatInput").value = "";
-    await fetchChatMessages();
+    await fetchChatMessages(roomCode, epoch);
   } catch (error) {
-    console.warn("Chat send error:", error.message);
-    $("chatInput").placeholder = "送信できませんでした";
+    if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+      console.warn("Chat send error:", error.message);
+      $("chatInput").placeholder = "送信できませんでした";
+    }
   } finally {
-    $("chatInput").disabled = false;
-    $("chatInput").focus();
+    if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+      $("chatInput").disabled = false;
+      $("chatInput").focus();
+    }
   }
 }
 
 async function handleSendReaction(emoji) {
   if (!state.room || !state.connected || !ALLOWED_REACTIONS.includes(emoji)) return;
 
-  const client = getSupabaseClient();
+  const roomCode = state.room.id;
+  const epoch = state.socialEpoch;
   try {
-    const { error } = await client.from("reactions").insert({
-      room_code: state.room.id,
-      player_id: playerId,
-      player_name: getPlayerName(),
-      emoji
+    await rpc("wc2_reaction_send", {
+      p_id: roomCode,
+      p_emoji: emoji
     });
-    if (error) throw error;
+    if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     spawnReactionPopup({ emoji, player_name: getPlayerName() });
   } catch (error) {
-    console.warn("Reaction send error:", error.message);
+    if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+      console.warn("Reaction send error:", error.message);
+    }
+  }
+}
+
+// ==========================================
+// Account: guest upgrade / email sign-in
+// ==========================================
+async function syncProfileName(user, preferredName = "") {
+  if (!user) return;
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from("wc_profiles")
+    .select("display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) throw error;
+
+  const savedName = String(data?.display_name || "").trim();
+  const name = (savedName || preferredName || getPlayerName() || "Player").slice(0, 16);
+  if (!savedName) {
+    const { error: saveError } = await client.from("wc_profiles").upsert(
+      { user_id: user.id, display_name: name }, { onConflict: "user_id" }
+    );
+    if (saveError) throw saveError;
+  }
+  if ($("player")) $("player").value = name;
+  localStorage.setItem("wc_player_name", name);
+  if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+}
+
+async function saveProfileName() {
+  if (!state.connected || !state.accountUser) return;
+  const name = getPlayerName();
+  if (!name) return;
+  localStorage.setItem("wc_player_name", name);
+  try {
+    const client = getSupabaseClient();
+    const { error } = await client.from("wc_profiles").upsert(
+      { user_id: state.accountUser.id, display_name: name }, { onConflict: "user_id" }
+    );
+    if (error) throw error;
+    if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+  } catch (error) {
+    console.warn("Profile name save failed:", error.message);
+  }
+}
+function updateAccountStatus(message = "") {
+  const user = state.accountUser;
+  const label = $("accountStatus");
+  if (label) {
+    const isGuest = Boolean(user?.is_anonymous);
+    label.textContent = user ? (isGuest ? "ゲストとしてプレイ中（この端末のみ）" : `登録済み：${user.email || "メールアカウント"}`) : "未接続";
+  }
+  const note = $("accountMessage");
+  if (note && message) note.textContent = message;
+  $("accountUpgrade")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
+  $("accountLogin")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
+  $("accountFields")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
+}
+
+async function saveGuestAccount() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
+  if (!email || password.length < 6) {
+    $("accountMessage").textContent = "メールアドレスと6文字以上のパスワードを入力してください。";
+    return;
+  }
+  if (!state.accountUser?.is_anonymous) {
+    $("accountMessage").textContent = "現在はゲストアカウントではありません。";
+    return;
+  }
+  $("accountUpgrade").disabled = true;
+  try {
+    const user = await upgradeGuestAccount(email, password);
+    state.accountUser = user;
+    await syncProfileName(user, getPlayerName());
+    updateAccountStatus("アカウント登録が完了しました。ゲスト時のユーザーIDと戦績は引き継がれます。");
+  } catch (error) {
+    $("accountMessage").textContent = `登録できませんでした：${error.message}`;
+  } finally {
+    $("accountUpgrade").disabled = false;
+  }
+}
+
+async function loginExistingAccount() {
+  const email = $("accountEmail").value.trim();
+  const password = $("accountPassword").value;
+  if (!email || !password) {
+    $("accountMessage").textContent = "メールアドレスとパスワードを入力してください。";
+    return;
+  }
+  if (state.room) {
+    $("accountMessage").textContent = "対戦中はアカウントを切り替えられません。ホームに戻ってから操作してください。";
+    return;
+  }
+  $("accountLogin").disabled = true;
+  try {
+    const user = await signInWithEmail(email, password);
+    state.accountUser = user;
+    await syncProfileName(user);
+    updateAccountStatus("ログインしました。登録アカウントのデータを利用できます。");
+  } catch (error) {
+    $("accountMessage").textContent = `ログインできませんでした：${error.message}`;
+  } finally {
+    $("accountLogin").disabled = false;
+  }
+}
+
+// ==========================================
+// Profile / official match history
+// ==========================================
+async function openProfile() {
+  showScreen("profileScreen");
+  const profileEpoch = ++state.profileEpoch;
+  if ($("profileDisplayName")) $("profileDisplayName").textContent = getPlayerName();
+  $("profileMessage").textContent = "";
+  $("profileHistory").innerHTML = '<p class="restriction-empty">読み込み中...</p>';
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from("wc_match_history")
+      .select("record_id, record_data, played_at")
+      .order("played_at", { ascending: false })
+      .limit(30);
+    if (error) throw error;
+    if (profileEpoch !== state.profileEpoch) return;
+    const records = (data || []).filter(row => row.record_data?.recordType === "official_match");
+    const wins = records.filter(row => row.record_data?.result === "win").length;
+    $("profileMatches").textContent = records.length;
+    $("profileWins").textContent = wins;
+    $("profileWinRate").textContent = records.length ? `${Math.round(wins / records.length * 100)}%` : "—";
+    $("profileHistoryCount").textContent = `${records.length}件`;
+    if (!records.length) {
+      $("profileHistory").innerHTML = '<p class="restriction-empty">まだ公式対戦履歴はありません。対戦を最後まで遊ぶと、ここに記録されます。</p>';
+      return;
+    }
+    $("profileHistory").innerHTML = records.map(row => {
+      const r = row.record_data || {};
+      const resultLabel = r.result === "win" ? "勝利" : r.result === "draw" ? "引き分け" : "敗北";
+      const resultClass = r.result === "win" ? "profile-win" : r.result === "loss" ? "profile-loss" : "";
+      const modeLabel = r.mode === "score" ? "SCORE" : "SURVIVAL";      const date = new Date(row.played_at).toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const placement = Number(r.placement || 0);
+      const words = Array.isArray(r.wordHistory) ? r.wordHistory : [];
+      const wordRows = words.length
+        ? [...words].reverse().map((item) => `<div class="profile-word-row"><strong>${escapeHtml(item.word || "")}</strong><span>${escapeHtml(item.playerName || "Player")}</span><b>${Number(item.points || 0)} pt</b></div>`).join("")
+        : '<p class="restriction-empty">この試合の単語履歴はありません。</p>';
+      return `<article class="profile-match-card"><div class="profile-match-row"><div class="profile-match-main"><strong>${modeLabel} / ${resultLabel}</strong><small>${escapeHtml(date)} ・ ${placement ? `${placement}位` : "順位不明"}</small></div><div class="profile-match-score ${resultClass}">${Number(r.score || 0)} pt</div></div><details class="profile-match-details"><summary>単語履歴を見る（${words.length}語）</summary><div class="profile-word-list">${wordRows}</div></details></article>`;
+    }).join("");
+  } catch (error) {
+    if (profileEpoch !== state.profileEpoch) return;
+    $("profileHistory").innerHTML = '<p class="restriction-empty">履歴を読み込めませんでした。</p>';
+    $("profileMessage").textContent = `読み込みエラー：${error.message}`;
   }
 }
 
@@ -673,6 +1016,15 @@ async function handleSendReaction(emoji) {
 // 9. イベントリスナー登録
 // ==========================================
 function bindEvents() {
+  // アカウント
+  $("player")?.addEventListener("change", saveProfileName);
+  $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
+  $("accountLogin")?.addEventListener("click", loginExistingAccount);
+
+  // プロフィール
+  $("profileOpen")?.addEventListener("click", openProfile);
+  $("profileBack")?.addEventListener("click", () => showScreen("homeScreen"));
+
   // 設定・テーマ
   $("settingsToggle")?.addEventListener("click", () => {
     const panel = $("settingsPanel");
@@ -698,7 +1050,17 @@ function bindEvents() {
   $("wordInput")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter") handleSubmitWord();
   });
-  $("lastWord")?.addEventListener("click", () => {
+  $("lastWord")?.addEventListener("click", toggleLastWordMeaning);
+  $("togglePlayers")?.addEventListener("click", () => {
+    const panel = $("gamePlayersCard");
+    if (!panel) return;
+    const isHidden = panel.classList.toggle("hidden");
+    $("gameLayout")?.classList.toggle("players-collapsed", isHidden);
+    const toggle = $("togglePlayers");
+    toggle?.setAttribute("aria-pressed", String(!isHidden));
+    if (toggle) toggle.textContent = isHidden ? "プレイヤーを表示 (P)" : "プレイヤーを隠す (P)";
+  });
+  $("speakWordBtn")?.addEventListener("click", () => {
     speakWord($("lastWord").textContent);
   });
   $("leave")?.addEventListener("click", handleLeaveRoom);
@@ -739,6 +1101,20 @@ function bindEvents() {
     if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn()) {
       e.preventDefault();
       $("wordInput")?.focus();
+    }
+    if (!isTyping && e.key.toLowerCase() === "p" && $("gameScreen").classList.contains("active")) {
+      e.preventDefault();
+      const panel = $("gamePlayersCard");
+      if (panel) {
+        const isHidden = panel.classList.toggle("hidden");
+        const layout = $("gameLayout");
+        layout?.classList.toggle("players-collapsed", isHidden);
+        const toggle = $("togglePlayers");
+        if (toggle) {
+          toggle.setAttribute("aria-pressed", String(!isHidden));
+          toggle.textContent = isHidden ? "プレイヤーを表示 (P)" : "プレイヤーを隠す (P)";
+        }
+      }
     }
     if (e.key === "Escape") {
       closeChatDrawer();

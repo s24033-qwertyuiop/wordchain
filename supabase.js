@@ -10,15 +10,44 @@ export async function connectSupabase() {
     throw new Error("Supabaseライブラリを読み込めませんでした。ページを再読み込みしてください。");
   }
   client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const { error } = await client.from("rooms").select("id").limit(1);
-  if (error) {
-    client = null;
-    throw error;
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) {
+    const { error: signInError } = await client.auth.signInAnonymously();
+    if (signInError) {
+      client = null;
+      throw new Error(`匿名ログインに失敗しました。SupabaseのAuthenticationでAnonymous Sign-Insを有効にしてください。(${signInError.message})`);
+    }
   }
+  // ルーム情報は wc2_* RPC 経由で取得するため、rooms テーブルへの
+  // 直接SELECT権限を接続条件にしない（RLSで直接読み取りを閉じても動作）。
   return true;
 }
 
 export function getSupabaseClient() { return client; }
+
+export async function getAuthUser() {
+  if (!client) throw new Error("Supabaseに接続されていません。");
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  return data.user;
+}
+
+// ゲストの現在のユーザーIDを維持したまま、メールアドレスとパスワードを登録する。
+export async function upgradeGuestAccount(email, password) {
+  if (!client) throw new Error("Supabaseに接続されていません。");
+  const { data, error } = await client.auth.updateUser({ email, password });
+  if (error) throw error;
+  return data.user;
+}
+
+export async function signInWithEmail(email, password) {
+  if (!client) throw new Error("Supabaseに接続されていません。");
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data.user;
+}
+
 
 export async function rpc(name, args) {
   if (!client) throw new Error("Supabaseに接続されていません。");
