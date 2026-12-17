@@ -39,6 +39,7 @@ const state = {
   profileEpoch: 0,
   meaningWord: "",
   meaningVisible: false,
+  lastRenderedWord: null,
   timers: {
     roomPoller: null,
     timerTicker: null,
@@ -407,19 +408,27 @@ function renderPlayerRow(player, index, inGame = false) {
   const isOut = player.alive === false;
   const isHost = player.id === state.room.host_id;
   const isSelf = player.id === playerId;
-
-  const metaText = state.room.mode === "score"
-    ? `${Number(player.score || 0)} pt`
-    : (isOut ? "OUT" : isCurrent ? "TURN" : `${index + 1}番目`);
+  const score = Number(player.score || 0);
+  const scoreRank = inGame && state.room.mode === "score"
+    ? [...getPlayers()].sort((a, b) => Number(b.score || 0) - Number(a.score || 0)).findIndex(item => item.id === player.id) + 1
+    : null;
+  const statusText = isOut ? "脱落" : isCurrent ? "回答中" : inGame ? "待機中" : "参加中";
 
   return `
-    <div class="player-row ${isCurrent ? "current" : ""} ${isOut ? "dead" : ""}">
-      <span class="player-name">
-        ${escapeHtml(player.name)}
-        ${isHost ? '<span class="host-tag">HOST</span>' : ""}
-        ${isSelf ? "（あなた）" : ""}
+    <div class="player-row ${isCurrent ? "current" : ""} ${isOut ? "dead" : ""} ${isSelf ? "self-player" : ""}">
+      <span class="player-main">
+        <span class="player-name">
+          ${escapeHtml(player.name)}
+          ${isHost ? '<span class="host-tag">HOST</span>' : ""}
+          ${isSelf ? '<span class="self-tag">YOU</span>' : ""}
+        </span>
+        <span class="player-status">${statusText}</span>
       </span>
-      <span class="player-meta">${metaText}</span>
+      <span class="player-meta">
+        ${scoreRank ? `<b class="player-rank">${scoreRank}位</b>` : ""}
+        ${state.room.mode === "score" && inGame ? `<b class="player-score">${score.toLocaleString("ja-JP")} pt</b>` : ""}
+        ${!inGame ? (isHost ? "ホスト" : "参加者") : ""}
+      </span>
     </div>
   `;
 }
@@ -461,7 +470,29 @@ function renderAll() {
     $("finishedMessage").textContent = "対戦が終了しました。";
   }
 
+  const currentPlayer = getCurrentPlayer();
+  const turnStatus = $("turnStatus");
+  if (turnStatus) {
+    const myTurn = isMyTurn();
+    const active = room.status === "playing";
+    turnStatus.classList.toggle("my-turn", active && myTurn);
+    turnStatus.classList.toggle("waiting-turn", active && !myTurn);
+    $("turnStatusTitle").textContent = !active
+      ? (room.status === "finished" ? "対戦終了" : "ゲーム準備中")
+      : myTurn ? "あなたの番です！" : `${currentPlayer?.name || "他のプレイヤー"} のターン`;
+    $("turnStatusDetail").textContent = !active
+      ? (room.status === "finished" ? "最終結果を確認しましょう。" : "ゲーム開始を待っています。")
+      : myTurn ? "制限時間内に英単語を入力してください。" : "次のターンに備えて、次の単語を考えてみましょう。";
+  }
+
   const lastWord = room.game_state?.lastWord || "";
+  if (state.lastRenderedWord !== null && state.lastRenderedWord !== lastWord && lastWord) {
+    const wordCard = $("lastWord");
+    wordCard?.classList.remove("word-updated");
+    requestAnimationFrame(() => wordCard?.classList.add("word-updated"));
+    window.setTimeout(() => wordCard?.classList.remove("word-updated"), 750);
+  }
+  state.lastRenderedWord = lastWord;
   $("lastWordFront").textContent = lastWord || "START";
   $("speakWordBtn")?.classList.toggle("hidden", !lastWord);
   if (state.meaningWord !== lastWord) {
