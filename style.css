@@ -144,3 +144,74 @@
 .account-popover .account-actions button{min-width:0;white-space:normal}
 .account-popover #accountLogout{grid-column:1/-1}
 @media(max-width:600px){.account-popover{top:70px}.top-actions{gap:7px}.top-actions .connection-state{font-size:9px}}
+
+
+/* Multiplayer polish: focused room and match surfaces */
+.lobby-grid{gap:20px;align-items:stretch}
+.room-card,.participants-card,.game-players-card{border-radius:20px}
+.room-card{position:relative;overflow:hidden}
+.room-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.room-code-line{margin:22px 0 5px}
+.code{font-variant-numeric:tabular-nums;letter-spacing:.2em}
+.copy-button{transition:background .15s,border-color .15s,color .15s}
+.copy-button:hover{background:var(--surface);border-color:var(--blue);color:var(--blue)}
+.room-meta{font-weight:750}
+#lobbyMessage{min-height:45px;display:flex;align-items:center}
+#start{margin-top:5px;min-height:48px}
+.participants-card .players-list{gap:9px}
+.participants-card .player-row{padding:14px 15px}
+.game-heading{padding:34px 0 20px;gap:16px}
+.game-heading>.eyebrow{font-size:11px}
+.turn-line{display:flex;align-items:center;gap:8px;margin-top:8px}
+.turn-line strong{display:inline-grid;place-items:center;min-width:30px;height:30px;margin:0;padding:0 8px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.timer-cluster{align-items:center;gap:8px}
+.timer-cluster .timer-box{min-width:106px;padding:8px 13px;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.timer-cluster .timer-box span{font-weight:800}
+.timer-cluster .timer{font-size:34px}
+.timer-cluster .match-timer-box{min-width:112px}
+.timer-cluster .match-timer{font-size:27px}
+.players-toggle{font-size:11px;padding:10px 12px;border-radius:10px}
+.game-layout{gap:20px}
+.play-card{border-radius:22px;padding:clamp(22px,4vw,40px)}
+.word-caption{letter-spacing:.22em}
+.word-display-row{min-height:82px}
+.word-display{font-size:clamp(46px,8vw,76px);letter-spacing:-.055em}
+.word-display-button{transition:color .15s,transform .15s}
+.word-display-button:active{transform:scale(.98)}
+.next-hint{font-weight:650;min-height:24px}
+.last-word-meaning{box-shadow:0 5px 18px color-mix(in srgb,var(--blue) 8%,transparent)}
+.word-entry{margin-top:36px;padding-top:22px}
+.word-input-row input{min-height:49px}
+.word-input-row button{min-width:112px}
+#wordMessage{min-height:43px}
+.input-caption{line-height:1.6}
+.multi-history-wrap{margin-top:28px}
+.multi-history-wrap>.section-kicker{display:flex;align-items:center;gap:10px}
+.multi-history-wrap>.section-kicker:after{content:"";height:1px;background:var(--line);flex:1}
+.game-players-card{position:sticky;top:16px}
+.game-players-card .players-list{gap:9px}
+.game-players-card .player-row{padding:13px 14px}
+.game-home-button{margin:18px 0 0;padding:10px 2px}
+@media(max-width:760px){
+  .game-heading{align-items:flex-start;flex-direction:column;padding:30px 0 16px}
+  .timer-cluster{width:100%;flex-wrap:wrap}
+  .timer-cluster .players-toggle{margin-right:auto}
+  .game-players-card{position:static}
+  .lobby-grid{gap:13px}
+}
+@media(max-width:480px){
+  .app-shell{width:calc(100% - 24px)}
+  .room-card,.participants-card{padding:21px}
+  .game-heading{gap:12px}
+  .timer-cluster{gap:6px}
+  .timer-cluster .timer-box{min-width:88px;padding:7px 9px}
+  .timer-cluster .timer{font-size:29px}
+  .timer-cluster .match-timer-box{min-width:96px}
+  .timer-cluster .match-timer{font-size:24px}
+  .players-toggle{order:3;width:100%;margin:2px 0 0}
+  .play-card{padding:22px 17px;border-radius:18px}
+  .word-entry{margin-top:29px}
+  .word-input-row{gap:7px}
+  .word-input-row button{min-width:82px;padding:12px 10px}
+  .word-display{font-size:clamp(40px,12vw,58px)}
+}
