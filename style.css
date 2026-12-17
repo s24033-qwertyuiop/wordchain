@@ -249,3 +249,27 @@
  .challenge-result-history .history-row{grid-template-columns:1fr auto}
  .challenge-result-history .history-row span{grid-column:1/-1;grid-row:2}
 }
+
+
+/* Header popovers share one compact dropdown interaction */
+.settings-popover{
+  position:absolute;z-index:15;top:82px;right:0;align-self:auto;
+  width:min(360px,calc(100vw - 32px));margin:0;padding:0;
+  border:0;background:transparent;box-shadow:none;
+}
+.settings-card{padding:22px;background:var(--surface);backdrop-filter:blur(18px);border-radius:20px}
+.settings-panel-top{padding-bottom:17px}
+.settings-panel-top h2{font-size:19px;margin:5px 0 3px}
+.settings-panel-top .muted-copy{margin:0;line-height:1.5}
+.settings-card .setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:16px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+.settings-card .theme-switch{flex:none}
+.account-popover .account-actions #accountLogin{
+  grid-column:1/-1;white-space:normal;min-height:43px;line-height:1.35;
+  text-align:center;padding:11px 14px;text-wrap:balance;overflow-wrap:anywhere;
+}
+.account-popover .account-actions #accountUpgrade,
+.account-popover .account-actions #accountLogout{white-space:normal;line-height:1.35}
+@media(max-width:600px){
+  .settings-popover{top:70px;width:min(360px,calc(100vw - 24px))}
+  .settings-card{padding:19px}
+}
