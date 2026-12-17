@@ -913,7 +913,6 @@ function updateAccountStatus(message = "") {
   }
   const note = $("accountMessage");
   if (note && message) note.textContent = message;
-  $("accountUpgrade")?.classList.toggle("hidden", Boolean(user && !user.is_anonymous));
   const isRegistered = Boolean(user && !user.is_anonymous);
   $("accountUpgrade")?.classList.toggle("hidden", isRegistered);
   $("accountLogin")?.classList.toggle("hidden", isRegistered);
