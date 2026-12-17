@@ -230,14 +230,14 @@ function generateRoomCode() {
 
 function normalizeRoomCode(value) {
   return Array.from(String(value || "").normalize("NFC").toUpperCase()
-    .replace(/[^A-Z0-9０-９\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}ー々〆ヵヶ]/gu, ""))
+    .replace(/[^A-Z0-9０-９\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー々〆ヵヶ]/gu, ""))
     .slice(0, 30).join("");
 }
 
 function isValidRoomCode(code) {
   const length = Array.from(code).length;
   return length >= 4 && length <= 30 &&
-    /^[A-Z0-9０-９\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}ー々〆ヵヶ]+$/u.test(code);
+    /^[A-Z0-9０-９\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー々〆ヵヶ]+$/u.test(code);
 }
 
 async function handleCreateRoom() {
