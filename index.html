@@ -19,7 +19,7 @@
       </a>
       <div class="top-actions">
         <span class="connection-state" id="connectionState"><i></i> 接続中...</span>
-        <button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
+        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
       </div>
     </header>
 
@@ -57,7 +57,36 @@
           <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div><button class="secondary-button challenge-open-button" id="openChallenge" type="button">CHALLENGE MODE →<small>1人で制限に挑戦</small></button>
         </aside>
       </div>
+      <section class="surface account-card" aria-label="アカウント設定">
+        <div class="section-kicker">ACCOUNT / SAVE YOUR DATA</div>
+        <h2>戦績を保存する</h2>
+        <p id="accountStatus" class="muted-copy">接続中...</p>
+        <div id="accountFields" class="account-fields">
+          <label for="accountEmail">メールアドレス</label>
+          <input id="accountEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+          <label for="accountPassword">パスワード（6文字以上）</label>
+          <input id="accountPassword" type="password" minlength="6" autocomplete="new-password" placeholder="パスワード">
+        </div>
+        <div class="account-actions">
+          <button class="primary-button" id="accountUpgrade" type="button">ゲストデータを登録</button>
+          <button class="secondary-button" id="accountLogin" type="button">既存アカウントでログイン</button>
+        </div>
+        <p id="accountMessage" class="form-message" aria-live="polite">ゲストのままでも遊べます。登録すると別端末でも同じアカウントで利用できます。</p>
+      </section>
       <div class="home-footer"><span>WORD CHAIN</span><span>THINK FAST. CONNECT WORDS.</span></div>
+    </section>
+
+    <!-- PROFILE / OFFICIAL MATCH HISTORY -->
+    <section class="screen" id="profileScreen">
+      <div class="screen-heading"><div><span class="eyebrow">PLAYER / RECORD</span><h1>My record<span class="heading-period">.</span></h1><p>サーバーに保存された公式対戦履歴。</p></div><button class="text-button" id="profileBack" type="button">← ホームへ戻る</button></div>
+      <section class="surface profile-card">
+        <div class="section-kicker">MATCH SUMMARY</div>
+        <p class="profile-display-name" id="profileDisplayName">Player</p>
+        <div class="profile-stats"><div><small>試合数</small><strong id="profileMatches">0</strong></div><div><small>勝利</small><strong id="profileWins">0</strong></div><div><small>勝率</small><strong id="profileWinRate">—</strong></div></div>
+        <div class="profile-history-heading"><div class="section-kicker">RECENT MATCHES</div><span id="profileHistoryCount" class="muted-copy">0件</span></div>
+        <div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div>
+        <p id="profileMessage" class="form-message" aria-live="polite"></p>
+      </section>
     </section>
 
     <!-- LOBBY -->
@@ -71,15 +100,16 @@
 
     <!-- GAME -->
     <section class="screen" id="gameScreen">
-      <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-box"><span>TIME LEFT</span><strong class="timer" id="timer">--</strong></div></div>
-      <div class="game-layout">
+      <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">プレイヤーを隠す (P)</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+      <div class="game-layout" id="gameLayout">
         <section class="surface play-card">
           <div class="word-caption">CURRENT WORD</div>
           <div class="word-display-row">
-            <div class="word-display" id="lastWord">START</div>
+            <button type="button" class="word-display word-display-button" id="lastWord" aria-label="現在の単語の意味を表示">START</button>
             <button type="button" class="speak-button hidden" id="speakWordBtn" aria-label="発音を聞く" title="発音を聞く">🔊</button>
           </div>
           <div class="next-hint" id="nextHint">最初の単語を入力してください。</div>
+          <div class="last-word-meaning hidden" id="lastWordMeaning" aria-live="polite"></div>
           <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
           <div class="multi-history-wrap">
@@ -87,14 +117,14 @@
             <div id="multiHistory" class="word-chips"><span class="restriction-empty">まだ単語はありません</span></div>
           </div>
         </section>
-        <aside class="surface game-players-card"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
+        <aside class="surface game-players-card" id="gamePlayersCard"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
       </div>
       <button class="text-button game-home-button" id="backHome" type="button">← ホームへ戻る</button>
     </section>
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
-      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
+      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><div class="section-kicker result-kicker">WORD HISTORY</div><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div><button class="primary-button full-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
     </section>
 
     <!-- CHALLENGE SETUP -->

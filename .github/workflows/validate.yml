@@ -1,0 +1,52 @@
+name: Validate app
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [release/stage28-preflight]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check challenge.js
+          node --check dictionary.js
+          node --check supabase.js
+      - name: Check HTML structure and duplicate IDs
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from collections import Counter
+
+          class CheckHTML(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.errors = []
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  if "id" in values:
+                      self.ids.append(values["id"])
+              def handle_startendtag(self, tag, attrs):
+                  self.handle_starttag(tag, attrs)
+
+          parser = CheckHTML()
+          with open("index.html", encoding="utf-8") as f:
+              parser.feed(f.read())
+              parser.close()
+
+          duplicates = [key for key, count in Counter(parser.ids).items() if count > 1]
+          if duplicates:
+              raise SystemExit("Duplicate HTML IDs: " + ", ".join(duplicates))
+          print(f"HTML parsed; {len(parser.ids)} unique IDs.")
+          PY
