@@ -418,3 +418,35 @@ input,select{padding:11px 12px}
   .how-to-hint{font-size:10px}
   .screen-heading>.home-return-button{width:100%;justify-content:center}
 }
+
+
+/* Live multiplayer clarity and responsive polish */
+.turn-status-banner{display:flex;align-items:center;gap:13px;margin:0 0 13px;padding:13px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 8px 24px color-mix(in srgb,var(--blue) 6%,transparent);transition:border-color .2s,background .2s,box-shadow .2s}
+.turn-status-indicator{width:10px;height:10px;flex:none;border-radius:50%;background:var(--muted);box-shadow:0 0 0 5px color-mix(in srgb,var(--muted) 12%,transparent)}
+.turn-status-banner>div{display:grid;gap:3px;min-width:0}
+.turn-status-banner strong{font-size:14px;letter-spacing:-.01em}
+.turn-status-banner small{font-size:11px;color:var(--muted);line-height:1.45}
+.turn-status-banner.my-turn{border-color:color-mix(in srgb,var(--good) 55%,var(--line));background:color-mix(in srgb,var(--good) 8%,var(--surface))}
+.turn-status-banner.my-turn .turn-status-indicator{background:var(--good);box-shadow:0 0 0 5px color-mix(in srgb,var(--good) 15%,transparent);animation:turnPulse 1.6s ease-in-out infinite}
+.turn-status-banner.waiting-turn .turn-status-indicator{background:var(--cyan);box-shadow:0 0 0 5px color-mix(in srgb,var(--cyan) 13%,transparent)}
+@keyframes turnPulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--good) 5%,transparent)}}
+.player-row{transition:border-color .18s,background .18s,opacity .18s}
+.player-row.current{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,var(--surface2));box-shadow:inset 3px 0 0 var(--cyan)}
+.player-row.self-player:not(.current){border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.player-main{display:grid;gap:4px;min-width:0}
+.player-name{display:block;min-width:0}
+.player-status{font-size:10px;color:var(--muted)}
+.player-row.current .player-status{color:var(--cyan);font-weight:800}
+.self-tag{display:inline-flex;align-items:center;margin-left:5px;padding:2px 5px;border-radius:5px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);font-size:8px;letter-spacing:.06em;vertical-align:middle}
+.player-meta{display:flex;align-items:center;gap:7px;flex:none}
+.player-rank{font-size:10px;color:var(--muted);white-space:nowrap}
+.player-score{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.word-display-button.word-updated .word-front{animation:wordArrival .65s cubic-bezier(.2,.75,.25,1)}
+@keyframes wordArrival{0%{transform:translateY(9px) scale(.94);opacity:.35}55%{transform:translateY(-2px) scale(1.025);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.reaction-bar button{width:42px;height:40px;font-size:19px;transition:transform .15s,border-color .15s,background .15s}
+.reaction-bar button:hover{transform:translateY(-2px);border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,var(--surface2))}
+.chat-fab{min-height:48px;transition:transform .16s,box-shadow .16s}
+.chat-fab:hover{transform:translateY(-2px);box-shadow:0 13px 34px #0004}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--cyan) 65%,transparent);outline-offset:2px}
+@media(max-width:560px){.turn-status-banner{padding:11px 13px;margin-bottom:10px}.turn-status-banner strong{font-size:13px}.turn-status-banner small{font-size:10px}.player-row{gap:8px;padding:11px 10px}.player-name{font-size:11px}.player-meta{gap:5px}.player-score{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.turn-status-banner.my-turn .turn-status-indicator,.word-display-button.word-updated .word-front{animation:none}}
