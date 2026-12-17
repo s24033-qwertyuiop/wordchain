@@ -19,6 +19,7 @@ const RESTRICTION_POOL = [
 
 function showScreen(id) {
   ["homeScreen", "onlineSetupScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"].forEach(screen => $(screen)?.classList.toggle("active", screen === id));
+  window.dispatchEvent(new CustomEvent("wc-screen-change", { detail: { screenId: id } }));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function chooseWeighted(items) {
@@ -255,6 +256,17 @@ function confirmLeaveChallenge() {
   showScreen("homeScreen");
 }
 function initChallenge() {
+  window.addEventListener("wc-screen-restore", event => {
+    if (event.detail?.screenId === "homeScreen" && state) {
+      if (!confirm("チャレンジを終了してホームに戻りますか？今回の結果は保存されません。")) {
+        showScreen("challengeGameScreen");
+        return;
+      }
+      if (tick) clearInterval(tick);
+      tick = null;
+      state = null;
+    }
+  });
   $("openChallenge").addEventListener("click", () => showScreen("challengeSetupScreen"));
   $("challengeBack").addEventListener("click", () => showScreen("homeScreen"));
   $("challengeStart").addEventListener("click", startChallenge);
