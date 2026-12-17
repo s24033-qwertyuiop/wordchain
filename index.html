@@ -19,7 +19,7 @@
       </a>
       <div class="top-actions">
         <span class="connection-state" id="connectionState"><i></i> 接続中...</span>
-        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="secondary-button profile-open-button" id="rankingsOpen" type="button">ランキング</button><button class="icon-button account-toggle" id="accountToggle" type="button" aria-label="アカウント" aria-expanded="false" title="アカウント">人</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
+        <button class="icon-button account-toggle" id="accountToggle" type="button" aria-label="プロフィール・アカウント" aria-expanded="false" title="プロフィール・アカウント"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.2-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg></button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
       </div>
     </header>
 
@@ -29,10 +29,16 @@
     </section>
 
     <section class="account-popover hidden" id="accountPanel" aria-label="アカウント">
-      <section class="surface account-card" aria-label="アカウント設定">
-        <div class="section-kicker">ACCOUNT / SAVE YOUR DATA</div>
-        <h2>戦績を保存する</h2>
-        <p id="accountStatus" class="muted-copy">接続中...</p>
+      <section class="surface account-card" aria-label="プロフィールとアカウント">
+        <div class="account-panel-top">
+          <div class="account-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.2-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg></div>
+          <div><div class="section-kicker">PLAYER ACCOUNT</div><h2>プロフィール</h2><p id="accountStatus" class="muted-copy">接続中...</p></div>
+        </div>
+        <div class="account-shortcuts">
+          <button class="account-shortcut" id="accountProfileOpen" type="button"><span>戦績</span><b>→</b></button>
+          <button class="account-shortcut" id="accountRankingsOpen" type="button"><span>ランキング</span><b>→</b></button>
+        </div>
+        <div class="account-form-heading">アカウント管理</div>
         <div id="accountFields" class="account-fields">
           <label for="accountEmail">メールアドレス</label>
           <input id="accountEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
