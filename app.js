@@ -112,12 +112,50 @@ function stopAllTimers() {
 // ==========================================
 // 3. 画面・UI制御
 // ==========================================
-function showScreen(targetId) {
+const SCREEN_ROUTES = {
+  homeScreen: "home",
+  onlineSetupScreen: "online",
+  profileScreen: "profile",
+  rankingsScreen: "rankings",
+  lobbyScreen: "lobby",
+  gameScreen: "game",
+  resultScreen: "result",
+  challengeSetupScreen: "challenge",
+  challengeGameScreen: "challenge-play",
+  challengeResultScreen: "challenge-result"
+};
+const ROUTE_SCREENS = Object.fromEntries(Object.entries(SCREEN_ROUTES).map(([screen, route]) => [route, screen]));
+
+function routeUrl(screenId) {
+  const route = SCREEN_ROUTES[screenId] || "home";
+  return `${location.pathname}${location.search}#${route}`;
+}
+function showScreen(targetId, options = {}) {
   if (targetId !== "profileScreen") state.profileEpoch += 1;
   for (const id of SCREENS) {
     $(id)?.classList.toggle("active", id === targetId);
   }
+  const route = SCREEN_ROUTES[targetId];
+  if (route && options.updateHistory !== false && location.hash !== `#${route}`) {
+    const method = options.replaceHistory ? "replaceState" : "pushState";
+    history[method]({ wcScreen: targetId }, "", routeUrl(targetId));
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function restoreScreenFromUrl() {
+  const hashRoute = decodeURIComponent(location.hash.replace(/^#/, "")).toLowerCase();
+  const pathRoute = location.pathname.split("/").filter(Boolean).at(-1)?.toLowerCase();
+  const targetId = ROUTE_SCREENS[hashRoute] || ROUTE_SCREENS[pathRoute] || "homeScreen";
+  if (targetId === "homeScreen" && state.room) {
+    handleLeaveRoom();
+    if (state.room) {
+      const current = SCREENS.find(id => $(id)?.classList.contains("active")) || "gameScreen";
+      history.pushState({ wcScreen: current }, "", routeUrl(current));
+    }
+    return;
+  }
+  showScreen(targetId, { updateHistory: false });
+  window.dispatchEvent(new CustomEvent("wc-screen-restore", { detail: { screenId: targetId } }));
 }
 
 function applyTheme(theme) {
@@ -200,7 +238,11 @@ async function handleCreateRoom() {
   setEntryError("");
 
   try {
-    const code = generateRoomCode();
+    const code = $("createRoomCode").value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) {
+      throw new Error("ルームコードは英数字6桁で設定してください。");
+    }
+    $("createRoomCode").value = code;
     const roomData = await rpc("wc2_create", {
       p_id: code,
       p_pid: playerId,
@@ -1137,11 +1179,30 @@ async function openRankings() {
 // 9. イベントリスナー登録
 // ==========================================
 function bindEvents() {
+  // URLと画面を同期し、ブラウザの戻る・進むにも対応する。
+  window.addEventListener("popstate", restoreScreenFromUrl);
+  window.addEventListener("hashchange", restoreScreenFromUrl);
+  window.addEventListener("wc-screen-change", event => {
+    const screenId = event.detail?.screenId;
+    if (SCREEN_ROUTES[screenId]) showScreen(screenId);
+  });
+  $("homeBrand")?.addEventListener("click", event => {
+    event.preventDefault();
+    if (state.room) handleLeaveRoom();
+    else showScreen("homeScreen");
+  });
+
   // ホームのモード選択
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
 
   // アカウント
+  $("createRoomCode")?.addEventListener("input", () => {
+    $("createRoomCode").value = $("createRoomCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  });
+  $("createRoomCode")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") handleCreateRoom();
+  });
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
   $("accountLogin")?.addEventListener("click", loginExistingAccount);
@@ -1247,13 +1308,34 @@ function bindEvents() {
   // ルームコードコピー
   $("copyCode")?.addEventListener("click", async () => {
     if (!state.room) return;
+    const button = $("copyCode");
+    const code = state.room.id;
     try {
-      await navigator.clipboard.writeText(state.room.id);
-      $("copyCode").textContent = "✓";
-      setTimeout(() => { if ($("copyCode")) $("copyCode").textContent = "▢"; }, 1500);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const temporary = document.createElement("textarea");
+        temporary.value = code;
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+        const copied = document.execCommand("copy");
+        temporary.remove();
+        if (!copied) throw new Error("copy unavailable");
+      }
+      button.textContent = "コピーしました！";
+      button.classList.add("copied");
     } catch (_) {
-      $("copyCode").textContent = state.room.id;
+      button.textContent = code;
+      button.classList.add("copy-failed");
     }
+    clearTimeout(button._feedbackTimer);
+    button._feedbackTimer = setTimeout(() => {
+      if (!button.isConnected) return;
+      button.textContent = "コードをコピー";
+      button.classList.remove("copied", "copy-failed");
+    }, 1800);
   });
 
   // チャット・リアクション
