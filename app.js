@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 const SCREENS = [
   "homeScreen",
+  "onlineSetupScreen",
   "profileScreen",
   "rankingsScreen",
   "lobbyScreen",
@@ -572,25 +573,24 @@ function renderCountdownTimer() {
 
 async function toggleLastWordMeaning() {
   const word = state.room?.game_state?.lastWord || "";
-  const panel = $("lastWordMeaning");
-  if (!word || !panel) return;
-  if (state.meaningVisible && state.meaningWord === word) {
-    state.meaningVisible = false;
-    panel.classList.add("hidden");
+  const card = $("lastWord");
+  const back = $("lastWordBack");
+  if (!word || !card || !back) return;
+  if (card.classList.contains("is-flipped")) {
+    card.classList.remove("is-flipped");
     return;
   }
-  panel.textContent = "意味を検索しています…";
-  panel.classList.remove("hidden");
-  state.meaningVisible = true;
-  state.meaningWord = word;
+  back.textContent = "意味を検索しています…";
+  card.classList.add("is-flipped");
+  const requestedWord = word;
   try {
     const entry = await lookupDictionaryWord(word);
-    if (state.room?.game_state?.lastWord !== word || !state.meaningVisible) return;
+    if (state.room?.game_state?.lastWord !== requestedWord || !card.classList.contains("is-flipped")) return;
     const pos = entry.parts?.length ? `（${entry.parts.join("・")}）` : "";
-    panel.textContent = `${entry.japanese || "日本語訳なし"}${pos}`;
+    back.textContent = `${entry.japanese || "日本語訳なし"}${pos}`;
   } catch (error) {
-    if (state.room?.game_state?.lastWord === word && state.meaningVisible) {
-      panel.textContent = error.message || "意味を取得できませんでした。";
+    if (state.room?.game_state?.lastWord === requestedWord && card.classList.contains("is-flipped")) {
+      back.textContent = error.message || "意味を取得できませんでした。";
     }
   }
 }
@@ -1141,15 +1141,8 @@ async function openRankings() {
 // ==========================================
 function bindEvents() {
   // ホームのモード選択
-  $("openOnline")?.addEventListener("click", () => {
-    $("onlineSetup")?.classList.remove("hidden");
-    $("onlineSetup")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  $("closeOnline")?.addEventListener("click", () => {
-    $("onlineSetup")?.classList.add("hidden");
-    $("openOnline")?.focus();
-    $("homeScreen")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
+  $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
 
   // アカウント
   $("player")?.addEventListener("change", saveProfileName);
