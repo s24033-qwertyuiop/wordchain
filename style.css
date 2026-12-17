@@ -273,3 +273,67 @@
   .settings-popover{top:70px;width:min(360px,calc(100vw - 24px))}
   .settings-card{padding:19px}
 }
+
+
+/* Compact layout pass: reduce vertical travel and keep secondary information collapsible */
+.app-shell{padding-top:20px}
+.topbar{padding-bottom:16px}
+.hero-copy{padding:42px 0 25px}
+.hero-copy h1{margin:14px 0 9px}
+.home-footer{margin-top:18px}
+.screen-heading{padding:34px 0 18px}
+.screen-heading h1{margin:9px 0 6px}
+.setup-card,.info-card{padding:24px}
+h2{margin-bottom:17px}
+label{margin:10px 0 6px}
+input,select{padding:11px 12px}
+.divider-label{margin:18px 0 7px}
+.how-list{gap:14px}
+.room-card,.participants-card,.game-players-card{padding:21px}
+.room-meta{margin:15px 0;padding:13px 0}
+.game-heading{padding:22px 0 12px}
+.play-card{padding:clamp(18px,3vw,30px);min-height:0}
+.word-display{margin:13px 0 8px}
+.word-entry{margin-top:24px;padding-top:17px}
+.notice{padding:9px 11px;margin:9px 0}
+.game-layout{gap:12px}
+.game-home-button{margin-top:10px}
+.challenge-setup-card{padding:24px}
+.challenge-rules-intro{margin:17px 0;padding:14px}
+.challenge-play-card{padding:22px;min-height:0}
+.challenge-word-entry{margin-top:22px}
+.challenge-restrictions-card,.challenge-history-card{margin-top:10px;padding:16px 19px}
+.result-wrap{margin-top:30px}
+.result-kicker{margin:20px 0 10px}
+.compact-disclosure{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:0 13px}
+.compact-disclosure>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;font-size:12px;font-weight:800;color:var(--text)}
+.compact-disclosure>summary::-webkit-details-marker{display:none}
+.compact-disclosure>summary::after{content:"＋";color:var(--cyan);font-size:15px;margin-left:auto}
+.compact-disclosure[open]>summary::after{content:"－"}
+.compact-disclosure>summary .muted-copy{font-size:10px;font-weight:500}
+.compact-disclosure .profile-history,.compact-disclosure .word-chips,.compact-disclosure .challenge-history,.compact-disclosure .result-word-history,.compact-disclosure .challenge-result-history,.compact-disclosure .active-restrictions{padding:0 0 12px;margin-top:0}
+.profile-history-disclosure{margin-top:14px}
+.multi-history-wrap{margin-top:14px}
+.active-restrictions-disclosure{margin-top:14px}
+.challenge-history-card{margin-top:10px}
+.result-history-disclosure{margin:0 0 18px;text-align:left}
+.challenge-result-history-wrap{margin:18px 0;text-align:left}
+@media(max-width:760px){
+ .app-shell{padding-top:14px}
+ .hero-copy{padding:34px 0 20px}
+ .screen-heading{padding-top:26px}
+ .game-layout{grid-template-columns:1fr}
+ .game-players-card{padding:16px}
+ .game-heading{padding-top:17px}
+}
+@media(max-width:480px){
+ .setup-card,.info-card,.room-card,.participants-card,.game-players-card{padding:17px}
+ .play-card,.challenge-play-card{padding:17px}
+ .challenge-restrictions-card,.challenge-history-card{padding:0 13px}
+ .screen-heading{gap:8px}
+ .screen-heading h1{font-size:34px}
+ .hero-copy h1{font-size:43px}
+ .word-entry{margin-top:18px}
+ .result-wrap{margin-top:20px;padding:22px 17px}
+ .home-footer{margin-top:14px}
+}
