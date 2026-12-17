@@ -79,11 +79,13 @@
           <span class="home-mode-action">対戦する <b>→</b></span>
         </button>
       </section>
-      <div class="home-online-panel hidden" id="onlineSetup">
-        <div class="home-panel-heading">
-          <div><span class="section-kicker">ONLINE / SETUP</span><h2>オンライン対戦の準備</h2></div>
-          <button class="text-button" id="closeOnline" type="button">← モード選択へ</button>
-        </div>
+      </section>
+
+    <!-- ONLINE SETUP -->
+    <section class="screen" id="onlineSetupScreen">
+      <div class="screen-heading"><div><span class="eyebrow">ONLINE / SETUP</span><h1>Online battle<span class="heading-period">.</span></h1><p>ルームを作成するか、コードを入力して参加してください。</p></div><button class="text-button" id="closeOnline" type="button">← モード選択へ</button></div>
+      <div class="home-online-panel" id="onlineSetup">
+        
       <div class="home-grid">
         <section class="surface setup-card">
           <div class="section-kicker">01 / PLAYER</div>
@@ -109,6 +111,8 @@
       </div>
 
       <div class="home-footer"><span>WORD CHAIN</span><span>THINK FAST. CONNECT WORDS.</span></div>
+    </section>
+
     </section>
 
     <!-- PROFILE / OFFICIAL MATCH HISTORY -->
@@ -164,11 +168,11 @@
         <section class="surface play-card">
           <div class="word-caption">CURRENT WORD</div>
           <div class="word-display-row">
-            <button type="button" class="word-display word-display-button" id="lastWord" aria-label="現在の単語の意味を表示">START</button>
+            <button type="button" class="word-display word-display-button" id="lastWord" aria-label="現在の単語。タップして意味を表示"><span class="word-face word-front" id="lastWordFront">START</span><span class="word-face word-back" id="lastWordBack">意味を表示</span></button>
             <button type="button" class="speak-button hidden" id="speakWordBtn" aria-label="発音を聞く" title="発音を聞く">🔊</button>
           </div>
           <div class="next-hint" id="nextHint">最初の単語を入力してください。</div>
-          <div class="last-word-meaning hidden" id="lastWordMeaning" aria-live="polite"></div>
+          
           <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
           <div class="multi-history-wrap">
@@ -178,7 +182,7 @@
         </section>
         <aside class="surface game-players-card" id="gamePlayersCard"><div class="card-title-row"><div><div class="section-kicker">LIVE STATUS</div><h2>プレイヤー</h2></div><span class="player-count-mini" id="gamePlayerCount">0</span></div><div id="gamePlayers" class="players-list"></div></aside>
       </div>
-      <button class="text-button game-home-button" id="backHome" type="button">← ホームへ戻る</button>
+      <button class="secondary-button game-home-button" id="backHome" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
     </section>
 
     <!-- RESULT -->
@@ -217,7 +221,8 @@
         <div class="challenge-result-grid"><div><small>TOTAL SCORE</small><strong id="challengeResultScore">0 pt</strong></div><div><small>WORDS</small><strong id="challengeResultWords">0</strong></div><div><small>PLAY TIME</small><strong id="challengeResultDuration">0分0秒</strong></div><div><small>RESTRICTIONS</small><strong id="challengeResultRestrictions">0</strong></div></div>
         <div class="section-kicker result-kicker">FINAL RESTRICTIONS</div><ul id="challengeResultList" class="challenge-result-list"></ul>
         <p class="result-summary" id="challengeResultRarity">レア度データ</p>
-        <button class="primary-button full-button" id="challengeRetry" type="button">もう一度挑戦 <b>↻</b></button><button class="secondary-button full-button challenge-home-result" id="challengeResultHome" type="button">モード選択へ戻る</button>
+        <div class="section-kicker result-kicker">WORD LOG</div><div id="challengeResultHistory" class="challenge-result-history"><p class="restriction-empty">単語履歴はありません。</p></div>
+         <button class="primary-button full-button" id="challengeRetry" type="button">もう一度挑戦 <b>↻</b></button><button class="secondary-button full-button challenge-home-result" id="challengeResultHome" type="button">モード選択へ戻る</button>
       </div>
     </section>
 
