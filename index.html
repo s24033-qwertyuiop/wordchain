@@ -19,7 +19,7 @@
       </a>
       <div class="top-actions">
         <span class="connection-state" id="connectionState"><i></i> 接続中...</span>
-        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
+        <button class="secondary-button profile-open-button" id="profileOpen" type="button">戦績</button><button class="secondary-button profile-open-button" id="rankingsOpen" type="button">ランキング</button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
       </div>
     </header>
 
@@ -86,6 +86,30 @@
         <div class="profile-history-heading"><div class="section-kicker">RECENT MATCHES</div><span id="profileHistoryCount" class="muted-copy">0件</span></div>
         <div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div>
         <p id="profileMessage" class="form-message" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <!-- RANKINGS -->
+    <section class="screen" id="rankingsScreen">
+      <div class="screen-heading"><div><span class="eyebrow">SEASON / LEADERBOARD</span><h1>Rankings<span class="heading-period">.</span></h1><p id="rankingsSeason">開催中のシーズンを読み込み中...</p></div><button class="text-button" id="rankingsBack" type="button">← ホームへ戻る</button></div>
+      <section class="surface rankings-card">
+        <div class="rankings-toolbar">
+          <div><div class="section-kicker">RANKING CATEGORY</div><label class="sr-only" for="rankingCategory">ランキング種別</label>
+            <select id="rankingCategory" class="ranking-select">
+              <option value="overall">総合レート</option>
+              <option value="score">累計スコア</option>
+              <option value="win">勝利数</option>
+              <option value="win_rate">勝率</option>
+              <option value="rare">レア単語数</option>
+              <option value="streak">連勝記録</option>
+            </select>
+          </div>
+          <button class="secondary-button" id="rankingsRefresh" type="button">更新 ↻</button>
+        </div>
+        <div class="ranking-list-heading"><span>順位 / プレイヤー</span><span>記録</span></div>
+        <div id="rankingsList" class="rankings-list"><p class="restriction-empty">ランキングを読み込み中...</p></div>
+        <p id="rankingsMessage" class="form-message" aria-live="polite"></p>
+        <p class="ranking-footnote">ランキングは公式オンライン対戦の結果から集計されます。プレイヤー名は現在、他の参加者について匿名表示です。</p>
       </section>
     </section>
 
