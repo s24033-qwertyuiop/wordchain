@@ -1165,6 +1165,15 @@ function bindEvents() {
   $("profileBack")?.addEventListener("click", () => showScreen("homeScreen"));
   $("rankingsBack")?.addEventListener("click", () => showScreen("homeScreen"));
 
+  // アカウントパネル
+  $("accountToggle")?.addEventListener("click", () => {
+    const panel = $("accountPanel");
+    const isOpen = panel.classList.toggle("hidden") === false;
+    $("accountToggle").setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) $("settingsPanel")?.classList.add("hidden");
+    $("settingsToggle")?.setAttribute("aria-expanded", "false");
+  });
+
   // 設定・テーマ
   $("settingsToggle")?.addEventListener("click", () => {
     const panel = $("settingsPanel");
