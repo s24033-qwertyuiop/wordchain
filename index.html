@@ -30,11 +30,34 @@
 
     <!-- HOME -->
     <section class="screen active" id="homeScreen">
-      <div class="hero-copy">
-        <span class="eyebrow"><span class="pulse-dot"></span> PLAY WITH YOUR FRIENDS</span>
+      <div class="hero-copy home-hero">
+        <span class="eyebrow"><span class="pulse-dot"></span> ENGLISH WORD BATTLE</span>
         <h1>Words connect<br><em>everyone.</em></h1>
         <p>英単語をつないで、最後まで勝ち残ろう。</p>
       </div>
+      <section class="home-mode-picker" aria-label="ゲームモード選択">
+        <button class="home-mode-card solo-mode-card" id="openChallenge" type="button">
+          <span class="home-mode-number">01 / SOLO</span>
+          <span class="home-mode-icon" aria-hidden="true">✦</span>
+          <strong>SOLO PLAY</strong>
+          <span class="home-mode-ja">1人でチャレンジ</span>
+          <span class="home-mode-description">制限を突破して、自己ベストを更新しよう。</span>
+          <span class="home-mode-action">プレイする <b>→</b></span>
+        </button>
+        <button class="home-mode-card online-mode-card" id="openOnline" type="button">
+          <span class="home-mode-number">02 / ONLINE</span>
+          <span class="home-mode-icon" aria-hidden="true">◎</span>
+          <strong>ONLINE BATTLE</strong>
+          <span class="home-mode-ja">友達とオンライン対戦</span>
+          <span class="home-mode-description">ルームを作成して、最大10人で対戦。</span>
+          <span class="home-mode-action">対戦する <b>→</b></span>
+        </button>
+      </section>
+      <div class="home-online-panel hidden" id="onlineSetup">
+        <div class="home-panel-heading">
+          <div><span class="section-kicker">ONLINE / SETUP</span><h2>オンライン対戦の準備</h2></div>
+          <button class="text-button" id="closeOnline" type="button">← モード選択へ</button>
+        </div>
       <div class="home-grid">
         <section class="surface setup-card">
           <div class="section-kicker">01 / PLAYER</div>
@@ -54,8 +77,9 @@
           <div class="section-kicker">HOW TO PLAY</div>
           <h3>遊び方</h3>
           <ol class="how-list"><li><span>01</span><div><strong>ルームを作成</strong><small>友達にコードを共有しよう。</small></div></li><li><span>02</span><div><strong>英単語をつなぐ</strong><small>前の単語の最後の文字からスタート。</small></div></li><li><span>03</span><div><strong>勝利を目指す</strong><small>時間内に正しい単語を入力しよう。</small></div></li></ol>
-          <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div><button class="secondary-button challenge-open-button" id="openChallenge" type="button">CHALLENGE MODE →<small>1人で制限に挑戦</small></button>
+          <div class="mode-note"><span class="mode-icon">✦</span><div><strong>2–10 PLAYERS</strong><small>最大10人でオンライン対戦</small></div></div><div class="mode-note-foot">ソロプレイはホームのモード選択から開始できます。</div>
         </aside>
+      </div>
       </div>
       <section class="surface account-card" aria-label="アカウント設定">
         <div class="section-kicker">ACCOUNT / SAVE YOUR DATA</div>
