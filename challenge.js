@@ -18,7 +18,7 @@ const RESTRICTION_POOL = [
 ];
 
 function showScreen(id) {
-  ["homeScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"].forEach(screen => $(screen)?.classList.toggle("active", screen === id));
+  ["homeScreen", "onlineSetupScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"].forEach(screen => $(screen)?.classList.toggle("active", screen === id));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function chooseWeighted(items) {
@@ -87,7 +87,7 @@ function startChallenge() {
   state = {
     startedAt: Date.now(), deadline: Date.now() + seconds * 1000, seconds,
     lastWord: "", requiredLetter: startLetter, usedWords: new Set(), usedLemmas: new Set(),
-    restrictions: [], score: 0, wordCount: 0, highestRarity: "COMMON", rarityRank: 1,
+    restrictions: [], score: 0, wordCount: 0, highestRarity: "COMMON", rarityRank: 1, allWords: [],
     nextRestriction: null, nextRestrictionAt: 0, recentWords: [],
     rarityCounts: { common: 0, uncommon: 0, rare: 0, ultra: 0 }
   };
@@ -185,16 +185,17 @@ async function submitChallengeWord() {
       state.rarityRank = rarity.rank;
       state.highestRarity = `${rarity.label}（${word}）`;
     }
-    state.recentWords.unshift({ word, japanese: entry.japanese, points, rarity: rarity.label });
+    const wordRecord = { word, japanese: entry.japanese, points, rarity: rarity.label };
+    state.allWords.unshift(wordRecord);
+    state.recentWords.unshift(wordRecord);
     state.recentWords = state.recentWords.slice(0, 8);
     state.deadline = Date.now() + state.seconds * 1000;
     $("challengeCurrentWord").textContent = word;
     $("challengeHint").textContent = `次は「${state.requiredLetter.toUpperCase()}」から始まる単語`;
     $("challengeScore").textContent = state.score;
     $("challengeWordCount").textContent = state.wordCount;
-    const translation = entry.japanese ? ` — ${entry.japanese}` : " — 日本語訳なし";
     const rarityTag = rarity.rank >= 2 ? ` [${rarity.label}]` : "";
-    setChallengeMessage(`正解！ ${word}${translation}${rarityTag} +${points} pt`, "good");
+    setChallengeMessage(`正解！ ${word}${rarityTag} +${points} pt`, "good");
     if (entry.sourceUrl && /^https:\/\//i.test(entry.sourceUrl)) {
       const sourceLink = document.createElement("a");
       sourceLink.href = entry.sourceUrl;
@@ -237,6 +238,7 @@ function finishChallenge() {
   $("challengeResultDuration").textContent = `${Math.floor(duration / 60)}分${duration % 60}秒`;
   $("challengeResultRestrictions").textContent = state.restrictions.length;
   $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
+  $("challengeResultHistory").innerHTML = state.allWords.map((item, index) => `<div class="history-row"><strong>${state.allWords.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
   const c = state.rarityCounts;
   $("challengeResultRarity").textContent = state.wordCount
     ? `最高レア度：${state.highestRarity}（ULTRA:${c.ultra} / RARE:${c.rare} / UNCOMMON:${c.uncommon} / COMMON:${c.common}）`
