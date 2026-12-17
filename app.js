@@ -1140,6 +1140,17 @@ async function openRankings() {
 // 9. イベントリスナー登録
 // ==========================================
 function bindEvents() {
+  // ホームのモード選択
+  $("openOnline")?.addEventListener("click", () => {
+    $("onlineSetup")?.classList.remove("hidden");
+    $("onlineSetup")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("closeOnline")?.addEventListener("click", () => {
+    $("onlineSetup")?.classList.add("hidden");
+    $("openOnline")?.focus();
+    $("homeScreen")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   // アカウント
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
