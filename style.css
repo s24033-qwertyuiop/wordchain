@@ -215,3 +215,37 @@
   .word-input-row button{min-width:82px;padding:12px 10px}
   .word-display{font-size:clamp(40px,12vw,58px)}
 }
+
+
+/* Navigation, wrapping and word-card flip refinements */
+.screen-heading{align-items:flex-start}
+.screen-heading>div{min-width:0;max-width:100%}
+.screen-heading h1{overflow-wrap:anywhere;text-wrap:balance}
+.screen-heading p{max-width:58ch;line-height:1.75;text-wrap:pretty}
+.hero-copy h1{ text-wrap:balance }
+.hero-copy p{max-width:42ch;line-height:1.8}
+.home-mode-description,.how-list small,.mode-note small{line-height:1.65;text-wrap:pretty}
+.home-online-panel{margin:0}
+#onlineSetupScreen .screen-heading{padding-top:48px}
+#onlineSetupScreen .home-grid{margin-top:0}
+.game-home-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:10px 15px;margin-top:20px;border-radius:11px}
+.game-home-button:hover{border-color:var(--blue);color:var(--blue)}
+.word-display-button{position:relative;display:grid;place-items:center;width:100%;min-height:92px;perspective:900px;transform-style:preserve-3d;overflow:visible}
+.word-face{grid-area:1/1;display:grid;place-items:center;width:100%;min-height:92px;padding:8px 12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .25s}
+.word-front{transform:rotateY(0deg)}
+.word-back{position:absolute;inset:0;transform:rotateY(180deg);font-size:clamp(17px,3vw,25px);line-height:1.45;letter-spacing:0;font-weight:750;overflow-wrap:anywhere;opacity:0}
+.word-display-button.is-flipped .word-front{transform:rotateY(-180deg);opacity:0}
+.word-display-button.is-flipped .word-back{transform:rotateY(0deg);opacity:1}
+.word-display-button.is-flipped{color:var(--cyan)}
+.challenge-result-history{display:grid;gap:7px;margin:12px 0 24px;text-align:left;max-height:340px;overflow:auto;padding-right:4px}
+.challenge-result-history .history-row{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.4fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.challenge-result-history .history-row strong{overflow-wrap:anywhere;font-size:12px}
+.challenge-result-history .history-row span{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.challenge-result-history .history-row b{font-size:11px;white-space:nowrap}
+@media(max-width:560px){
+ #onlineSetupScreen .screen-heading{padding-top:34px}
+ .screen-heading{gap:12px;flex-wrap:wrap}
+ .screen-heading>button{flex:none}
+ .challenge-result-history .history-row{grid-template-columns:1fr auto}
+ .challenge-result-history .history-row span{grid-column:1/-1;grid-row:2}
+}
