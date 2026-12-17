@@ -369,3 +369,52 @@ input,select{padding:11px 12px}
  .home-return-button{min-height:46px;padding:12px 15px}
  .screen-heading>button.home-return-button{width:100%}
 }
+
+
+/* Online setup: separate host and join flows */
+.online-setup-layout{display:grid;gap:16px;margin-bottom:28px}
+.player-settings-card{padding:22px 26px}
+.player-settings-card h2{margin:7px 0 12px}
+.player-settings-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px}
+.player-settings-grid label{margin-top:4px}
+.room-actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.room-action-card{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:26px;min-width:0}
+.room-action-card h2{font-size:22px;margin:8px 0 7px}
+.room-action-card>p{min-height:42px;margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.7}
+.room-action-icon{width:42px;height:42px;display:grid;place-items:center;margin-bottom:15px;border-radius:13px;background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue);font-size:24px;font-weight:800}
+.join-room-card .room-action-icon{background:color-mix(in srgb,var(--cyan) 13%,transparent);color:var(--cyan)}
+.room-action-card label{margin-top:auto}
+.room-action-card input{min-height:48px;font-size:16px;font-weight:800;letter-spacing:.13em}
+.room-action-card .primary-button,.room-action-card .secondary-button{min-height:49px;margin-top:12px;text-align:left}
+.room-action-card .secondary-button{display:flex;align-items:center;justify-content:space-between}
+.online-entry-message{margin:0;min-height:0;padding:0 3px}
+.how-to-disclosure{padding:0 21px;overflow:hidden}
+.how-to-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:72px;cursor:pointer;list-style:none}
+.how-to-disclosure>summary::-webkit-details-marker{display:none}
+.how-to-disclosure>summary>span:first-child{display:grid;gap:5px}
+.how-to-disclosure>summary strong{font-size:14px}
+.how-to-hint{font-size:11px;color:var(--muted)}
+.how-to-disclosure>summary:after{content:"＋";color:var(--cyan);font-size:19px;font-weight:700}
+.how-to-disclosure[open]>summary:after{content:"－"}
+.how-to-content{padding:0 2px 20px}
+.how-to-content .how-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:5px}
+.how-to-content .how-list li{gap:10px}
+.how-to-content .how-list small{line-height:1.65}
+.how-to-foot{margin-top:18px;padding-top:13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+/* Make every return action look and behave like a clear navigation control */
+.screen-heading>.home-return-button{min-height:48px;padding:12px 18px;font-size:13px;white-space:nowrap}
+.game-home-button.home-return-button{margin:20px 0 0;min-height:50px;padding:13px 20px}
+.home-return-button:active{transform:translateY(1px)}
+@media(max-width:760px){
+  .player-settings-grid{grid-template-columns:1fr 1fr}
+  .player-settings-grid>div:first-child{grid-column:1/-1}
+  .how-to-content .how-list{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:560px){
+  .room-actions-grid{grid-template-columns:1fr}
+  .player-settings-card,.room-action-card{padding:19px}
+  .room-action-card>p{min-height:0}
+  .how-to-disclosure{padding:0 15px}
+  .how-to-hint{font-size:10px}
+  .screen-heading>.home-return-button{width:100%;justify-content:center}
+}
