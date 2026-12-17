@@ -1157,6 +1157,18 @@ function bindEvents() {
   $("accountLogin")?.addEventListener("click", loginExistingAccount);
   $("accountLogout")?.addEventListener("click", () => { void logoutToGuest(); });
 
+  // プロフィール・ランキング（アカウントメニューから）
+  $("accountProfileOpen")?.addEventListener("click", () => {
+    $("accountPanel")?.classList.add("hidden");
+    $("accountToggle")?.setAttribute("aria-expanded", "false");
+    openProfile();
+  });
+  $("accountRankingsOpen")?.addEventListener("click", () => {
+    $("accountPanel")?.classList.add("hidden");
+    $("accountToggle")?.setAttribute("aria-expanded", "false");
+    openRankings();
+  });
+
   // プロフィール
   $("profileOpen")?.addEventListener("click", openProfile);
   $("rankingsOpen")?.addEventListener("click", openRankings);
