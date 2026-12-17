@@ -189,6 +189,7 @@
     <!-- GAME -->
     <section class="screen" id="gameScreen">
       <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">プレイヤーを隠す (P)</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+      <div class="turn-status-banner" id="turnStatus" role="status" aria-live="polite"><span class="turn-status-indicator"></span><div><strong id="turnStatusTitle">対戦準備中</strong><small id="turnStatusDetail">プレイヤーのターンを表示します。</small></div></div>
       <div class="game-layout" id="gameLayout">
         <section class="surface play-card">
           <div class="word-caption">CURRENT WORD</div>
@@ -196,7 +197,7 @@
             <button type="button" class="word-display word-display-button" id="lastWord" aria-label="現在の単語。タップして意味を表示"><span class="word-face word-front" id="lastWordFront">START</span><span class="word-face word-back" id="lastWordBack">意味を表示</span></button>
             <button type="button" class="speak-button hidden" id="speakWordBtn" aria-label="発音を聞く" title="発音を聞く">🔊</button>
           </div>
-          <div class="next-hint" id="nextHint">最初の単語を入力してください。</div>
+          <div class="next-hint" id="nextHint" aria-live="polite">最初の単語を入力してください。</div>
           
           <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
