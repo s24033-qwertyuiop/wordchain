@@ -118,12 +118,14 @@ function specialChallengeDescription(challenge) {
   if (!challenge) return "";
   if (challenge.type === "letter") return "アルファベット「" + String(challenge.value).toUpperCase() + "」を使わずに答えてください。";
   if (challenge.type === "pos") return "「" + (SPECIAL_POS_LABELS[challenge.value] || challenge.value) + "」以外の品詞で答えてください。";
+  if (challenge.type === "length") { const [direction, count] = String(challenge.value).split(":"); return direction === "under" ? `${count}文字未満の単語は禁止です。` : `${count}文字を超える単語は禁止です。`; }
   return "今回の制限はありません。";
 }
 function specialChallengeTitle(challenge) {
   if (!challenge) return "制限なし";
   if (challenge.type === "letter") return String(challenge.value).toUpperCase() + " 禁止";
   if (challenge.type === "pos") return (SPECIAL_POS_LABELS[challenge.value] || challenge.value) + " 禁止";
+  if (challenge.type === "length") { const [direction, count] = String(challenge.value).split(":"); return direction === "under" ? `${count}文字未満禁止` : `${count}文字超過禁止`; }
   return "制限なし";
 }
 function renderSpecialChallengeController(room, currentPlayer) {
@@ -157,10 +159,12 @@ function renderSpecialChallengeController(room, currentPlayer) {
   $("specialChallengeDetailStep").classList.toggle("hidden", state.specialChallengeStep !== "detail");
   $("specialChallengeLetterPanel").classList.toggle("hidden", state.specialChallengeType !== "letter");
   $("specialChallengePosPanel").classList.toggle("hidden", state.specialChallengeType !== "pos");
+  $("specialChallengeLengthPanel").classList.toggle("hidden", state.specialChallengeType !== "length");
   $("specialChallengeSubmit").disabled = !state.specialChallengeValue || state.specialChallengeSending;
   $("specialChallengeSubmit").textContent = state.specialChallengeSending ? "送信中…" : "この制限を提出する";
   $("specialChallengeLetterGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.letter === state.specialChallengeValue));
   $("specialChallengePosGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.pos === state.specialChallengeValue));
+  $("specialChallengeLengthGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.length === state.specialChallengeValue));
 }
 async function submitSpecialChallenge() {
   if (!state.room || !specialChallengeIsSelecting() || state.specialChallengeSending || !state.specialChallengeType || !state.specialChallengeValue) return;
@@ -1857,6 +1861,7 @@ function bindEvents() {
   $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
   $("specialChallengeChooseLetter")?.addEventListener("click", () => { state.specialChallengeType = "letter"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
   $("specialChallengeChoosePos")?.addEventListener("click", () => { state.specialChallengeType = "pos"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
+  $("specialChallengeChooseLength")?.addEventListener("click", () => { state.specialChallengeType = "length"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
   $("specialChallengeBack")?.addEventListener("click", () => { state.specialChallengeStep = "type"; state.specialChallengeType = ""; state.specialChallengeValue = ""; renderAll(); });
   $("specialChallengeLetterGrid")?.addEventListener("click", event => {
     const button = event.target.closest("button[data-letter]"); if (!button) return;
@@ -1866,6 +1871,11 @@ function bindEvents() {
   $("specialChallengePosGrid")?.addEventListener("click", event => {
     const button = event.target.closest("button[data-pos]"); if (!button) return;
     state.specialChallengeValue = button.dataset.pos;
+    renderSpecialChallengeController(state.room, getCurrentPlayer());
+  });
+  $("specialChallengeLengthGrid")?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-length]"); if (!button) return;
+    state.specialChallengeValue = button.dataset.length;
     renderSpecialChallengeController(state.room, getCurrentPlayer());
   });
   $("specialChallengeSubmit")?.addEventListener("click", submitSpecialChallenge);
