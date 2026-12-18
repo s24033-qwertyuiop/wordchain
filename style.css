@@ -554,3 +554,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media(max-width:560px){.challenge-game-screen .challenge-topbar{align-items:stretch}.challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.challenge-game-screen .challenge-stat{min-height:58px}.challenge-game-screen .challenge-clock{width:112px;min-width:112px}.challenge-result-extra{grid-template-columns:1fr}.challenge-result-extra>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.challenge-result-extra strong{margin:0;text-align:right}}
 @media(max-height:820px) and (min-width:761px){.app-shell:has(#challengeGameScreen.active){padding-top:8px}.app-shell:has(#challengeGameScreen.active) .topbar{padding-bottom:7px}.challenge-game-screen .challenge-topbar{margin:8px 0}.challenge-game-screen .challenge-stat{min-height:62px;padding:8px 13px}.challenge-game-screen .challenge-play-card{min-height:0;padding:22px 30px;row-gap:14px}.challenge-game-screen .challenge-current .word-display{font-size:clamp(54px,7vw,82px);margin:10px 0 4px}.challenge-game-screen .challenge-word-entry{padding-top:15px}.challenge-game-screen .challenge-word-entry input,.challenge-game-screen .challenge-word-entry #challengeSubmit{min-height:54px}.challenge-game-screen .challenge-history-card{margin-top:8px}.challenge-game-screen>.game-home-button{margin-top:4px;min-height:34px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){.challenge-combo-stat strong{transition:none}}
+
+
+/* Fine-quality safeguards: keyboard access, async feedback, reduced motion */
+:where(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:where(button,input,select,textarea):disabled{cursor:not-allowed;opacity:.62}
+[aria-busy="true"]{cursor:progress}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
