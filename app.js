@@ -136,6 +136,50 @@ function renderCustomRulesHint() {
   $("requiredLetter")?.closest("div")?.classList.toggle("rule-field-muted", !alphabet);
 }
 
+function getLobbyRulesDraft() {
+  const style = $("lobbyPlayStyle")?.value || "classic";
+  return {
+    version: 1,
+    style,
+    min_length: style === "long_word" ? Math.max(6, Number($("lobbyMinLength")?.value || 2)) : Number($("lobbyMinLength")?.value || 2),
+    max_length: Number($("lobbyMaxLength")?.value || 0),
+    forbidden_letters: style === "restriction" ? [...new Set(String($("lobbyForbidden")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("") : "",
+    required_letter: style === "alphabet" ? $("lobbyRequired")?.value || "" : "",
+    difficulty: $("lobbyDifficulty")?.value || "any"
+  };
+}
+
+function fillLobbyRules(rules = {}) {
+  $("lobbyPlayStyle").value = rules.style || "classic";
+  $("lobbyMinLength").value = String(rules.min_length || 2);
+  $("lobbyMaxLength").value = String(rules.max_length || 0);
+  $("lobbyForbidden").value = rules.forbidden_letters || "";
+  $("lobbyRequired").value = rules.required_letter || "";
+  $("lobbyDifficulty").value = rules.difficulty || "any";
+}
+
+async function saveLobbyRules() {
+  if (!state.room || state.room.status !== "lobby" || state.room.host_id !== playerId) return;
+  const button = $("saveLobbyRules");
+  button.disabled = true;
+  $("lobbyRulesNotice").textContent = "設定を同期しています…";
+  try {
+    await rpc("wc2_set_rules", {
+      p_id: state.room.id,
+      p_pid: playerId,
+      p_rules: getLobbyRulesDraft()
+    });
+    const updated = await rpc("wc2_get", { p_id: state.room.id });
+    state.room = updated;
+    renderAll();
+    $("lobbyRulesNotice").textContent = "設定を全員に反映しました。";
+  } catch (error) {
+    $("lobbyRulesNotice").textContent = error.message || "設定を保存できませんでした。";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function describeRoomRules(rules = {}) {
   const styleNames = { classic: "CLASSIC", speed: "SPEED", long_word: "LONG WORD", restriction: "RESTRICTION", alphabet: "ALPHABET" };
   const parts = [styleNames[rules.style] || "CLASSIC", `最低${Number(rules.min_length || 2)}文字`];
@@ -610,6 +654,16 @@ function renderAll() {
   const roomRules = room.game_state?.customRules || {};
   const rulesSummary = $("lobbyRulesSummary");
   if (rulesSummary) rulesSummary.textContent = describeRoomRules(roomRules);
+  const editor = $("lobbyRuleEditor");
+  if (editor) {
+    editor.classList.toggle("host-can-edit", isHost && room.status === "lobby");
+    editor.querySelectorAll("input,select,button").forEach(node => { node.disabled = !isHost || room.status !== "lobby"; });
+    if (!editor.dataset.initialized || !editor.open) {
+      fillLobbyRules(roomRules);
+      editor.dataset.initialized = "true";
+    }
+    editor.classList.toggle("hidden", room.status !== "lobby");
+  }
   $("playerCount").textContent = `${list.length}/${room.max_players} PLAYERS`;
   $("lobbyPlayers").innerHTML = list.map((p, i) => renderPlayerRow(p, i, false)).join("");
 
@@ -1693,6 +1747,7 @@ function bindEvents() {
     .forEach(node => node.addEventListener("input", renderCustomRulesHint));
   document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", renderCustomRulesHint));
   renderCustomRulesHint();
+  $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
 
   // アカウント
   // 日本語IMEの変換中は入力値を加工しない。確定後にだけ正規化する。
