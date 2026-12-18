@@ -1,5 +1,5 @@
 import { connectSupabase, getSupabaseClient, getAuthUser, upgradeGuestAccount, signInWithEmail, signOutToGuest, rpc } from "./supabase.js";
-import { lookupDictionaryWord } from "./dictionary.js";
+import { lookupDictionaryWord, lookupJapaneseMeaning } from "./dictionary.js";
 import "./challenge.js";
 
 // ==========================================
@@ -23,6 +23,8 @@ const SCREENS = [
 const ALLOWED_REACTIONS = ["👍", "🔥", "😂", "👏", "😮", "❤️", "😭", "🎉"];
 const ROOM_POLL_INTERVAL_MS = 1200;
 const TIMER_TICK_INTERVAL_MS = 200;
+const NORMAL_ROOM_POLL_INTERVAL_MS = 1200;
+const URGENT_ROOM_POLL_INTERVAL_MS = 350;
 const CHAT_POLL_INTERVAL_MS = 2500;
 
 const state = {
@@ -48,7 +50,8 @@ const state = {
   timers: {
     roomPoller: null,
     timerTicker: null,
-    chatPoller: null
+    chatPoller: null,
+    roomPollMode: "normal"
   }
 };
 
@@ -113,6 +116,7 @@ function stopAllTimers() {
   state.timers.roomPoller = null;
   state.timers.timerTicker = null;
   state.timers.chatPoller = null;
+  state.timers.roomPollMode = "normal";
 }
 
 // ==========================================
@@ -370,7 +374,7 @@ function enterRoom(roomData) {
   syncScreenWithRoomStatus();
 
   if (roomData.status !== "finished") {
-    state.timers.roomPoller = setInterval(pollRoomState, ROOM_POLL_INTERVAL_MS);
+    state.timers.roomPoller = setInterval(pollRoomState, NORMAL_ROOM_POLL_INTERVAL_MS);
     state.timers.timerTicker = setInterval(renderCountdownTimer, TIMER_TICK_INTERVAL_MS);
     startSocialPolling();
   }
@@ -671,6 +675,19 @@ function renderCountdownTimer() {
   const secondsLeft = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   timerEl.textContent = secondsLeft;
   timerEl.classList.toggle("urgent", secondsLeft <= 5);
+
+  // 締切直前だけ同期頻度を上げ、時間切れ判定の待ち時間を短縮する。
+  const matchDeadlineForPolling = Number(state.room.game_state?.matchDeadline || 0);
+  const matchSecondsForPolling = state.room.mode === "score" && matchDeadlineForPolling
+    ? Math.max(0, Math.ceil((matchDeadlineForPolling - Date.now()) / 1000))
+    : Infinity;
+  const urgentWindow = Math.min(secondsLeft, matchSecondsForPolling) <= 5;
+  const nextPollMode = urgentWindow ? "urgent" : "normal";
+  if (state.timers.roomPoller && state.timers.roomPollMode !== nextPollMode) {
+    clearInterval(state.timers.roomPoller);
+    state.timers.roomPollMode = nextPollMode;
+    state.timers.roomPoller = setInterval(pollRoomState, urgentWindow ? URGENT_ROOM_POLL_INTERVAL_MS : NORMAL_ROOM_POLL_INTERVAL_MS);
+  }
 
   const matchTimerEl = $("matchTimer");
   if (matchTimerEl) {
