@@ -1245,3 +1245,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .player-connection.offline i{background:var(--muted)}
 .player-connection.unknown{color:var(--muted)}
 .player-connection.unknown i{background:var(--muted)}
+
+
+/* Online match polish */
+.turn-status-banner.turn-changed{animation:wc-turn-change .78s ease-out}
+@keyframes wc-turn-change{0%{transform:scale(1)}35%{transform:scale(1.012);box-shadow:0 0 0 5px color-mix(in srgb,var(--cyan) 18%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+.play-card.word-accepted{animation:wc-word-accepted .68s ease-out}
+@keyframes wc-word-accepted{0%{border-color:var(--line)}35%{border-color:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 14%,transparent)}100%{border-color:var(--line);box-shadow:none}}
+@media(max-width:620px){.word-input-row input{font-size:16px;min-width:0}.word-input-row button{min-width:88px;white-space:nowrap}.word-input-row{gap:7px}.player-status{gap:6px}}
+@media(prefers-reduced-motion:reduce){.turn-status-banner.turn-changed,.play-card.word-accepted{animation:none}}
