@@ -137,7 +137,8 @@ function routeUrl(screenId) {
   return `${location.pathname}${location.search}#${route}`;
 }
 function showScreen(targetId, options = {}) {
-  if (targetId !== "profileScreen") state.profileEpoch += 1;
+  const targetAlreadyActive = $(targetId)?.classList.contains("active");
+  if (targetId !== "profileScreen" && !targetAlreadyActive) state.profileEpoch += 1;
   for (const id of SCREENS) {
     $(id)?.classList.toggle("active", id === targetId);
   }
@@ -146,8 +147,11 @@ function showScreen(targetId, options = {}) {
     const method = options.replaceHistory ? "replaceState" : "pushState";
     history[method]({ wcScreen: targetId }, "", routeUrl(targetId));
   }
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  window.scrollTo({ top: 0, behavior: (reduceMotion || window.matchMedia?.("(pointer: coarse)").matches) ? "auto" : "smooth" });
+  // 同じ画面の再同期ではスクロール位置を維持する。画面遷移時だけ先頭へ戻す。
+  if (!targetAlreadyActive) {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    window.scrollTo({ top: 0, behavior: (reduceMotion || window.matchMedia?.("(pointer: coarse)").matches) ? "auto" : "smooth" });
+  }
 }
 function restoreScreenFromUrl() {
   const hashRoute = decodeURIComponent(location.hash.replace(/^#/, "")).toLowerCase();
