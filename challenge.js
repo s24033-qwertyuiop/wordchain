@@ -58,6 +58,8 @@ function renderRestrictionPreview() {
 }
 function renderRestrictions() {
   const root = $("activeRestrictions");
+  const count = $("challengeRestrictionCount");
+  if (count) count.textContent = String(state.restrictions.length);
   if (!state.restrictions.length) {
     root.innerHTML = '<span class="restriction-empty">まだ制限はありません</span>';
     return;
@@ -114,13 +116,23 @@ function updateChallenge() {
   if (!state) return;
   const now = Date.now();
   const secondsLeft = Math.max(0, Math.ceil((state.deadline - now) / 1000));
-  $("challengeTimer").textContent = secondsLeft;
-  $("challengeTimer").classList.toggle("urgent", secondsLeft <= 5);
+  renderChallengeClock(secondsLeft);
   if (state.nextRestrictionAt && now >= state.nextRestrictionAt) activateRestriction();
   if (secondsLeft <= 0 && !checking) finishChallenge();
 }
-function renderChallengeClock() {
-  $("challengeTimer").textContent = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+function renderChallengeClock(secondsLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))) {
+  const timer = $("challengeTimer");
+  const progress = $("challengeTimerProgress");
+  if (timer) {
+    timer.textContent = secondsLeft;
+    timer.classList.toggle("urgent", secondsLeft <= 5);
+  }
+  if (progress && state) {
+    const percent = Math.max(0, Math.min(100, (state.deadline - Date.now()) / (state.seconds * 1000) * 100));
+    progress.style.width = `${percent}%`;
+    progress.parentElement?.setAttribute("aria-valuenow", String(Math.round(percent)));
+    progress.parentElement?.classList.toggle("urgent", secondsLeft <= 5);
+  }
 }
 
 function rarityFor(word, entry) {
