@@ -1368,3 +1368,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .custom-rules-intro{font-size:11px;margin-bottom:16px}
 }
 @media(prefers-reduced-motion:reduce){.style-choice,.style-choice::before,.style-choice-icon{transition:none}}
+
+
+/* Sixth play style: SPECIAL CHALLENGE */
+.style-choice-special{--choice-accent:#9a70e8;grid-column:auto}
+.style-choice-special .style-choice-copy b{font-size:10px;letter-spacing:.035em}
+@media(min-width:901px){.style-choice-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.style-choice{min-height:164px;padding:14px 12px}}
+@media(max-width:900px){.style-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.style-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.style-choice-special{grid-column:1/-1;min-height:112px;flex-direction:row;align-items:center;justify-content:flex-start}.style-choice-special .style-choice-copy{width:auto;flex:1}.style-choice-special .style-choice-icon{flex:none}}
+.special-challenge-live{margin:14px 0 4px;padding:15px 17px;border:1px solid color-mix(in srgb,#9a70e8 48%,var(--line));border-radius:15px;background:linear-gradient(125deg,color-mix(in srgb,#9a70e8 12%,var(--surface)),var(--surface2));display:grid;gap:6px}
+.special-challenge-live-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9a70e8;font-size:9px;font-weight:950;letter-spacing:.13em}
+.special-challenge-live-top small{color:var(--muted);font-size:9px}
+.special-challenge-live>strong{font-size:19px;letter-spacing:-.02em}
+.special-challenge-live p{margin:0;color:var(--text);font-size:12px;line-height:1.5}
+.special-challenge-live>small{color:var(--muted);font-size:10px}
