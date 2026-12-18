@@ -696,3 +696,60 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .home-mode-card:hover,.primary-button:hover,.secondary-button:hover,.home-return-button:hover { transform:none; }
   button:active { filter:brightness(.96); }
 }
+
+
+/* Mobile account and header alignment refinement */
+@media (max-width: 600px) {
+  .app-shell { width:calc(100% - 20px); padding-top:max(10px,env(safe-area-inset-top)); }
+  .topbar { position:relative; min-height:48px; align-items:center; gap:8px; padding-bottom:10px; }
+  .brand { flex:1 1 auto; min-width:0; gap:8px; }
+  .brand-mark { width:34px; height:34px; }
+  .brand>span:last-child { min-width:0; }
+  .brand strong { font-size:11px; letter-spacing:.11em; white-space:nowrap; }
+  .top-actions { flex:0 0 auto; display:flex; align-items:center; justify-content:flex-end; gap:7px; margin-left:auto; }
+  .top-actions .icon-button { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; padding:0; line-height:1; }
+  .top-actions .account-toggle svg { width:21px; height:21px; }
+  .account-popover,.settings-popover {
+    position:absolute;
+    top:calc(100% + 9px);
+    right:0;
+    left:auto;
+    width:min(420px,100%);
+    max-width:100%;
+    max-height:calc(100dvh - 82px);
+    margin:0;
+    padding:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    z-index:60;
+  }
+  .account-popover .account-card,.settings-popover .settings-card {
+    width:100%;
+    min-width:0;
+    padding:17px;
+    border-radius:16px;
+  }
+  .account-panel-top { align-items:center; min-width:0; gap:11px; }
+  .account-panel-top>div:last-child { flex:1; min-width:0; }
+  .account-panel-top h2 { font-size:18px; overflow-wrap:anywhere; }
+  .account-panel-top .muted-copy { line-height:1.5; overflow-wrap:anywhere; }
+  .account-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .account-shortcut { min-width:0; justify-content:space-between; padding:12px 10px; }
+  .account-form-heading { margin-top:15px; }
+  .account-popover .account-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-width:0; }
+  .account-popover .account-fields label { margin:10px 0 6px; }
+  .account-popover .account-fields input { width:100%; min-width:0; }
+  .account-popover .account-actions { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .account-popover .account-actions button { width:100%; min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+  .account-popover #accountLogout { grid-column:auto; }
+  .account-popover .form-message { line-height:1.55; overflow-wrap:anywhere; }
+  .settings-popover .setting-row { display:flex; flex-wrap:wrap; gap:10px; }
+  .settings-popover .theme-switch { margin-left:auto; }
+}
+@media (max-width: 380px) {
+  .app-shell { width:calc(100% - 16px); }
+  .brand strong { font-size:10px; letter-spacing:.08em; }
+  .top-actions { gap:5px; }
+  .top-actions .icon-button { width:38px; height:38px; flex-basis:38px; }
+  .account-popover .account-card,.settings-popover .settings-card { padding:14px; }
+}
