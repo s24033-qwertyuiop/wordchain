@@ -825,3 +825,93 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .word-input-row button,.primary-button,.secondary-button{min-height:44px}
   .chat-compose-meta{font-size:9px}
 }
+
+
+/* Scroll reduction pass: compact game layouts, contained secondary content */
+@media (min-width: 760px) {
+  .screen.active#gameScreen,
+  .screen.active.challenge-game-screen {
+    min-height: calc(100svh - 150px);
+  }
+  .screen.active#gameScreen { display:flex; flex-direction:column; }
+  .screen.active#gameScreen .game-heading { padding:12px 0 10px; }
+  .screen.active#gameScreen .turn-status-banner { margin-bottom:12px; }
+  .screen.active#gameScreen .game-layout { flex:1; align-items:stretch; }
+  .screen.active#gameScreen .play-card { min-height:0; padding:clamp(20px,2.4vw,30px); display:flex; flex-direction:column; justify-content:center; }
+  .screen.active#gameScreen .word-entry { margin-top:20px; padding-top:16px; }
+  .screen.active#gameScreen .game-players-card { max-height: min(560px, calc(100svh - 250px)); overflow:auto; }
+  .screen.active#gameScreen .players-list { max-height:420px; overflow:auto; }
+  .screen.active#gameScreen .multi-history-wrap { margin-top:12px; }
+  .screen.active#gameScreen .multi-history-wrap[open] .word-chips { max-height:125px; overflow:auto; }
+  .screen.active.challenge-game-screen { display:flex; flex-direction:column; gap:10px; }
+  .screen.active.challenge-game-screen .challenge-topbar { margin:8px 0 0; }
+  .screen.active.challenge-game-screen .challenge-play-card { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr); grid-template-areas:"current rules" "entry entry"; gap:16px 24px; align-content:center; padding:24px 30px; }
+  .screen.active.challenge-game-screen .challenge-current { grid-area:current; align-self:center; }
+  .screen.active.challenge-game-screen .challenge-rule-panel { grid-area:rules; align-self:center; }
+  .screen.active.challenge-game-screen .challenge-word-entry { grid-area:entry; margin-top:0; padding-top:14px; }
+  .screen.active.challenge-game-screen .challenge-history-card { margin-top:0; padding:12px 18px; }
+  .screen.active.challenge-game-screen .challenge-history-card[open] .challenge-history { max-height:115px; overflow:auto; }
+  .screen.active.challenge-game-screen .game-home-button { align-self:flex-start; }
+}
+@media (max-width: 759px) {
+  .screen.active#gameScreen { padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+  .screen.active#gameScreen .game-heading { padding:10px 0 8px; align-items:center; }
+  .screen.active#gameScreen .timer-cluster { gap:7px; }
+  .screen.active#gameScreen .players-toggle { min-height:38px; padding:7px 10px; font-size:10px; }
+  .screen.active#gameScreen .turn-status-banner { margin:0 0 10px; padding:9px 12px; }
+  .screen.active#gameScreen .game-layout { gap:10px; }
+  .screen.active#gameScreen .play-card { padding:18px 15px; }
+  .screen.active#gameScreen .word-entry { position:sticky; bottom:max(6px, env(safe-area-inset-bottom)); z-index:5; margin-top:15px; padding:12px; border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:0 8px 25px #0002; }
+  .screen.active#gameScreen .word-input-row { gap:7px; }
+  .screen.active#gameScreen .word-input-row input { min-width:0; font-size:16px; }
+  .screen.active#gameScreen .input-caption { margin-top:6px; }
+  .screen.active#gameScreen .multi-history-wrap { margin-top:12px; }
+  .screen.active#gameScreen .multi-history-wrap[open] .word-chips { max-height:115px; overflow:auto; }
+  .screen.active#gameScreen .game-players-card { padding:14px; }
+  .screen.active#gameScreen .players-list { max-height:180px; overflow:auto; }
+  .screen.active.challenge-game-screen { display:flex; flex-direction:column; gap:9px; padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+  .screen.active.challenge-game-screen .challenge-topbar { margin:6px 0 0; gap:7px; }
+  .screen.active.challenge-game-screen .challenge-stats { flex:1; min-width:0; gap:5px; }
+  .screen.active.challenge-game-screen .challenge-stat { min-width:0; padding:8px 5px; }
+  .screen.active.challenge-game-screen .challenge-clock { flex:0 0 76px; padding:8px; }
+  .screen.active.challenge-game-screen .challenge-play-card { padding:15px; display:flex; flex-direction:column; gap:12px; }
+  .screen.active.challenge-game-screen .challenge-current { text-align:center; }
+  .screen.active.challenge-game-screen .challenge-current .word-display { margin:4px auto; }
+  .screen.active.challenge-game-screen .challenge-current-meaning { margin-top:5px; padding:5px 8px; }
+  .screen.active.challenge-game-screen .challenge-rule-panel { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .screen.active.challenge-game-screen .challenge-upcoming { padding:9px 11px; }
+  .screen.active.challenge-game-screen .challenge-word-entry { position:sticky; bottom:max(6px, env(safe-area-inset-bottom)); z-index:5; margin:0; padding:11px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:0 8px 25px #0002; }
+  .screen.active.challenge-game-screen .challenge-word-entry .word-input-row input { min-width:0; font-size:16px; }
+  .screen.active.challenge-game-screen .challenge-history-card { margin-top:0; padding:12px 14px; }
+  .screen.active.challenge-game-screen .challenge-history-card[open] .challenge-history { max-height:120px; overflow:auto; }
+  .screen.active.challenge-game-screen #challengeLeave { align-self:flex-start; padding:6px 0; }
+  .screen.active.challenge-game-screen .input-caption { margin-top:5px; }
+}
+@media (max-width: 420px) {
+  .screen.active#gameScreen .game-heading { gap:6px; }
+  .screen.active#gameScreen .turn-line { font-size:11px; }
+  .screen.active#gameScreen .timer-box { min-width:58px; padding:7px 8px; }
+  .screen.active#gameScreen .timer { font-size:22px; }
+  .screen.active#gameScreen .word-display { font-size:clamp(34px,11vw,52px); }
+  .screen.active.challenge-game-screen .challenge-stat strong { font-size:18px; }
+  .screen.active.challenge-game-screen .challenge-stat span { font-size:8px; }
+  .screen.active.challenge-game-screen .challenge-clock strong { font-size:25px; }
+}
+/* Keep secondary lists scrollable inside their own panels instead of moving the whole page. */
+.compact-disclosure[open] > :not(summary),
+.multi-history-wrap[open] .word-chips,
+.challenge-history-card[open] .challenge-history,
+.result-history-disclosure[open] .profile-history,
+.challenge-result-history-wrap[open] .challenge-result-history {
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+@media (max-width: 560px) {
+  .screen.active#gameScreen ~ .global-footer,
+  .screen.active.challenge-game-screen ~ .global-footer { display:none; }
+  .screen.active#gameScreen .game-home-button { margin-top:10px; }
+  .screen.active.challenge-game-screen .challenge-history-card summary,
+  .screen.active#gameScreen .multi-history-wrap summary { min-height:38px; }
+  .chat-drawer { height:100dvh; height:100svh; padding-bottom:max(14px,env(safe-area-inset-bottom)); }
+  .chat-feed { flex:1; min-height:80px; }
+}
