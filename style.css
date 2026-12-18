@@ -1254,3 +1254,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes wc-word-accepted{0%{border-color:var(--line)}35%{border-color:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 14%,transparent)}100%{border-color:var(--line);box-shadow:none}}
 @media(max-width:620px){.word-input-row input{font-size:16px;min-width:0}.word-input-row button{min-width:88px;white-space:nowrap}.word-input-row{gap:7px}.player-status{gap:6px}}
 @media(prefers-reduced-motion:reduce){.turn-status-banner.turn-changed,.play-card.word-accepted{animation:none}}
+
+
+/* Custom online match settings */
+.custom-rules-card{margin:18px 0;padding:clamp(18px,3vw,28px)}
+.custom-rules-card h2{margin:5px 0 6px;font-size:22px}
+.custom-rules-intro{margin:0 0 16px;color:var(--muted);font-size:13px}
+.style-choice-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.style-choice{display:flex;align-items:center;gap:8px;min-height:66px;padding:11px;border:1px solid var(--line);border-radius:13px;cursor:pointer;background:var(--surface)}
+.style-choice:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+.style-choice input{accent-color:var(--accent);flex:0 0 auto}
+.style-choice span{display:grid;gap:4px;min-width:0}
+.style-choice b{font-size:10px;letter-spacing:.04em}
+.style-choice small{font-size:10px;color:var(--muted);line-height:1.35}
+.custom-rule-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.custom-rule-fields>div{display:grid;align-content:start;gap:6px;min-width:0}
+.custom-rule-fields label{font-size:12px;font-weight:700}
+.custom-rule-fields select,.custom-rule-fields input{width:100%;min-width:0}
+.custom-rule-fields small{font-size:10px;color:var(--muted)}
+.custom-rule-wide{grid-column:span 2}
+.rule-field-muted{opacity:.5}
+.custom-rules-hint{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--muted)}
+.lobby-rules-summary{margin:12px 0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:11px;line-height:1.6;color:var(--muted);background:var(--surface)}
+@media(max-width:900px){.style-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.custom-rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.style-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.style-choice{min-height:60px;padding:9px}.custom-rule-fields{gap:10px}.custom-rules-card{padding:16px}}
