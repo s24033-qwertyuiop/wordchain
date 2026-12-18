@@ -109,31 +109,28 @@ function getCustomRulesDraft() {
   const minLength = Number($("minWordLength")?.value || 2);
   const maxLength = Number($("maxWordLength")?.value || 0);
   const forbiddenLetters = [...new Set(String($("forbiddenLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
-  const requiredLetter = String($("requiredLetter")?.value || "").toLowerCase();
+  const requiredLetters = [...new Set(String($("requiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
+  const requiredMode = $("requiredMode")?.value || "any";
   const difficulty = $("wordDifficulty")?.value || "any";
   return {
-    version: 1, style, min_length: style === "long_word" ? Math.max(6, minLength) : minLength,
-    max_length: maxLength, forbidden_letters: style === "restriction" ? forbiddenLetters : "",
-    required_letter: style === "alphabet" ? requiredLetter : "",
+    version: 2, style, min_length: style === "long_word" ? Math.max(6, minLength) : minLength,
+    max_length: maxLength, forbidden_letters: forbiddenLetters,
+    required_letters: requiredLetters, required_mode: requiredMode,
+    required_letter: requiredLetters.length === 1 ? requiredLetters : "",
     difficulty
   };
 }
 
 function renderCustomRulesHint() {
   const rules = getCustomRulesDraft();
-  const hints = {
-    classic: "CLASSIC：通常のルールで対戦します。",
-    speed: "SPEED：短い制限時間を選んで、素早い判断力を競います。",
-    long_word: "LONG WORD：最低6文字以上の単語が必要です。",
-    restriction: rules.forbidden_letters ? `RESTRICTION：${rules.forbidden_letters.toUpperCase()} を含む単語は禁止です。` : "RESTRICTION：使用禁止文字を入力してください。",
-    alphabet: rules.required_letter ? `ALPHABET：${rules.required_letter.toUpperCase()} を必ず含めてください。` : "ALPHABET：必須文字を選択してください。"
-  };
+  const parts = [];
+  if (rules.min_length > 2) parts.push(`最低${rules.min_length}文字`);
+  if (rules.max_length > 0) parts.push(`最高${rules.max_length}文字`);
+  if (rules.forbidden_letters) parts.push(`禁止文字：${rules.forbidden_letters.toUpperCase()}`);
+  if (rules.required_letters) parts.push(`必須文字：${rules.required_letters.toUpperCase()}（${rules.required_mode === "all" ? "すべて" : "いずれか"}）`);
+  if (rules.difficulty === "common") parts.push("一般的な単語のみ");
   const hint = $("customRulesHint");
-  if (hint) hint.textContent = hints[rules.style] || hints.classic;
-  const restricted = rules.style === "restriction";
-  const alphabet = rules.style === "alphabet";
-  $("forbiddenLetters")?.closest("div")?.classList.toggle("rule-field-muted", !restricted);
-  $("requiredLetter")?.closest("div")?.classList.toggle("rule-field-muted", !alphabet);
+  if (hint) hint.textContent = parts.length ? parts.join(" ／ ") : "制限なし。プレイスタイルのプリセットも組み合わせて設定できます。";
 }
 
 function getLobbyRulesDraft() {
@@ -143,8 +140,10 @@ function getLobbyRulesDraft() {
     style,
     min_length: style === "long_word" ? Math.max(6, Number($("lobbyMinLength")?.value || 2)) : Number($("lobbyMinLength")?.value || 2),
     max_length: Number($("lobbyMaxLength")?.value || 0),
-    forbidden_letters: style === "restriction" ? [...new Set(String($("lobbyForbidden")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("") : "",
-    required_letter: style === "alphabet" ? $("lobbyRequired")?.value || "" : "",
+    forbidden_letters: [...new Set(String($("lobbyForbidden")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join(""),
+    required_letters: [...new Set(String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join(""),
+    required_mode: $("lobbyRequiredMode")?.value || "any",
+    required_letter: String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, "").length === 1 ? String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, "") : "",
     difficulty: $("lobbyDifficulty")?.value || "any"
   };
 }
@@ -154,7 +153,8 @@ function fillLobbyRules(rules = {}) {
   $("lobbyMinLength").value = String(rules.min_length || 2);
   $("lobbyMaxLength").value = String(rules.max_length || 0);
   $("lobbyForbidden").value = rules.forbidden_letters || "";
-  $("lobbyRequired").value = rules.required_letter || "";
+  $("lobbyRequiredLetters").value = rules.required_letters || rules.required_letter || "";
+  $("lobbyRequiredMode").value = rules.required_mode || "any";
   $("lobbyDifficulty").value = rules.difficulty || "any";
 }
 
@@ -185,7 +185,7 @@ function describeRoomRules(rules = {}) {
   const parts = [styleNames[rules.style] || "CLASSIC", `最低${Number(rules.min_length || 2)}文字`];
   if (Number(rules.max_length || 0) > 0) parts.push(`最高${rules.max_length}文字`);
   if (rules.forbidden_letters) parts.push(`禁止：${String(rules.forbidden_letters).toUpperCase()}`);
-  if (rules.required_letter) parts.push(`必須：${String(rules.required_letter).toUpperCase()}`);
+  if (rules.required_letters || rules.required_letter) parts.push(`必須：${String(rules.required_letters || rules.required_letter).toUpperCase()}（${rules.required_mode === "all" ? "すべて" : "いずれか"}）`);
   if (rules.difficulty === "common") parts.push("一般的な単語のみ");
   return parts.join(" / ");
 }
@@ -1743,7 +1743,7 @@ function bindEvents() {
   // ホームのモード選択
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
-  document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetter, #wordDifficulty')
+  document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode, #wordDifficulty')
     .forEach(node => node.addEventListener("input", renderCustomRulesHint));
   document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", renderCustomRulesHint));
   renderCustomRulesHint();
