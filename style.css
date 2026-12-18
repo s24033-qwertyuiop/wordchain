@@ -1233,3 +1233,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .reaction-floats{height:100dvh}
 }
 @media(prefers-reduced-motion:reduce){.turn-notification{transition:none}}
+
+
+/* Room connection presence */
+.player-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.player-connection{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;white-space:nowrap}
+.player-connection i{width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block}
+.player-connection.online{color:var(--good)}
+.player-connection.online i{background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 13%,transparent)}
+.player-connection.offline{color:var(--muted)}
+.player-connection.offline i{background:var(--muted)}
+.player-connection.unknown{color:var(--muted)}
+.player-connection.unknown i{background:var(--muted)}
