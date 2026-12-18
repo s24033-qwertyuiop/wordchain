@@ -228,6 +228,26 @@
     <!-- GAME -->
     <section class="screen" id="gameScreen">
       <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+      <section class="special-challenge-controller hidden" id="specialChallengeController" aria-live="polite">
+        <div class="special-challenge-controller-head"><span class="section-kicker">SPECIAL CHALLENGE / TURN SETUP</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">5s</span></div>
+        <div class="special-challenge-previous"><small>PREVIOUS WORD</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">0/0 提出</span></div>
+        <div id="specialChallengePickArea">
+          <div id="specialChallengeTypeStep"><h2>今回の制限を選んでください</h2><p>回答者以外の担当者として、どちらか1つを提出できます。</p>
+            <div class="special-challenge-type-grid">
+              <button type="button" id="specialChallengeChooseLetter"><span>ABC</span><strong>アルファベット禁止</strong><small>A〜Zから1文字を選ぶ</small></button>
+              <button type="button" id="specialChallengeChoosePos"><span>POS</span><strong>品詞禁止</strong><small>名詞・動詞・形容詞・副詞から選ぶ</small></button>
+            </div>
+          </div>
+          <div id="specialChallengeDetailStep" class="hidden">
+            <button type="button" class="special-challenge-back" id="specialChallengeBack">← 種類を選び直す</button>
+            <div id="specialChallengeLetterPanel" class="hidden"><h2>禁止するアルファベットを選択</h2><div class="special-challenge-letter-grid" id="specialChallengeLetterGrid"><button type="button" data-letter="A">A</button><button type="button" data-letter="B">B</button><button type="button" data-letter="C">C</button><button type="button" data-letter="D">D</button><button type="button" data-letter="E">E</button><button type="button" data-letter="F">F</button><button type="button" data-letter="G">G</button><button type="button" data-letter="H">H</button><button type="button" data-letter="I">I</button><button type="button" data-letter="J">J</button><button type="button" data-letter="K">K</button><button type="button" data-letter="L">L</button><button type="button" data-letter="M">M</button><button type="button" data-letter="N">N</button><button type="button" data-letter="O">O</button><button type="button" data-letter="P">P</button><button type="button" data-letter="Q">Q</button><button type="button" data-letter="R">R</button><button type="button" data-letter="S">S</button><button type="button" data-letter="T">T</button><button type="button" data-letter="U">U</button><button type="button" data-letter="V">V</button><button type="button" data-letter="W">W</button><button type="button" data-letter="X">X</button><button type="button" data-letter="Y">Y</button><button type="button" data-letter="Z">Z</button></div></div>
+            <div id="specialChallengePosPanel" class="hidden"><h2>禁止する品詞を選択</h2><div class="special-challenge-pos-grid" id="specialChallengePosGrid"><button type="button" data-pos="noun">名詞</button><button type="button" data-pos="verb">動詞</button><button type="button" data-pos="adjective">形容詞</button><button type="button" data-pos="adverb">副詞</button></div></div>
+            <button type="button" class="primary-button special-challenge-submit" id="specialChallengeSubmit" disabled>この制限を提出する</button>
+          </div>
+        </div>
+        <div id="specialChallengeWaitArea" class="special-challenge-wait hidden"><div class="special-challenge-wait-icon">⌛</div><h2 id="specialChallengeWaitTitle">制限が決まるまで待機してください</h2><p>全員の提出が終わるか、5秒経過すると抽選結果が公開されます。</p></div>
+        <p class="notice" id="specialChallengeNotice"></p>
+      </section>
       <div class="turn-status-banner" id="turnStatus" role="status" aria-live="polite"><span class="turn-status-indicator"></span><div><strong id="turnStatusTitle">対戦準備中</strong><small id="turnStatusDetail">プレイヤーのターンを表示します。</small></div></div>
       <div class="turn-queue" id="turnQueue" aria-label="次のターン順"><span class="turn-queue-label">NEXT</span><span id="turnQueuePlayers">順番を表示します</span></div>
       <div class="game-layout" id="gameLayout">
