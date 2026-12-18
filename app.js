@@ -51,6 +51,11 @@ const state = {
   profileEpoch: 0,
   meaningWord: "",
   meaningVisible: false,
+  specialChallengeTurnKey: null,
+  specialChallengeStep: "type",
+  specialChallengeType: "",
+  specialChallengeValue: "",
+  specialChallengeSending: false,
   lastRenderedWord: null,
   timers: {
     roomPoller: null,
@@ -104,26 +109,77 @@ function isMyTurn() {
   return state.room?.status === "playing" && getCurrentPlayer()?.id === playerId;
 }
 
-const SPECIAL_CHALLENGES = [
-  { type: "forbidden", letter: "E", title: "Eを使わずに答えよう", description: "今回の単語には E を含められません。" },
-  { type: "required", letter: "A", title: "Aを必ず含めよう", description: "今回の単語には A を1文字以上含めてください。" },
-  { type: "min_length", length: 6, title: "6文字以上で答えよう", description: "今回の単語は6文字以上にしてください。" },
-  { type: "forbidden", letter: "S", title: "Sを使わずに答えよう", description: "今回の単語には S を含められません。" },
-  { type: "required", letter: "R", title: "Rを必ず含めよう", description: "今回の単語には R を1文字以上含めてください。" },
-  { type: "max_length", length: 6, title: "6文字以内で答えよう", description: "今回の単語は6文字以内にしてください。" }
-];
-function getSpecialChallenge(turnCount = 1) {
-  const index = Math.max(0, Number(turnCount || 1) - 1) % SPECIAL_CHALLENGES.length;
-  return SPECIAL_CHALLENGES[index];
+const SPECIAL_POS_LABELS = { noun: "名詞", verb: "動詞", adjective: "形容詞", adverb: "副詞" };
+function specialChallengeIsSelecting() {
+  return state.room?.game_state?.customRules?.style === "special_challenge"
+    && state.room?.game_state?.specialChallenge?.phase === "selecting";
 }
-function validateSpecialChallengeWord(word) {
-  if (state.room?.game_state?.customRules?.style !== "special_challenge") return "";
-  const challenge = getSpecialChallenge(state.room.game_state?.turnCount);
-  if (challenge.type === "forbidden" && word.includes(challenge.letter.toLowerCase())) return `特別制限：${challenge.letter}を含まない単語にしてください。`;
-  if (challenge.type === "required" && !word.includes(challenge.letter.toLowerCase())) return `特別制限：${challenge.letter}を含む単語にしてください。`;
-  if (challenge.type === "min_length" && word.length < challenge.length) return `特別制限：${challenge.length}文字以上の単語にしてください。`;
-  if (challenge.type === "max_length" && word.length > challenge.length) return `特別制限：${challenge.length}文字以内の単語にしてください。`;
-  return "";
+function specialChallengeDescription(challenge) {
+  if (!challenge) return "";
+  if (challenge.type === "letter") return "アルファベット「" + String(challenge.value).toUpperCase() + "」を使わずに答えてください。";
+  if (challenge.type === "pos") return "「" + (SPECIAL_POS_LABELS[challenge.value] || challenge.value) + "」以外の品詞で答えてください。";
+  return "今回の制限はありません。";
+}
+function specialChallengeTitle(challenge) {
+  if (!challenge) return "制限なし";
+  if (challenge.type === "letter") return String(challenge.value).toUpperCase() + " 禁止";
+  if (challenge.type === "pos") return (SPECIAL_POS_LABELS[challenge.value] || challenge.value) + " 禁止";
+  return "制限なし";
+}
+function renderSpecialChallengeController(room, currentPlayer) {
+  const controller = $("specialChallengeController");
+  if (!controller) return;
+  const challenge = room.game_state?.specialChallenge || {};
+  const selecting = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge" && challenge.phase === "selecting";
+  const candidates = Array.isArray(challenge.candidates) ? challenge.candidates : [];
+  const isCandidate = selecting && candidates.includes(playerId);
+  const isAnswerer = selecting && currentPlayer?.id === playerId;
+  const visible = isCandidate || isAnswerer;
+  controller.classList.toggle("hidden", !visible);
+  $("gameScreen")?.classList.toggle("special-challenge-focus", visible);
+  if (!visible) return;
+  const turnKey = String(room.game_state?.turnCount || 1);
+  if (state.specialChallengeTurnKey !== turnKey) {
+    state.specialChallengeTurnKey = turnKey;
+    state.specialChallengeStep = "type";
+    state.specialChallengeType = "";
+    state.specialChallengeValue = "";
+  }
+  const mine = (challenge.submissions || []).some(item => item.playerId === playerId);
+  $("specialChallengePickArea").classList.toggle("hidden", !isCandidate || mine);
+  $("specialChallengeWaitArea").classList.toggle("hidden", isCandidate && !mine);
+  $("specialChallengeWaitTitle").textContent = isAnswerer ? "制限が決まるまで待機してください" : "提出しました。ほかの担当者を待っています";
+  $("specialChallengePreviousWord").textContent = room.game_state?.lastWord || "START";
+  const left = Math.max(0, Math.ceil((Number(challenge.deadline || 0) - Date.now()) / 1000));
+  $("specialChallengeSelectionTimer").textContent = left + "s";
+  $("specialChallengeCandidateCount").textContent = (challenge.submissions || []).length + "/" + candidates.length + " 提出";
+  $("specialChallengeTypeStep").classList.toggle("hidden", state.specialChallengeStep !== "type");
+  $("specialChallengeDetailStep").classList.toggle("hidden", state.specialChallengeStep !== "detail");
+  $("specialChallengeLetterPanel").classList.toggle("hidden", state.specialChallengeType !== "letter");
+  $("specialChallengePosPanel").classList.toggle("hidden", state.specialChallengeType !== "pos");
+  $("specialChallengeSubmit").disabled = !state.specialChallengeValue || state.specialChallengeSending;
+  $("specialChallengeSubmit").textContent = state.specialChallengeSending ? "送信中…" : "この制限を提出する";
+  $("specialChallengeLetterGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.letter === state.specialChallengeValue));
+  $("specialChallengePosGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.pos === state.specialChallengeValue));
+}
+async function submitSpecialChallenge() {
+  if (!state.room || !specialChallengeIsSelecting() || state.specialChallengeSending || !state.specialChallengeType || !state.specialChallengeValue) return;
+  const roomCode = state.room.id;
+  const epoch = state.socialEpoch;
+  state.specialChallengeSending = true;
+  renderAll();
+  try {
+    await rpc("wc2_sc_submit", { p_id: roomCode, p_pid: playerId, p_type: state.specialChallengeType, p_value: state.specialChallengeValue });
+    if (!state.room || state.room.id !== roomCode || state.socialEpoch !== epoch) return;
+    await pollRoomState();
+  } catch (error) {
+    setNotice("specialChallengeNotice", error.message || "制限を提出できませんでした。", "bad");
+  } finally {
+    if (state.socialEpoch === epoch) {
+      state.specialChallengeSending = false;
+      renderAll();
+    }
+  }
 }
 
 function getCustomRulesDraft() {
@@ -147,7 +203,7 @@ function renderCustomRulesHint() {
   const rules = getCustomRulesDraft();
   if (rules.style === "special_challenge") {
     const hint = $("customRulesHint");
-    if (hint) hint.textContent = "SPECIAL CHALLENGE：ターンごとに全員共通の特別制限が切り替わります。待っている間も次の単語を考えよう。";
+    if (hint) hint.textContent = "SPECIAL CHALLENGE：回答者以外の担当者が5秒以内に制限を決定。抽選後に回答スタート！";
     return;
   }
   const parts = [];
@@ -551,7 +607,9 @@ async function pollRoomState() {
     // 時間切れ判定
     const deadline = Number(latest.game_state?.deadline || 0);
     const matchDeadline = Number(latest.game_state?.matchDeadline || 0);
-    const turnExpired = deadline > 0 && deadline <= Date.now();
+    const selectingChallenge = latest.game_state?.customRules?.style === "special_challenge"
+      && latest.game_state?.specialChallenge?.phase === "selecting";
+    const turnExpired = !selectingChallenge && deadline > 0 && deadline <= Date.now();
     const matchExpired = latest.mode === "score" && matchDeadline > 0 && matchDeadline <= Date.now();
     if (latest.status === "playing" && (turnExpired || matchExpired)) {
       latest = await rpc("wc2_timeout", { p_id: roomCode });
@@ -720,14 +778,18 @@ function renderAll() {
   }
 
   const currentPlayer = getCurrentPlayer();
+  const specialChallengeState = room.game_state?.specialChallenge || {};
+  const specialChallengeSelecting = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge" && specialChallengeState.phase === "selecting";
+  renderSpecialChallengeController(room, currentPlayer);
   const specialChallengePanel = $("specialChallengeLive");
-  const specialChallengeActive = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge";
+  const specialChallengeActive = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge" && specialChallengeState.phase === "answering";
   specialChallengePanel?.classList.toggle("hidden", !specialChallengeActive);
   if (specialChallengeActive) {
-    const challenge = getSpecialChallenge(room.game_state?.turnCount);
-    $("specialChallengeTurn").textContent = `TURN ${room.game_state?.turnCount || 1}`;
-    $("specialChallengeTitle").textContent = challenge.title;
-    $("specialChallengeDescription").textContent = challenge.description;
+    const active = specialChallengeState.active || null;
+    $("specialChallengeTurn").textContent = "TURN " + (room.game_state?.turnCount || 1);
+    $("specialChallengeTitle").textContent = specialChallengeTitle(active);
+    $("specialChallengeDescription").textContent = specialChallengeDescription(active);
+    $("specialChallengeLive").querySelector("small:last-child").textContent = active ? "この制限は今回の回答者に適用されます。" : "制限の提出がなかったため、今回は制限なしです。";
   }
   const turnStatus = $("turnStatus");
   if (turnStatus) {
@@ -737,6 +799,7 @@ function renderAll() {
     turnStatus.classList.toggle("waiting-turn", active && !myTurn);
     $("turnStatusTitle").textContent = !active
       ? (room.status === "finished" ? "対戦終了" : "ゲーム準備中")
+      : specialChallengeSelecting && myTurn ? "制限の決定中です"
       : myTurn ? "あなたの番です！" : `${currentPlayer?.name || "他のプレイヤー"} のターン`;
     const alivePlayers = list.filter(player => player.alive !== false);
     const currentIndex = alivePlayers.findIndex(player => player.id === currentPlayer?.id);
@@ -753,6 +816,7 @@ function renderAll() {
     }
     $("turnStatusDetail").textContent = !active
       ? (room.status === "finished" ? "最終結果を確認しましょう。" : "ゲーム開始を待っています。")
+      : specialChallengeSelecting && myTurn ? "ほかのプレイヤーが制限を選んでいます。"
       : myTurn ? (nextNames.length ? `回答してください。次は ${nextNames[0]} です。` : "制限時間内に英単語を入力してください。")
       : (nextNames.length ? `次の順番：${nextNames.join(" → ")}` : "次のターンに備えて、次の単語を考えてみましょう。");
   }
@@ -787,12 +851,14 @@ function renderAll() {
   $("wordArea").classList.toggle("hidden", room.status !== "playing");
   $("finishedMessage").classList.toggle("hidden", room.status !== "finished");
 
-  const canInput = isMyTurn() && !state.busy;
+  const canInput = isMyTurn() && !state.busy && !specialChallengeSelecting;
   $("submitWord").disabled = !canInput;
   $("wordInput").disabled = !canInput;
 
   if (room.status === "playing") {
-    if (!isMyTurn()) {
+    if (specialChallengeSelecting && isMyTurn()) {
+      setNotice("wordMessage", "制限の抽選が終わるまで入力できません。");
+    } else if (!isMyTurn()) {
       const turnOwner = getCurrentPlayer()?.name || "他のプレイヤー";
       setNotice("wordMessage", `現在は ${turnOwner} のターンです。`);
     } else if (!state.busy) {
@@ -1032,9 +1098,6 @@ async function handleSubmitWord() {
   if (!/^[a-z]{2,}$/.test(rawInput)) {
     return setNotice("wordMessage", "英字2文字以上で入力してください。", "bad");
   }
-
-  const specialChallengeError = validateSpecialChallengeWord(rawInput);
-  if (specialChallengeError) return setNotice("wordMessage", specialChallengeError, "bad");
 
   const usedWords = state.room.game_state?.usedWords || [];
   if (usedWords.includes(rawInput)) {
@@ -1787,6 +1850,20 @@ function bindEvents() {
   document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", renderCustomRulesHint));
   renderCustomRulesHint();
   $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
+  $("specialChallengeChooseLetter")?.addEventListener("click", () => { state.specialChallengeType = "letter"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
+  $("specialChallengeChoosePos")?.addEventListener("click", () => { state.specialChallengeType = "pos"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
+  $("specialChallengeBack")?.addEventListener("click", () => { state.specialChallengeStep = "type"; state.specialChallengeType = ""; state.specialChallengeValue = ""; renderAll(); });
+  $("specialChallengeLetterGrid")?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-letter]"); if (!button) return;
+    state.specialChallengeValue = button.dataset.letter;
+    renderSpecialChallengeController(state.room, getCurrentPlayer());
+  });
+  $("specialChallengePosGrid")?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-pos]"); if (!button) return;
+    state.specialChallengeValue = button.dataset.pos;
+    renderSpecialChallengeController(state.room, getCurrentPlayer());
+  });
+  $("specialChallengeSubmit")?.addEventListener("click", submitSpecialChallenge);
 
   // アカウント
   // 日本語IMEの変換中は入力値を加工しない。確定後にだけ正規化する。
@@ -2004,7 +2081,7 @@ function bindEvents() {
       e.preventDefault();
       $("chatDrawer").classList.contains("open") ? closeChatDrawer() : openChatDrawer();
     }
-    if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn()) {
+    if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn() && !specialChallengeIsSelecting()) {
       e.preventDefault();
       $("wordInput")?.focus({ preventScroll: true });
     }
