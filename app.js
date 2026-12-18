@@ -957,13 +957,18 @@ function spawnReactionPopup(item) {
 function openChatDrawer() {
   $("chatDrawer")?.classList.add("open");
   $("chatDrawer")?.setAttribute("aria-hidden", "false");
+  $("chatToggle")?.setAttribute("aria-expanded", "true");
   $("chatUnread")?.classList.add("hidden");
   $("chatInput")?.focus();
 }
 
 function closeChatDrawer() {
-  $("chatDrawer")?.classList.remove("open");
-  $("chatDrawer")?.setAttribute("aria-hidden", "true");
+  const drawer = $("chatDrawer");
+  const shouldRestoreFocus = Boolean(drawer?.contains(document.activeElement));
+  drawer?.classList.remove("open");
+  drawer?.setAttribute("aria-hidden", "true");
+  $("chatToggle")?.setAttribute("aria-expanded", "false");
+  if (shouldRestoreFocus && !$("chatToggle")?.classList.contains("hidden")) $("chatToggle")?.focus();
 }
 
 async function handleSendChat(event) {
@@ -1519,7 +1524,7 @@ function bindEvents() {
     const isTyping = target instanceof HTMLElement &&
       (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-    if (!isTyping && e.key.toLowerCase() === "c" && state.room) {
+    if (!isTyping && !e.repeat && e.key.toLowerCase() === "c" && state.room) {
       e.preventDefault();
       $("chatDrawer").classList.contains("open") ? closeChatDrawer() : openChatDrawer();
     }
@@ -1527,7 +1532,7 @@ function bindEvents() {
       e.preventDefault();
       $("wordInput")?.focus();
     }
-    if (!isTyping && e.key.toLowerCase() === "p" && $("gameScreen").classList.contains("active")) {
+    if (!isTyping && !e.repeat && e.key.toLowerCase() === "p" && $("gameScreen").classList.contains("active")) {
       e.preventDefault();
       const panel = $("gamePlayersCard");
       if (panel) {
