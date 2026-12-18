@@ -1126,3 +1126,62 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     margin-top: 9px;
   }
 }
+
+
+/* Solo play refinement: clearer log hierarchy and input focus */
+.challenge-history-heading > div {
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  min-width:0;
+}
+.challenge-history-count {
+  flex:none;
+  padding:4px 8px;
+  border-radius:999px;
+  background:var(--surface2);
+  color:var(--muted);
+  font-size:10px;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.challenge-history .history-row {
+  min-width:0;
+  transition:background .16s,border-color .16s,transform .16s;
+}
+.challenge-history .history-row:first-child {
+  border-color:color-mix(in srgb,var(--cyan) 48%,var(--line));
+  background:color-mix(in srgb,var(--cyan) 7%,var(--surface2));
+}
+.challenge-history .history-row:first-child strong { color:var(--cyan); }
+.challenge-history .history-row:hover {
+  border-color:color-mix(in srgb,var(--cyan) 42%,var(--line));
+}
+.challenge-game-screen .challenge-word-entry input {
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.challenge-game-screen .challenge-word-entry input:focus {
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 14%,transparent);
+}
+@media (min-width:900px) {
+  .screen.active.challenge-game-screen .challenge-history-card {
+    border-color:color-mix(in srgb,var(--line) 75%,var(--cyan));
+    box-shadow:var(--shadow);
+  }
+  .screen.active.challenge-game-screen .challenge-play-card { align-content:center; }
+  .screen.active.challenge-game-screen .challenge-current {
+    min-width:0;
+    padding:10px 0;
+  }
+  .screen.active.challenge-game-screen .challenge-current .word-display {
+    line-height:1.08;
+    letter-spacing:-.045em;
+    overflow-wrap:anywhere;
+  }
+  .screen.active.challenge-game-screen .challenge-rule-panel { min-width:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .challenge-history .history-row,
+  .challenge-game-screen .challenge-word-entry input {transition:none}
+}
