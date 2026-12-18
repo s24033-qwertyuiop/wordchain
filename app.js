@@ -42,6 +42,9 @@ const state = {
   lastReactionId: null,
   chatReadBy: [],
   chatUnreadCount: 0,
+  presenceChannel: null,
+  onlinePlayerIds: new Set(),
+  presenceStatus: "unknown",
   socialEpoch: 0,
   profileEpoch: 0,
   meaningWord: "",
@@ -111,6 +114,7 @@ function speakWord(word) {
 }
 
 function stopAllTimers() {
+  stopRoomPresence();
   if (state.timers.roomPoller) clearInterval(state.timers.roomPoller);
   if (state.timers.timerTicker) clearInterval(state.timers.timerTicker);
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
@@ -382,6 +386,7 @@ function enterRoom(roomData) {
   syncScreenWithRoomStatus();
 
   if (roomData.status !== "finished") {
+    startRoomPresence();
     state.timers.roomPoller = setInterval(pollRoomState, NORMAL_ROOM_POLL_INTERVAL_MS);
     state.timers.timerTicker = setInterval(renderCountdownTimer, TIMER_TICK_INTERVAL_MS);
     startSocialPolling();
@@ -489,6 +494,8 @@ function renderPlayerRow(player, index, inGame = false) {
     ? [...getPlayers()].sort((a, b) => Number(b.score || 0) - Number(a.score || 0)).findIndex(item => item.id === player.id) + 1
     : null;
   const statusText = isOut ? "脱落" : isCurrent ? "回答中" : inGame ? "待機中" : "参加中";
+  const isOnline = state.onlinePlayerIds.has(player.id);
+  const connectionText = state.presenceStatus === "connected" ? (isOnline ? "接続中" : "応答なし") : "接続状態確認中";
 
   return `
     <div class="player-row ${isCurrent ? "current" : ""} ${isOut ? "dead" : ""} ${isSelf ? "self-player" : ""}">
@@ -498,7 +505,7 @@ function renderPlayerRow(player, index, inGame = false) {
           ${isHost ? '<span class="host-tag">HOST</span>' : ""}
           ${isSelf ? '<span class="self-tag">YOU</span>' : ""}
         </span>
-        <span class="player-status">${statusText}</span>
+        <span class="player-status">${statusText}<span class="player-connection ${state.presenceStatus === "connected" ? (isOnline ? "online" : "offline") : "unknown"}"><i></i>${connectionText}</span></span>
       </span>
       <span class="player-meta">
         ${scoreRank ? `<b class="player-rank">${scoreRank}位</b>` : ""}
@@ -933,7 +940,70 @@ function handleLeaveRoom() {
 }
 
 // ==========================================
-// 8. チャット & リアクション機能
+// 8. ルーム内オンライン状態（Supabase Realtime Presence）
+// ==========================================
+function stopRoomPresence() {
+  const channel = state.presenceChannel;
+  state.presenceChannel = null;
+  state.onlinePlayerIds = new Set();
+  state.presenceStatus = "unknown";
+  if (channel) {
+    try {
+      getSupabaseClient()?.removeChannel(channel);
+    } catch (error) {
+      console.warn("Presence cleanup warning:", error.message);
+    }
+  }
+}
+
+function startRoomPresence() {
+  stopRoomPresence();
+  const client = getSupabaseClient();
+  const roomCode = state.room?.id;
+  const epoch = state.socialEpoch;
+  if (!client || !roomCode || state.room?.status === "finished") return;
+
+  const channel = client.channel(`wc-presence:${roomCode}`, {
+    config: { presence: { key: playerId } }
+  });
+  state.presenceChannel = channel;
+
+  channel.on("presence", { event: "sync" }, () => {
+    if (state.presenceChannel !== channel || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
+    const presence = channel.presenceState();
+    const online = new Set();
+    for (const entries of Object.values(presence)) {
+      for (const entry of entries) {
+        if (entry?.playerId) online.add(entry.playerId);
+      }
+    }
+    state.onlinePlayerIds = online;
+    state.presenceStatus = "connected";
+    renderAll();
+  });
+
+  channel.subscribe(async status => {
+    if (state.presenceChannel !== channel || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
+    if (status === "SUBSCRIBED") {
+      try {
+        await channel.track({
+          playerId,
+          playerName: getPlayerName(),
+          onlineAt: new Date().toISOString()
+        });
+      } catch (error) {
+        console.warn("Presence tracking warning:", error.message);
+      }
+    } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+      state.presenceStatus = "unknown";
+      state.onlinePlayerIds = new Set();
+      renderAll();
+    }
+  });
+}
+
+// ==========================================
+// 9. チャット & リアクション機能
 // ==========================================
 function startSocialPolling() {
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
