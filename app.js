@@ -417,6 +417,7 @@ async function pollRoomState() {
     state.syncFailures = 0;
     setConnectionStatus("オンライン");
     const prevWord = state.room.game_state?.lastWord;
+    const previousTurnPlayer = getCurrentPlayer()?.id;
     state.room = latest;
 
     const newWord = state.room.game_state?.lastWord;
@@ -426,6 +427,10 @@ async function pollRoomState() {
 
     renderAll();
     syncScreenWithRoomStatus();
+    const nextTurnPlayer = getCurrentPlayer()?.id;
+    if (state.room.status === "playing" && nextTurnPlayer === playerId && previousTurnPlayer !== playerId) {
+      $("wordInput")?.focus({ preventScroll: true });
+    }
     if (state.room.status === "finished") {
       stopAllTimers();
       $("chatToggle")?.classList.add("hidden");
@@ -837,7 +842,7 @@ async function handleSubmitWord() {
     if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
     if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
-    if (resultKind === "bad" && isMyTurn()) $("wordInput")?.focus({ preventScroll: true });
+    if (isMyTurn()) $("wordInput")?.focus({ preventScroll: true });
   }
 }
 function handleLeaveRoom() {
@@ -1083,6 +1088,19 @@ function closeChatDrawer() {
   if (shouldRestoreFocus && !$("chatToggle")?.classList.contains("hidden")) $("chatToggle")?.focus({ preventScroll: true });
 }
 
+function updateChatComposer() {
+  const input = $("chatInput");
+  const counter = $("chatCharCount");
+  const sendButton = $("chatForm")?.querySelector('button[type="submit"]');
+  if (!input) return;
+  const length = input.value.length;
+  if (counter) {
+    counter.textContent = `${length}/300`;
+    counter.classList.toggle("near-limit", length >= 270);
+  }
+  if (sendButton) sendButton.disabled = !input.value.trim() || length > 300 || state.chatSending || !state.connected;
+}
+
 async function handleSendChat(event) {
   event.preventDefault();
   const message = $("chatInput").value.trim();
@@ -1102,6 +1120,7 @@ async function handleSendChat(event) {
     await rpc("wc2_chat_send", { p_id: roomCode, p_message: message });
     if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     $("chatInput").value = "";
+    updateChatComposer();
     try {
       await fetchChatMessages(roomCode, epoch);
     } catch (refreshError) {
@@ -1118,7 +1137,7 @@ async function handleSendChat(event) {
       state.chatSending = false;
       $("chatForm")?.removeAttribute("aria-busy");
       $("chatInput").disabled = false;
-      if (sendButton) sendButton.disabled = false;
+      updateChatComposer();
       $("chatInput").focus({ preventScroll: true });
     }
   }
@@ -1433,6 +1452,12 @@ function bindEvents() {
   window.addEventListener("offline", handleNetworkOffline);
   window.addEventListener("online", handleNetworkOnline);
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !state.room || !state.connected) return;
+    pollRoomState();
+    fetchChatMessages(state.room.id, state.socialEpoch).catch(() => {});
+    fetchReactions(state.room.id, state.socialEpoch).catch(() => {});
+  });
+  document.addEventListener("visibilitychange", () => {
     if (!document.hidden && state.room && state.connected) pollRoomState();
   });
   window.addEventListener("wc-screen-change", event => {
@@ -1625,6 +1650,8 @@ function bindEvents() {
   $("chatToggle")?.addEventListener("click", openChatDrawer);
   $("chatClose")?.addEventListener("click", closeChatDrawer);
   $("chatForm")?.addEventListener("submit", handleSendChat);
+  $("chatInput")?.addEventListener("input", updateChatComposer);
+  updateChatComposer();
   $("reactionBar")?.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-emoji]");
     if (btn) handleSendReaction(btn.dataset.emoji);
