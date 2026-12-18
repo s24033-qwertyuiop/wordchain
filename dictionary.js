@@ -91,7 +91,19 @@ export async function lookupJapaneseMeaning(word, entry = null) {
   if (!key) return "";
   const cache = readTranslationCache();
   if (cache[key]) return cache[key];
-  const candidates = [key, ...(entry?.definitions || []).slice(0, 1)].filter(Boolean);
+  const firstDefinition = (entry?.definitions || []).slice(0, 1).map(value => {
+    const source = String(value || "");
+    let result = "";
+    let bytes = 0;
+    for (const character of source) {
+      const size = new TextEncoder().encode(character).length;
+      if (bytes + size > 450) break;
+      result += character;
+      bytes += size;
+    }
+    return result;
+  });
+  const candidates = [key, ...firstDefinition].filter(Boolean);
   for (const sourceText of candidates) {
     try {
       const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(sourceText) + "&langpair=en%7Cja";
