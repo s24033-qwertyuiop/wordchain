@@ -51,7 +51,8 @@ const state = {
     roomPoller: null,
     timerTicker: null,
     chatPoller: null,
-    roomPollMode: "normal"
+    roomPollMode: "normal",
+    turnNotice: null
   }
 };
 
@@ -434,6 +435,14 @@ async function pollRoomState() {
     const nextTurnPlayer = getCurrentPlayer()?.id;
     if (state.room.status === "playing" && nextTurnPlayer === playerId && previousTurnPlayer !== playerId) {
       $("wordInput")?.focus({ preventScroll: true });
+      const toast = $("turnNotification");
+      if (toast) {
+        toast.classList.remove("visible");
+        void toast.offsetWidth;
+        toast.classList.add("visible");
+        clearTimeout(state.timers.turnNotice);
+        state.timers.turnNotice = window.setTimeout(() => toast.classList.remove("visible"), 2600);
+      }
     }
     if (state.room.status === "finished") {
       stopAllTimers();
@@ -664,9 +673,22 @@ function renderResultScreen(list) {
     `;
   }).join("");
 
+  const wordHistory = state.room.game_state?.wordHistory || [];
+  const uniquePlayers = new Set(wordHistory.map(item => item.playerId || item.player_id || item.playerName).filter(Boolean));
+  const longest = wordHistory.reduce((best, item) => String(item.word || "").length > String(best?.word || "").length ? item : best, null);
+  const insights = $("resultInsights");
+  if (insights) {
+    const cards = [
+      ["使用単語", `${wordHistory.length}語`],
+      ["参加プレイヤー", `${uniquePlayers.size || list.length}人`],
+      ["最長単語", longest?.word || "—"],
+      ["ゲームモード", isSurvival ? "SURVIVAL" : "SCORE"]
+    ];
+    insights.innerHTML = cards.map(([label, value]) => `<div class="result-insight"><small>${label}</small><strong>${escapeHtml(value)}</strong></div>`).join("");
+  }
+
   // 対戦終了後も、今回の単語履歴を結果画面から確認できるようにする。
   const historyEl = $("resultWordHistory");
-  const wordHistory = state.room.game_state?.wordHistory || [];
   if (historyEl) {
     if (!wordHistory.length) {
       historyEl.innerHTML = '<p class="restriction-empty">この対戦で使われた単語はありません。</p>';
@@ -868,6 +890,8 @@ function handleLeaveRoom() {
     if (!confirm("ゲーム中です。ホームに戻りますか？")) return;
   }
   stopAllTimers();
+  clearTimeout(state.timers.turnNotice);
+  $("turnNotification")?.classList.remove("visible");
   state.socialEpoch += 1;
   localStorage.removeItem("wc_active_room");
   state.room = null;
