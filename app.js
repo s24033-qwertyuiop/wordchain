@@ -28,6 +28,7 @@ const CHAT_POLL_INTERVAL_MS = 2500;
 
 const state = {
   connected: false,
+  syncFailures: 0,
   accountUser: null,
   room: null,
   busy: false,
@@ -211,7 +212,7 @@ async function handleNetworkOnline() {
   if (!state.connected) return;
   setConnectionStatus("再接続中…");
   if (state.room) await pollRoomState();
-  setConnectionStatus("オンライン");
+  else setConnectionStatus("オンライン");
 }
 
 // ==========================================
@@ -413,6 +414,8 @@ async function pollRoomState() {
       if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
     }
 
+    state.syncFailures = 0;
+    setConnectionStatus("オンライン");
     const prevWord = state.room.game_state?.lastWord;
     state.room = latest;
 
@@ -429,8 +432,11 @@ async function pollRoomState() {
     }
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === pollEpoch) {
+      state.syncFailures += 1;
+      setConnectionStatus(navigator.onLine ? "同期エラー・再試行中" : "オフライン", true);
       const noticeTarget = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
-      setNotice(noticeTarget, `同期エラー：${error.message}`, "bad");
+      const retryHint = state.syncFailures >= 3 ? "通信を確認しています。復帰すると自動で同期します。" : "自動で再試行します。";
+      setNotice(noticeTarget, `同期に失敗しました。 ${retryHint}`, "bad");
     }
   } finally {
     if (state.socialEpoch === pollEpoch) state.pollInFlight = false;
