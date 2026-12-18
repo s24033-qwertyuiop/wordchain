@@ -173,7 +173,7 @@ async function submitChallengeWord() {
   if (word[0] !== state.requiredLetter) { $("challengeInput").value = ""; setChallengeMessage(`「${state.requiredLetter.toUpperCase()}」から始まる単語を入力してください。`, "bad"); return; }
   if (state.usedWords.has(word)) { $("challengeInput").value = ""; setChallengeMessage("その単語はすでに使われています。", "bad"); return; }
   checking = true;
-  $("challengeWordEntry")?.setAttribute("aria-busy", "true");
+  document.querySelector(".challenge-word-entry")?.setAttribute("aria-busy", "true");
   $("challengeInput").value = "";
   $("challengeInput").disabled = true;
   $("challengeSubmit").disabled = true;
@@ -236,7 +236,7 @@ async function submitChallengeWord() {
     setChallengeMessage(error.message || "判定に失敗しました。", "bad");
   } finally {
     checking = false;
-    $("challengeWordEntry")?.removeAttribute("aria-busy");
+    document.querySelector(".challenge-word-entry")?.removeAttribute("aria-busy");
     if (state && $("challengeGameScreen").classList.contains("active")) {
       $("challengeInput").disabled = false;
       $("challengeSubmit").disabled = false;
