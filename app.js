@@ -202,6 +202,7 @@ function setEntryError(message = "") {
 }
 
 function handleNetworkOffline() {
+  document.body.classList.add("network-offline");
   setConnectionStatus("オフライン", true);
   if (state.room) {
     const target = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
@@ -211,6 +212,7 @@ function handleNetworkOffline() {
 
 async function handleNetworkOnline() {
   if (!state.connected) return;
+  document.body.classList.remove("network-offline");
   setConnectionStatus("再接続中…");
   if (state.room) await pollRoomState();
   else setConnectionStatus("オンライン");
@@ -241,6 +243,7 @@ async function initApp() {
     }
     $("create").disabled = false;
     $("join").disabled = false;
+    document.body.classList.remove("network-offline");
     setConnectionStatus("オンライン");
     updateAccountStatus();
     await restoreRoomSession();
@@ -529,9 +532,21 @@ function renderAll() {
     $("turnStatusTitle").textContent = !active
       ? (room.status === "finished" ? "対戦終了" : "ゲーム準備中")
       : myTurn ? "あなたの番です！" : `${currentPlayer?.name || "他のプレイヤー"} のターン`;
+    const alivePlayers = list.filter(player => player.alive !== false);
+    const currentIndex = alivePlayers.findIndex(player => player.id === currentPlayer?.id);
+    const nextNames = currentIndex >= 0 && alivePlayers.length > 1
+      ? [1, 2, 3].map(offset => alivePlayers[(currentIndex + offset) % alivePlayers.length]?.name).filter(Boolean)
+      : [];
+    const queueNode = $("turnQueuePlayers");
+    if (queueNode) {
+      queueNode.textContent = active && nextNames.length
+        ? nextNames.join("  →  ")
+        : active ? "次のプレイヤーを待っています" : "対戦開始後に表示されます";
+    }
     $("turnStatusDetail").textContent = !active
       ? (room.status === "finished" ? "最終結果を確認しましょう。" : "ゲーム開始を待っています。")
-      : myTurn ? "制限時間内に英単語を入力してください。" : "次のターンに備えて、次の単語を考えてみましょう。";
+      : myTurn ? (nextNames.length ? `回答してください。次は ${nextNames[0]} です。` : "制限時間内に英単語を入力してください。")
+      : (nextNames.length ? `次の順番：${nextNames.join(" → ")}` : "次のターンに備えて、次の単語を考えてみましょう。");
   }
 
   const lastWord = room.game_state?.lastWord || "";
