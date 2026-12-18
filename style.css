@@ -583,3 +583,116 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @keyframes challenge-feedback-content{0%{transform:translateY(24px) scale(.88);opacity:0}70%{transform:translateY(-3px) scale(1.025);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 @media(max-width:560px){.challenge-feedback-content{gap:13px;padding:24px 16px}.challenge-feedback-word{font-size:clamp(48px,15vw,100px);letter-spacing:-.03em}}
 @media(prefers-reduced-motion:reduce){.challenge-correct-feedback,.challenge-feedback-content{transition:none;animation:none!important}.challenge-correct-feedback.show .challenge-feedback-content{opacity:1;transform:none}.challenge-correct-feedback.show .challenge-feedback-burst{opacity:.35;transform:scale(1)}}
+
+
+/* Mobile-first stability and responsive pass */
+@media (max-width: 760px) {
+  html, body { width:100%; overflow-x:clip; }
+  html { scroll-padding-top:12px; }
+  body { min-height:100%; -webkit-text-size-adjust:100%; }
+  .app-shell { width: min(100% - 24px, 620px); padding: max(10px, env(safe-area-inset-top)) 0 max(16px, env(safe-area-inset-bottom)); }
+  .screen { animation: mobileScreenIn .16s ease both; }
+  @keyframes mobileScreenIn { from { opacity:.75 } to { opacity:1 } }
+  .topbar { gap:10px; padding-bottom:12px; }
+  .brand { gap:8px; min-width:0; }
+  .brand-mark { width:34px; height:34px; flex:none; border-radius:10px; }
+  .brand strong { font-size:11px; letter-spacing:.12em; }
+  .brand small { font-size:7px; letter-spacing:.1em; }
+  .top-actions { gap:6px; flex:none; }
+  .icon-button { width:42px; height:42px; border-radius:12px; }
+  .hero-copy { padding:30px 0 18px; }
+  .hero-copy h1 { font-size:clamp(39px, 11vw, 54px); }
+  .home-mode-picker { gap:10px; }
+  .home-mode-card { min-height:0; padding:18px; border-radius:17px; }
+  .home-mode-description { line-height:1.55; }
+  .home-mode-action { padding-top:12px; }
+  .home-footer,.global-footer { gap:8px; flex-wrap:wrap; line-height:1.5; }
+  .screen-heading { padding:22px 0 15px; gap:12px; }
+  .screen-heading h1 { font-size:clamp(30px, 8vw, 38px); }
+  .screen-heading p { font-size:12px; line-height:1.6; }
+  .screen-heading>.home-return-button { min-height:44px; width:100%; white-space:normal; }
+  .surface { border-radius:16px; }
+  .setup-card,.info-card,.room-card,.participants-card,.game-players-card,
+  .player-settings-card,.room-action-card,.profile-card,.rankings-card { padding:17px; }
+  input, select, textarea { min-height:46px; padding:11px 12px; font-size:16px !important; }
+  button { -webkit-tap-highlight-color:transparent; }
+  .primary-button,.secondary-button { min-height:44px; }
+  .player-settings-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .player-settings-grid>div:first-child { grid-column:1/-1; }
+  .room-actions-grid { grid-template-columns:minmax(0,1fr); gap:11px; }
+  .room-action-card>p { min-height:0; line-height:1.65; }
+  .room-action-card input { letter-spacing:.04em; }
+  .how-to-content .how-list { grid-template-columns:1fr; gap:12px; }
+  .how-to-content .how-list li { gap:10px; }
+  .lobby-grid,.game-layout { grid-template-columns:minmax(0,1fr); gap:11px; }
+  .room-code-line { flex-wrap:wrap; gap:9px; }
+  .code { font-size:clamp(25px,8vw,38px); letter-spacing:.1em; overflow-wrap:anywhere; }
+  .game-heading { padding:17px 0 12px; gap:10px; }
+  .game-heading { align-items:flex-start; flex-direction:column; }
+  .timer-cluster { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .timer-cluster .timer-box { min-width:0; padding:8px 6px; }
+  .timer-cluster .timer { font-size:27px; }
+  .timer-cluster .players-toggle { grid-column:1/-1; width:100%; order:3; }
+  .play-card { min-height:0; padding:19px 15px; }
+  .word-display { font-size:clamp(38px,11vw,56px); }
+  .word-entry { margin-top:19px; padding-top:16px; }
+  .word-input-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; }
+  .word-input-row input { min-width:0; }
+  .word-input-row button { min-width:76px; width:auto; padding-inline:12px; }
+  .game-players-card { position:static; order:2; }
+  .game-home-button.home-return-button { width:100%; justify-content:center; min-height:46px; }
+  .result-wrap { margin:16px auto 0; padding:22px 16px; }
+  .profile-stats { gap:6px; }
+  .profile-stats>div { min-width:0; padding:12px 7px; }
+  .profile-stats strong { font-size:clamp(18px,6vw,23px); }
+  .profile-match-row { align-items:flex-start; gap:8px; }
+  .rankings-toolbar { gap:8px; align-items:stretch; }
+  .ranking-row { min-width:0; }
+  .account-popover,.settings-popover { position:absolute; z-index:50; top:58px; right:0; width:min(420px,calc(100vw - 24px)); max-height:calc(100dvh - 78px); overflow:auto; }
+  .account-popover .account-actions { display:grid; grid-template-columns:1fr; }
+  .chat-fab { right:12px; bottom:max(12px,env(safe-area-inset-bottom)); min-height:44px; }
+  .chat-drawer { height:100dvh; height:100svh; padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); }
+  .chat-compose input { min-width:0; }
+  .reaction-floats { inset:0; }
+  .challenge-game-screen { width:100%; }
+  .challenge-game-screen .challenge-topbar { margin:10px 0; gap:8px; }
+  .challenge-game-screen .challenge-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .challenge-game-screen .challenge-stat { min-height:58px; padding:9px 10px; }
+  .challenge-game-screen .challenge-stat span { font-size:8px; }
+  .challenge-game-screen .challenge-stat strong { font-size:22px; }
+  .challenge-game-screen .challenge-clock { width:auto; min-width:0; grid-column:1/-1; padding:9px 12px; }
+  .challenge-game-screen .challenge-clock .timer { font-size:28px; }
+  .challenge-game-screen .challenge-play-card { min-height:0; padding:18px 14px; gap:13px; grid-template-columns:minmax(0,1fr); }
+  .challenge-game-screen .challenge-current { grid-column:1; grid-row:1; }
+  .challenge-game-screen .challenge-current .word-display { font-size:clamp(48px,13vw,76px); margin:10px 0 5px; }
+  .challenge-game-screen .challenge-rule-panel { grid-column:1; grid-row:2; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .challenge-game-screen .challenge-upcoming .next-restriction { min-height:58px; padding:9px; font-size:11px; }
+  .challenge-game-screen .challenge-word-entry { grid-column:1; grid-row:3; padding-top:14px; }
+  .challenge-game-screen .challenge-word-entry input { min-height:50px; font-size:16px !important; padding:11px 12px; }
+  .challenge-game-screen .challenge-word-entry #challengeSubmit { min-width:88px; min-height:50px; padding:10px 13px; }
+  .challenge-game-screen .challenge-word-entry .notice { min-height:0; }
+  .challenge-game-screen .challenge-history-card { margin-top:9px; padding:0 12px; }
+  .challenge-game-screen .challenge-history-card .challenge-history { max-height:190px; }
+  .challenge-game-screen>.game-home-button { width:100%; justify-content:center; margin:10px auto 0; }
+  .challenge-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .challenge-result-extra { grid-template-columns:1fr; }
+}
+@media (max-width: 420px) {
+  .app-shell { width:calc(100% - 20px); }
+  .brand small { display:none; }
+  .hero-copy h1 { font-size:40px; }
+  .home-mode-card { padding:16px; }
+  .player-settings-grid { grid-template-columns:1fr; }
+  .player-settings-grid>div:first-child { grid-column:auto; }
+  .word-input-row { grid-template-columns:minmax(0,1fr); }
+  .word-input-row button { width:100%; }
+  .challenge-game-screen .challenge-rule-panel { grid-template-columns:1fr; }
+  .challenge-game-screen .challenge-word-entry .word-input-row { grid-template-columns:minmax(0,1fr); }
+  .challenge-game-screen .challenge-word-entry #challengeSubmit { width:100%; }
+  .history-row { grid-template-columns:58px minmax(0,1fr); }
+  .history-row b { grid-column:2; }
+}
+@media (hover:none) and (pointer:coarse) {
+  .home-mode-card:hover,.primary-button:hover,.secondary-button:hover,.home-return-button:hover { transform:none; }
+  button:active { filter:brightness(.96); }
+}
