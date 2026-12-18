@@ -202,7 +202,22 @@
     <section class="screen" id="lobbyScreen">
       <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="home-return-button" id="leave" type="button">← ホームへ戻る</button></div>
       <div class="lobby-grid">
-        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
+        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div>
+          <details class="lobby-rule-editor" id="lobbyRuleEditor"><summary>対戦ルールを変更する</summary>
+            <div class="lobby-rule-editor-body">
+              <label>プレイスタイル<select id="lobbyPlayStyle"><option value="classic">CLASSIC</option><option value="speed">SPEED</option><option value="long_word">LONG WORD</option><option value="restriction">RESTRICTION</option><option value="alphabet">ALPHABET</option></select></label>
+              <div class="lobby-rule-grid">
+                <label>最低文字数<select id="lobbyMinLength"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+                <label>最高文字数<select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></label>
+                <label>禁止文字<input id="lobbyForbidden" maxlength="10" placeholder="例：xyz"></label>
+                <label>必須文字<select id="lobbyRequired"><option value="">指定なし</option><option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option><option value="e">E</option><option value="f">F</option><option value="g">G</option><option value="h">H</option><option value="i">I</option><option value="j">J</option><option value="k">K</option><option value="l">L</option><option value="m">M</option><option value="n">N</option><option value="o">O</option><option value="p">P</option><option value="q">Q</option><option value="r">R</option><option value="s">S</option><option value="t">T</option><option value="u">U</option><option value="v">V</option><option value="w">W</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+                <label class="lobby-rule-full">難易度<select id="lobbyDifficulty"><option value="any">すべて</option><option value="common">一般的な単語のみ</option></select></label>
+              </div>
+              <button class="secondary-button full-button" id="saveLobbyRules" type="button">設定を全員に反映</button>
+              <p class="muted-copy" id="lobbyRulesNotice">ホストが設定を変更できます。</p>
+            </div>
+          </details>
+          <div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
         <section class="surface participants-card"><div class="card-title-row"><div><div class="section-kicker">PLAYERS</div><h2>参加者</h2></div><span class="live-label"><i></i> LIVE</span></div><div id="lobbyPlayers" class="players-list"></div></section>
       </div>
     </section>
