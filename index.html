@@ -199,7 +199,7 @@
           </div>
           <div class="next-hint" id="nextHint" aria-live="polite">最初の単語を入力してください。</div>
           
-          <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
+          <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice" role="status" aria-live="polite">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
           <details class="multi-history-wrap compact-disclosure"><summary><span>最近の単語</span><span class="muted-copy">履歴を見る</span></summary><div id="multiHistory" class="word-chips"><span class="restriction-empty">まだ単語はありません</span></div></details>
         </section>
