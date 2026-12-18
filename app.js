@@ -742,7 +742,7 @@ async function handleStartGame() {
     state.room = startedRoom;
     renderAll();
     showScreen("gameScreen");
-    if (isMyTurn() && !window.matchMedia?.("(pointer: coarse)").matches) $("wordInput")?.focus();
+    if (isMyTurn()) $("wordInput")?.focus({ preventScroll: true });
   } catch (error) {
     if (state.room?.id === startingRoomCode && state.socialEpoch === startingEpoch) setNotice("lobbyMessage", `開始できません：${error.message}`, "bad");
   } finally {
@@ -805,7 +805,7 @@ async function handleSubmitWord() {
     if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
     if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
-    if (resultKind === "bad" && isMyTurn() && !window.matchMedia?.("(pointer: coarse)").matches) $("wordInput")?.focus();
+    if (resultKind === "bad" && isMyTurn()) $("wordInput")?.focus({ preventScroll: true });
   }
 }
 function handleLeaveRoom() {
