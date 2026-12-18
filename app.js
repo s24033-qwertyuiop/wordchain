@@ -749,7 +749,7 @@ async function handleSubmitWord() {
   const submittingRoomCode = state.room.id;
   const submittingEpoch = state.socialEpoch;
   state.busy = true;
-  $("wordEntry")?.setAttribute("aria-busy", "true");
+  $("wordArea")?.setAttribute("aria-busy", "true");
   $("submitWord").disabled = true;
   $("wordInput").disabled = true;
   setNotice("wordMessage", "サーバーで単語を判定しています…");
@@ -775,7 +775,7 @@ async function handleSubmitWord() {
   } finally {
     if (state.socialEpoch !== submittingEpoch) return;
     state.busy = false;
-    $("wordEntry")?.removeAttribute("aria-busy");
+    $("wordArea")?.removeAttribute("aria-busy");
     if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
     if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
