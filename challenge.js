@@ -173,6 +173,7 @@ async function submitChallengeWord() {
   if (word[0] !== state.requiredLetter) { $("challengeInput").value = ""; setChallengeMessage(`「${state.requiredLetter.toUpperCase()}」から始まる単語を入力してください。`, "bad"); return; }
   if (state.usedWords.has(word)) { $("challengeInput").value = ""; setChallengeMessage("その単語はすでに使われています。", "bad"); return; }
   checking = true;
+  $("challengeWordEntry")?.setAttribute("aria-busy", "true");
   $("challengeInput").value = "";
   $("challengeInput").disabled = true;
   $("challengeSubmit").disabled = true;
@@ -235,6 +236,7 @@ async function submitChallengeWord() {
     setChallengeMessage(error.message || "判定に失敗しました。", "bad");
   } finally {
     checking = false;
+    $("challengeWordEntry")?.removeAttribute("aria-busy");
     if (state && $("challengeGameScreen").classList.contains("active")) {
       $("challengeInput").disabled = false;
       $("challengeSubmit").disabled = false;
@@ -305,7 +307,12 @@ function initChallenge() {
   $("challengeBack").addEventListener("click", () => showScreen("homeScreen"));
   $("challengeStart").addEventListener("click", startChallenge);
   $("challengeSubmit").addEventListener("click", submitChallengeWord);
-  $("challengeInput").addEventListener("keydown", event => { if (event.key === "Enter") submitChallengeWord(); });
+  $("challengeInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing && !event.repeat) {
+      event.preventDefault();
+      submitChallengeWord();
+    }
+  });
   $("challengeLeave").addEventListener("click", confirmLeaveChallenge);
   $("challengeRetry").addEventListener("click", startChallenge);
   $("challengeResultHome").addEventListener("click", () => { state = null; showScreen("homeScreen"); });
@@ -318,7 +325,7 @@ function initChallenge() {
   document.addEventListener("keydown", event => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
-    if (state && !typing && event.code === "Space" && $("challengeGameScreen").classList.contains("active")) {
+    if (state && !typing && event.code === "Space" && !event.repeat && $("challengeGameScreen").classList.contains("active")) {
       event.preventDefault(); $("challengeInput").focus();
     }
     if (event.key === "Escape" && state && $("challengeGameScreen").classList.contains("active")) confirmLeaveChallenge();
