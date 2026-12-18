@@ -260,11 +260,11 @@ async function submitChallengeWord() {
     // 日本語訳が欠けている単語だけ、裏側で補完して履歴へ反映する。
     if (!entry.japanese) {
       lookupJapaneseMeaning(word, entry).then(japanese => {
-        if (!japanese) return;
-        wordRecord.japanese = japanese;
+        const meaning = japanese || (entry.definitions?.[0] ? "英語の説明：" + entry.definitions[0] : "意味を取得できませんでした");
+        wordRecord.japanese = meaning;
         if (state && state.recentWords.includes(wordRecord)) {
           renderRecentWords();
-          if (state.lastWord === word) $("challengeCurrentMeaning").textContent = japanese;
+          if (state.lastWord === word) $("challengeCurrentMeaning").textContent = meaning;
         }
         if (completedRun && completedRun.allWords.includes(wordRecord) && $("challengeResultScreen").classList.contains("active")) {
           renderChallengeResultHistory(completedRun);
