@@ -876,6 +876,15 @@ function chatReadStorageKey(roomCode) {
   return `wc_chat_read_${roomCode}_${playerId}`;
 }
 
+function showChatNotification(item) {
+  const toast = $("chatNotification");
+  if (!toast || !item) return;
+  toast.innerHTML = `<strong>${escapeHtml(item.player_name || "Player")}</strong><span>${escapeHtml(item.message)}</span>`;
+  toast.classList.add("visible");
+  clearTimeout(state.timers.chatNotice);
+  state.timers.chatNotice = window.setTimeout(() => toast.classList.remove("visible"), 3600);
+}
+
 function renderChatUnread() {
   const badge = $("chatUnread");
   if (!badge) return;
@@ -932,9 +941,15 @@ async function fetchChatMessages(roomCode, epoch) {
   const messages = data || [];
   const drawerOpen = $("chatDrawer")?.classList.contains("open");
   const lastReadAt = localStorage.getItem(chatReadStorageKey(roomCode)) || new Date(0).toISOString();
+  const previousUnreadCount = state.chatUnreadCount;
   state.chatUnreadCount = messages.filter(item =>
     item.player_id !== playerId && new Date(item.created_at).getTime() > new Date(lastReadAt).getTime()
   ).length;
+  const newestMessage = messages[messages.length - 1];
+  if (!drawerOpen && state.lastChatId && newestMessage?.id !== state.lastChatId && state.chatUnreadCount > previousUnreadCount && newestMessage?.player_id !== playerId) {
+    showChatNotification(newestMessage);
+  }
+  if (newestMessage) state.lastChatId = newestMessage.id;
   renderChatUnread();
 
   if (!messages.length) {
