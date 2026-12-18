@@ -111,7 +111,7 @@ function startChallenge() {
   scheduleRestriction();
   renderChallengeClock();
   showScreen("challengeGameScreen");
-  if (!window.matchMedia?.("(pointer: coarse)").matches) $("challengeInput").focus();
+  $("challengeInput").focus({ preventScroll: true });
   if (tick) clearInterval(tick);
   tick = setInterval(updateChallenge, 200);
 }
@@ -355,7 +355,7 @@ function initChallenge() {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
     if (state && !typing && event.code === "Space" && !event.repeat && $("challengeGameScreen").classList.contains("active")) {
-      event.preventDefault(); $("challengeInput").focus();
+      event.preventDefault(); $("challengeInput").focus({ preventScroll: true });
     }
     if (event.key === "Escape" && state && $("challengeGameScreen").classList.contains("active")) confirmLeaveChallenge();
   });
