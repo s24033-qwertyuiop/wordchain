@@ -1278,3 +1278,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .lobby-rules-summary{margin:12px 0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:11px;line-height:1.6;color:var(--muted);background:var(--surface)}
 @media(max-width:900px){.style-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.custom-rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.style-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.style-choice{min-height:60px;padding:9px}.custom-rule-fields{gap:10px}.custom-rules-card{padding:16px}}
+
+
+/* Lobby rule editor */
+.lobby-rule-editor{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
+.lobby-rule-editor>summary{font-size:12px;font-weight:750;cursor:pointer;color:var(--accent)}
+.lobby-rule-editor-body{padding-top:13px;display:grid;gap:12px}
+.lobby-rule-editor-body label{display:grid;gap:5px;font-size:11px;font-weight:700}
+.lobby-rule-editor-body input,.lobby-rule-editor-body select{width:100%;min-width:0}
+.lobby-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lobby-rule-full{grid-column:1/-1}
+.lobby-rule-editor:not(.host-can-edit)>summary{color:var(--muted);cursor:default}
+.lobby-rule-editor:not(.host-can-edit) .lobby-rule-editor-body{opacity:.72}
