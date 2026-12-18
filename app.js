@@ -32,6 +32,8 @@ const state = {
   busy: false,
   roomActionInFlight: false,
   startInFlight: false,
+  chatSending: false,
+  reactionSending: false,
   usedLemmas: new Set(),
   lastChatId: null,
   lastReactionId: null,
@@ -187,6 +189,21 @@ function setEntryError(message = "") {
   if (el) el.textContent = message;
 }
 
+function handleNetworkOffline() {
+  setConnectionStatus("オフライン", true);
+  if (state.room) {
+    const target = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
+    setNotice(target, "インターネット接続が切れています。再接続を待っています…", "bad");
+  }
+}
+
+async function handleNetworkOnline() {
+  if (!state.connected) return;
+  setConnectionStatus("再接続中…");
+  if (state.room) await pollRoomState();
+  setConnectionStatus("オンライン");
+}
+
 // ==========================================
 // 4. 起動・Supabase接続
 // ==========================================
@@ -321,6 +338,8 @@ async function restoreRoomSession() {
 function enterRoom(roomData) {
   state.socialEpoch += 1;
   state.room = roomData;
+  state.chatSending = false;
+  state.reactionSending = false;
   // 新しいルームではプレイヤー一覧を初期表示に戻す。
   $("gamePlayersCard")?.classList.remove("hidden");
   $("gameLayout")?.classList.remove("players-collapsed");
@@ -794,6 +813,8 @@ function handleLeaveRoom() {
   state.busy = false;
   state.startInFlight = false;
   state.roomActionInFlight = false;
+  state.chatSending = false;
+  state.reactionSending = false;
   $("create").disabled = !state.connected;
   $("join").disabled = !state.connected;
   state.usedLemmas.clear();
@@ -872,7 +893,10 @@ async function fetchChatMessages(roomCode, epoch) {
     `;
   }).join("");
 
-  feed.scrollTop = feed.scrollHeight;
+  const wasNearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+  if (wasNearBottom || !$("chatDrawer")?.classList.contains("open")) {
+    feed.scrollTop = feed.scrollHeight;
+  }
 }
 
 async function fetchReactions(roomCode, epoch) {
@@ -930,50 +954,63 @@ function closeChatDrawer() {
 
 async function handleSendChat(event) {
   event.preventDefault();
-  const text = $("chatInput").value.trim();
-  if (!text || !state.room || !state.connected) return;
+  const message = $("chatInput").value.trim();
+  if (!message || !state.room || !state.connected || state.chatSending) return;
 
   const roomCode = state.room.id;
   const epoch = state.socialEpoch;
+  state.chatSending = true;
   $("chatInput").disabled = true;
+  $("chatForm")?.setAttribute("aria-busy", "true");
+  const sendButton = $("chatForm")?.querySelector('button[type="submit"]');
+  if (sendButton) sendButton.disabled = true;
+  const footnote = $("chatFootnote");
+  if (footnote) footnote.textContent = "送信中…";
 
   try {
-    await rpc("wc2_chat_send", {
-      p_id: roomCode,
-      p_message: text
-    });
-    // 送信中に退出・ルーム変更されていたら、新しい画面には触れない。
+    await rpc("wc2_chat_send", { p_id: roomCode, p_message: message });
     if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     $("chatInput").value = "";
     await fetchChatMessages(roomCode, epoch);
+    if (footnote) footnote.textContent = "チャットでは個人情報を送らないでください。";
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === epoch) {
       console.warn("Chat send error:", error.message);
-      $("chatInput").placeholder = "送信できませんでした";
+      if (footnote) footnote.textContent = "送信できませんでした。接続を確認して再度お試しください。";
     }
   } finally {
     if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+      state.chatSending = false;
+      $("chatForm")?.removeAttribute("aria-busy");
       $("chatInput").disabled = false;
+      if (sendButton) sendButton.disabled = false;
       $("chatInput").focus();
     }
   }
 }
 
 async function handleSendReaction(emoji) {
-  if (!state.room || !state.connected || !ALLOWED_REACTIONS.includes(emoji)) return;
+  if (!state.room || !state.connected || !ALLOWED_REACTIONS.includes(emoji) || state.reactionSending) return;
 
   const roomCode = state.room.id;
   const epoch = state.socialEpoch;
+  const bar = $("reactionBar");
+  state.reactionSending = true;
+  bar?.setAttribute("aria-busy", "true");
+  bar?.querySelectorAll("button").forEach(button => { button.disabled = true; });
   try {
-    await rpc("wc2_reaction_send", {
-      p_id: roomCode,
-      p_emoji: emoji
-    });
+    await rpc("wc2_reaction_send", { p_id: roomCode, p_emoji: emoji });
     if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     spawnReactionPopup({ emoji, player_name: getPlayerName() });
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === epoch) {
       console.warn("Reaction send error:", error.message);
+    }
+  } finally {
+    if (state.room?.id === roomCode && state.socialEpoch === epoch) {
+      state.reactionSending = false;
+      bar?.removeAttribute("aria-busy");
+      bar?.querySelectorAll("button").forEach(button => { button.disabled = false; });
     }
   }
 }
@@ -1258,6 +1295,11 @@ async function openRankings() {
 function bindEvents() {
   // URLと画面を同期し、ブラウザの戻る・進むにも対応する。
   window.addEventListener("popstate", restoreScreenFromUrl);
+  window.addEventListener("offline", handleNetworkOffline);
+  window.addEventListener("online", handleNetworkOnline);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.room && state.connected) pollRoomState();
+  });
   window.addEventListener("wc-screen-change", event => {
     const screenId = event.detail?.screenId;
     if (SCREEN_ROUTES[screenId]) showScreen(screenId);
