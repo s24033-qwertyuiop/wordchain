@@ -266,7 +266,7 @@ async function submitChallengeWord() {
     if (state && $("challengeGameScreen").classList.contains("active")) {
       $("challengeInput").disabled = false;
       $("challengeSubmit").disabled = false;
-      if (!window.matchMedia?.("(pointer: coarse)").matches) $("challengeInput").focus();
+      $("challengeInput").focus({ preventScroll: true });
     }
   }
 }
