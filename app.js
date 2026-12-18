@@ -104,6 +104,28 @@ function isMyTurn() {
   return state.room?.status === "playing" && getCurrentPlayer()?.id === playerId;
 }
 
+const SPECIAL_CHALLENGES = [
+  { type: "forbidden", letter: "E", title: "Eを使わずに答えよう", description: "今回の単語には E を含められません。" },
+  { type: "required", letter: "A", title: "Aを必ず含めよう", description: "今回の単語には A を1文字以上含めてください。" },
+  { type: "min_length", length: 6, title: "6文字以上で答えよう", description: "今回の単語は6文字以上にしてください。" },
+  { type: "forbidden", letter: "S", title: "Sを使わずに答えよう", description: "今回の単語には S を含められません。" },
+  { type: "required", letter: "R", title: "Rを必ず含めよう", description: "今回の単語には R を1文字以上含めてください。" },
+  { type: "max_length", length: 6, title: "6文字以内で答えよう", description: "今回の単語は6文字以内にしてください。" }
+];
+function getSpecialChallenge(turnCount = 1) {
+  const index = Math.max(0, Number(turnCount || 1) - 1) % SPECIAL_CHALLENGES.length;
+  return SPECIAL_CHALLENGES[index];
+}
+function validateSpecialChallengeWord(word) {
+  if (state.room?.game_state?.customRules?.style !== "special_challenge") return "";
+  const challenge = getSpecialChallenge(state.room.game_state?.turnCount);
+  if (challenge.type === "forbidden" && word.includes(challenge.letter.toLowerCase())) return `特別制限：${challenge.letter}を含まない単語にしてください。`;
+  if (challenge.type === "required" && !word.includes(challenge.letter.toLowerCase())) return `特別制限：${challenge.letter}を含む単語にしてください。`;
+  if (challenge.type === "min_length" && word.length < challenge.length) return `特別制限：${challenge.length}文字以上の単語にしてください。`;
+  if (challenge.type === "max_length" && word.length > challenge.length) return `特別制限：${challenge.length}文字以内の単語にしてください。`;
+  return "";
+}
+
 function getCustomRulesDraft() {
   const style = document.querySelector('input[name="playStyle"]:checked')?.value || "classic";
   const minLength = Number($("minWordLength")?.value || 2);
@@ -181,7 +203,7 @@ async function saveLobbyRules() {
 }
 
 function describeRoomRules(rules = {}) {
-  const styleNames = { classic: "CLASSIC", speed: "SPEED", long_word: "LONG WORD", restriction: "RESTRICTION", alphabet: "ALPHABET" };
+  const styleNames = { classic: "CLASSIC", speed: "SPEED", long_word: "LONG WORD", restriction: "RESTRICTION", alphabet: "ALPHABET", special_challenge: "SPECIAL CHALLENGE" };
   const parts = [styleNames[rules.style] || "CLASSIC", `最低${Number(rules.min_length || 2)}文字`];
   if (Number(rules.max_length || 0) > 0) parts.push(`最高${rules.max_length}文字`);
   if (rules.forbidden_letters) parts.push(`禁止：${String(rules.forbidden_letters).toUpperCase()}`);
@@ -693,6 +715,15 @@ function renderAll() {
   }
 
   const currentPlayer = getCurrentPlayer();
+  const specialChallengePanel = $("specialChallengeLive");
+  const specialChallengeActive = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge";
+  specialChallengePanel?.classList.toggle("hidden", !specialChallengeActive);
+  if (specialChallengeActive) {
+    const challenge = getSpecialChallenge(room.game_state?.turnCount);
+    $("specialChallengeTurn").textContent = `TURN ${room.game_state?.turnCount || 1}`;
+    $("specialChallengeTitle").textContent = challenge.title;
+    $("specialChallengeDescription").textContent = challenge.description;
+  }
   const turnStatus = $("turnStatus");
   if (turnStatus) {
     const myTurn = isMyTurn();
@@ -996,6 +1027,9 @@ async function handleSubmitWord() {
   if (!/^[a-z]{2,}$/.test(rawInput)) {
     return setNotice("wordMessage", "英字2文字以上で入力してください。", "bad");
   }
+
+  const specialChallengeError = validateSpecialChallengeWord(rawInput);
+  if (specialChallengeError) return setNotice("wordMessage", specialChallengeError, "bad");
 
   const usedWords = state.room.game_state?.usedWords || [];
   if (usedWords.includes(rawInput)) {
