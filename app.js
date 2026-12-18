@@ -1601,6 +1601,32 @@ function bindEvents() {
     if (btn) handleSendReaction(btn.dataset.emoji);
   });
 
+  // 対戦中の履歴を開閉しても、ブラウザによる自動スクロールを起こさない。
+  const toggleHistoryWithoutScroll = (summary) => {
+    const details = summary.closest("details.multi-history-wrap");
+    if (!details) return;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    details.open = !details.open;
+    summary.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      const root = document.documentElement;
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(scrollX, scrollY);
+      requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
+    });
+  };
+  $("multiHistory")?.closest("details")?.querySelector("summary")?.addEventListener("click", event => {
+    event.preventDefault();
+    toggleHistoryWithoutScroll(event.currentTarget);
+  });
+  $("multiHistory")?.closest("details")?.querySelector("summary")?.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleHistoryWithoutScroll(event.currentTarget);
+  });
+
   // キーボードショートカット
   document.addEventListener("keydown", (e) => {
     const target = e.target;
