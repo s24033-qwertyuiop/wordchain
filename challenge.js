@@ -293,6 +293,8 @@ function setChallengeMessage(message, kind) {
   $("challengeMessage").className = `notice ${kind}`.trim();
 }
 function renderRecentWords() {
+  const count = $("challengeHistoryCount");
+  if (count) count.textContent = `${state.recentWords.length}語`;
   $("challengeHistory").innerHTML = state.recentWords.map(item => `<div class="history-row"><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")}</span><b>+${item.points}</b></div>`).join("") || '<span class="restriction-empty">まだありません</span>';
 }
 function escapeHtml(value) {
