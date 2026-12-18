@@ -45,6 +45,7 @@ const state = {
   presenceChannel: null,
   onlinePlayerIds: new Set(),
   presenceStatus: "unknown",
+  lastPresenceSyncAt: 0,
   socialEpoch: 0,
   profileEpoch: 0,
   meaningWord: "",
@@ -55,7 +56,9 @@ const state = {
     timerTicker: null,
     chatPoller: null,
     roomPollMode: "normal",
-    turnNotice: null
+    turnNotice: null,
+    turnEffect: null,
+    successEffect: null
   }
 };
 
@@ -119,7 +122,13 @@ function stopAllTimers() {
   if (state.timers.timerTicker) clearInterval(state.timers.timerTicker);
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
   if (state.timers.turnNotice) clearTimeout(state.timers.turnNotice);
+  if (state.timers.turnEffect) clearTimeout(state.timers.turnEffect);
+  if (state.timers.successEffect) clearTimeout(state.timers.successEffect);
   state.timers.turnNotice = null;
+  state.timers.turnEffect = null;
+  state.timers.successEffect = null;
+  $("turnStatus")?.classList.remove("turn-changed");
+  document.querySelector(".play-card")?.classList.remove("word-accepted");
   $("turnNotification")?.classList.remove("visible");
   state.timers.roomPoller = null;
   state.timers.timerTicker = null;
@@ -222,8 +231,13 @@ async function handleNetworkOnline() {
   if (!state.connected) return;
   document.body.classList.remove("network-offline");
   setConnectionStatus("再接続中…");
-  if (state.room) await pollRoomState();
-  else setConnectionStatus("オンライン");
+  if (state.room) {
+    startRoomPresence();
+    await pollRoomState();
+    if (state.room) startSocialPolling();
+  } else {
+    setConnectionStatus("オンライン");
+  }
 }
 
 // ==========================================
@@ -442,11 +456,13 @@ async function pollRoomState() {
     const newWord = state.room.game_state?.lastWord;
     if (newWord && newWord !== prevWord) {
       state.usedLemmas.add(newWord.toLowerCase());
+      triggerWordAcceptedEffect();
     }
 
     renderAll();
     syncScreenWithRoomStatus();
     const nextTurnPlayer = getCurrentPlayer()?.id;
+    if (state.room.status === "playing" && nextTurnPlayer !== previousTurnPlayer) triggerTurnChangeEffect();
     if (state.room.status === "playing" && nextTurnPlayer === playerId && previousTurnPlayer !== playerId) {
       $("wordInput")?.focus({ preventScroll: true });
       const toast = $("turnNotification");
@@ -484,6 +500,26 @@ async function pollRoomState() {
 // ==========================================
 // 6. 画面描画（ロビー・ゲーム・リザルト）
 // ==========================================
+function triggerTurnChangeEffect() {
+  const banner = $("turnStatus");
+  if (!banner) return;
+  banner.classList.remove("turn-changed");
+  void banner.offsetWidth;
+  banner.classList.add("turn-changed");
+  clearTimeout(state.timers.turnEffect);
+  state.timers.turnEffect = window.setTimeout(() => banner.classList.remove("turn-changed"), 850);
+}
+
+function triggerWordAcceptedEffect() {
+  const card = document.querySelector(".play-card");
+  if (!card) return;
+  card.classList.remove("word-accepted");
+  void card.offsetWidth;
+  card.classList.add("word-accepted");
+  clearTimeout(state.timers.successEffect);
+  state.timers.successEffect = window.setTimeout(() => card.classList.remove("word-accepted"), 700);
+}
+
 function renderPlayerRow(player, index, inGame = false) {
   const isCurrent = inGame && index === state.room.game_state?.turnIndex;
   const isOut = player.alive === false;
@@ -891,6 +927,7 @@ async function handleSubmitWord() {
     if (!state.room || state.room.id !== submittingRoomCode || state.socialEpoch !== submittingEpoch) return;
     state.room = updatedRoom;
     state.usedLemmas.add(rawInput);
+    triggerWordAcceptedEffect();
     $("wordInput").value = "";
     resultMessage = `正解！ ${rawInput}`;
     resultKind = "good";
@@ -979,6 +1016,7 @@ function startRoomPresence() {
     }
     state.onlinePlayerIds = online;
     state.presenceStatus = "connected";
+    state.lastPresenceSyncAt = Date.now();
     renderAll();
   });
 
@@ -995,6 +1033,7 @@ function startRoomPresence() {
         console.warn("Presence tracking warning:", error.message);
       }
     } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+      state.lastPresenceSyncAt = 0;
       state.presenceStatus = "unknown";
       state.onlinePlayerIds = new Set();
       renderAll();
@@ -1583,9 +1622,7 @@ function bindEvents() {
     pollRoomState();
     fetchChatMessages(state.room.id, state.socialEpoch).catch(() => {});
     fetchReactions(state.room.id, state.socialEpoch).catch(() => {});
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && state.room && state.connected) pollRoomState();
+    if (!state.presenceChannel && state.room.status !== "finished") startRoomPresence();
   });
   window.addEventListener("wc-screen-change", event => {
     const screenId = event.detail?.screenId;
