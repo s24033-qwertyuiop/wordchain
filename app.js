@@ -186,6 +186,7 @@ function setConnectionStatus(text, isError = false) {
   if (!el) return;
   el.innerHTML = `<i></i>${escapeHtml(text)}`;
   el.classList.toggle("error", isError);
+  updateChatComposer();
 }
 
 function setNotice(elementId, text, kind = "") {
