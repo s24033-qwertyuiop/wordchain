@@ -21,7 +21,7 @@ const RESTRICTION_POOL = [
 function showScreen(id) {
   ["homeScreen", "onlineSetupScreen", "lobbyScreen", "gameScreen", "resultScreen", "challengeSetupScreen", "challengeGameScreen", "challengeResultScreen"].forEach(screen => $(screen)?.classList.toggle("active", screen === id));
   window.dispatchEvent(new CustomEvent("wc-screen-change", { detail: { screenId: id } }));
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: window.matchMedia?.("(pointer: coarse)").matches ? "auto" : "smooth" });
 }
 function chooseWeighted(items) {
   const total = items.reduce((sum, item) => sum + item.weight, 0);
@@ -111,7 +111,7 @@ function startChallenge() {
   scheduleRestriction();
   renderChallengeClock();
   showScreen("challengeGameScreen");
-  $("challengeInput").focus();
+  if (!window.matchMedia?.("(pointer: coarse)").matches) $("challengeInput").focus();
   if (tick) clearInterval(tick);
   tick = setInterval(updateChallenge, 200);
 }
@@ -266,7 +266,7 @@ async function submitChallengeWord() {
     if (state && $("challengeGameScreen").classList.contains("active")) {
       $("challengeInput").disabled = false;
       $("challengeSubmit").disabled = false;
-      $("challengeInput").focus();
+      if (!window.matchMedia?.("(pointer: coarse)").matches) $("challengeInput").focus();
     }
   }
 }
