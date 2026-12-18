@@ -805,3 +805,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .reaction-bar{gap:6px}
   .reaction-bar button{min-height:40px;font-size:19px}
 }
+
+
+/* Solo word meaning display */
+.challenge-current-meaning{min-height:1.6em;margin:8px auto 0;max-width:620px;padding:8px 13px;border-radius:10px;background:color-mix(in srgb,var(--cyan) 8%,var(--surface2));border:1px solid color-mix(in srgb,var(--cyan) 22%,var(--line));color:var(--text);font-size:clamp(12px,1.5vw,15px);font-weight:700;line-height:1.5;text-align:center;overflow-wrap:anywhere}.challenge-current-meaning:empty{display:none}
+@media(max-width:560px){.challenge-current-meaning{font-size:12px;padding:7px 9px}}
