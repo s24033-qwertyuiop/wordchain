@@ -211,7 +211,7 @@
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
-      <div class="result-wrap surface"><div class="result-symbol">✦</div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><details class="result-history-disclosure compact-disclosure"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div></details><button class="primary-button full-button home-return-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
+      <div class="result-wrap surface"><div class="result-symbol">✦</div><div class="result-insights" id="resultInsights" aria-label="対戦データ"></div><span class="eyebrow">GAME COMPLETE</span><h1>Game over<span class="heading-period">.</span></h1><p id="resultSummary" class="result-summary">対戦が終了しました。</p><div class="section-kicker result-kicker">FINAL RANKING</div><div id="resultPlayers" class="players-list result-list"></div><details class="result-history-disclosure compact-disclosure"><summary><span>単語履歴</span><span class="muted-copy">全履歴を見る</span></summary><div id="resultWordHistory" class="result-word-history"><p class="restriction-empty">単語履歴はありません。</p></div></details><button class="primary-button full-button home-return-button" id="resultHome" type="button">ホームに戻る <b>→</b></button></div>
     </section>
 
     <!-- CHALLENGE SETUP -->
@@ -306,6 +306,7 @@
       <p class="chat-footnote" id="chatFootnote" aria-live="polite">チャットでは個人情報を送らないでください。</p>
     </aside>
     <div class="chat-notification" id="chatNotification" role="status" aria-live="polite"></div>
+    <div class="turn-notification" id="turnNotification" role="status" aria-live="polite"><span>YOUR TURN</span><strong>あなたの番です！</strong><small>英単語を入力してください。</small></div>
     <div class="reaction-floats" id="reactionFloats" aria-live="polite"></div>
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
