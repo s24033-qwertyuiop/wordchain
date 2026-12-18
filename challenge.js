@@ -264,14 +264,14 @@ function finishChallenge() {
   $("challengeResultStreak").textContent = state.bestStreak;
   $("challengeResultLongest").textContent = state.longestWord || "—";
   const bestKey = "wc_solo_best_v1";
-  let best = null;
-  try { best = JSON.parse(localStorage.getItem(bestKey) || "null"); } catch {}
-  const isRecord = !best || state.score > Number(best.score || 0) || state.wordCount > Number(best.words || 0);
-  if (isRecord) {
-    best = { score: state.score, words: state.wordCount, restrictions: state.restrictions.length, updatedAt: Date.now() };
-    try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch {}
-  }
-  $("challengeResultBest").textContent = `${Number(best?.score || 0).toLocaleString("ja-JP")} pt / ${best?.words || 0}語`;
+  let best = { score: 0, words: 0, restrictions: 0 };
+  try { best = { ...best, ...JSON.parse(localStorage.getItem(bestKey) || "{}") }; } catch {}
+  best.score = Math.max(Number(best.score || 0), state.score);
+  best.words = Math.max(Number(best.words || 0), state.wordCount);
+  best.restrictions = Math.max(Number(best.restrictions || 0), state.restrictions.length);
+  best.updatedAt = Date.now();
+  try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch {}
+  $("challengeResultBest").textContent = `${Number(best.score).toLocaleString("ja-JP")} pt / ${best.words}語`;
   $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
   $("challengeResultHistory").innerHTML = state.allWords.map((item, index) => `<div class="history-row"><strong>${state.allWords.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
   const c = state.rarityCounts;
