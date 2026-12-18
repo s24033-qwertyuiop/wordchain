@@ -104,6 +104,27 @@
           </div>
         </section>
 
+        <section class="surface custom-rules-card" id="customRulesCard">
+          <div class="section-kicker">CUSTOM MATCH</div>
+          <h2>プレイスタイル</h2>
+          <p class="custom-rules-intro">ホストが設定したルールは、ルーム参加者全員に適用されます。</p>
+          <div class="style-choice-grid" role="group" aria-label="プレイスタイル">
+            <label class="style-choice"><input type="radio" name="playStyle" value="classic" checked><span><b>CLASSIC</b><small>標準ルール</small></span></label>
+            <label class="style-choice"><input type="radio" name="playStyle" value="speed"><span><b>SPEED</b><small>短い制限時間で勝負</small></span></label>
+            <label class="style-choice"><input type="radio" name="playStyle" value="long_word"><span><b>LONG WORD</b><small>長い単語に挑戦</small></span></label>
+            <label class="style-choice"><input type="radio" name="playStyle" value="restriction"><span><b>RESTRICTION</b><small>使えない文字を設定</small></span></label>
+            <label class="style-choice"><input type="radio" name="playStyle" value="alphabet"><span><b>ALPHABET</b><small>指定文字を必ず含める</small></span></label>
+          </div>
+          <div class="custom-rule-fields">
+            <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
+            <div><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+            <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>入力した英字を含む単語は禁止</small></div>
+            <div><label for="requiredLetter">必須文字</label><select id="requiredLetter"><option value="">指定なし</option><option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option><option value="e">E</option><option value="f">F</option><option value="g">G</option><option value="h">H</option><option value="i">I</option><option value="j">J</option><option value="k">K</option><option value="l">L</option><option value="m">M</option><option value="n">N</option><option value="o">O</option><option value="p">P</option><option value="q">Q</option><option value="r">R</option><option value="s">S</option><option value="t">T</option><option value="u">U</option><option value="v">V</option><option value="w">W</option><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></div>
+            <div class="custom-rule-wide"><label for="wordDifficulty">単語の難易度</label><select id="wordDifficulty"><option value="any">すべての難易度</option><option value="common">一般的な単語のみ</option></select></div>
+          </div>
+          <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">CLASSIC：通常のルールで対戦します。</p>
+        </section>
+
         <div class="room-actions-grid">
           <section class="surface room-action-card create-room-card">
             <div class="room-action-icon" aria-hidden="true">＋</div>
@@ -181,7 +202,7 @@
     <section class="screen" id="lobbyScreen">
       <div class="screen-heading"><div><span class="eyebrow">ROOM / WAITING</span><h1>Waiting room<span class="heading-period">.</span></h1><p>参加者がそろったらゲームを開始できます。</p></div><button class="home-return-button" id="leave" type="button">← ホームへ戻る</button></div>
       <div class="lobby-grid">
-        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
+        <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div><div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
         <section class="surface participants-card"><div class="card-title-row"><div><div class="section-kicker">PLAYERS</div><h2>参加者</h2></div><span class="live-label"><i></i> LIVE</span></div><div id="lobbyPlayers" class="players-list"></div></section>
       </div>
     </section>
