@@ -190,6 +190,7 @@
     <section class="screen" id="gameScreen">
       <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
       <div class="turn-status-banner" id="turnStatus" role="status" aria-live="polite"><span class="turn-status-indicator"></span><div><strong id="turnStatusTitle">対戦準備中</strong><small id="turnStatusDetail">プレイヤーのターンを表示します。</small></div></div>
+      <div class="turn-queue" id="turnQueue" aria-label="次のターン順"><span class="turn-queue-label">NEXT</span><span id="turnQueuePlayers">順番を表示します</span></div>
       <div class="game-layout" id="gameLayout">
         <section class="surface play-card">
           <div class="word-caption">CURRENT WORD</div>
@@ -242,7 +243,7 @@
           <div class="challenge-stat"><span>SCORE</span><strong id="challengeScore">0</strong><small>PT</small></div>
           <div class="challenge-stat"><span>WORDS</span><strong id="challengeWordCount">0</strong><small>語</small></div>
           <div class="challenge-stat"><span>RULES</span><strong id="challengeRestrictionCount">0</strong><small>個</small></div>
-          <div class="challenge-stat challenge-combo-stat"><span>STREAK</span><strong id="challengeCombo">0</strong><small>連続</small></div>
+          <div class="challenge-stat challenge-combo-stat"><span>STREAK</span><strong id="challengeCombo">0</strong><small>連続</small></div><div class="challenge-stat challenge-best-stat"><span>PERSONAL BEST</span><strong id="challengeLiveBest">0</strong><small>PT</small></div>
         </div>
         <div class="challenge-clock">
           <span>TIME LEFT</span>
@@ -262,10 +263,7 @@
             <span class="challenge-mini-label">UPCOMING RESTRICTION</span>
             <div id="nextRestriction" class="next-restriction">次の制限を準備中...</div>
           </div>
-          <details class="active-restrictions-disclosure compact-disclosure">
-            <summary><span>適用中の制限</span><span class="muted-copy">一覧を見る</span></summary>
-            <div id="activeRestrictions" class="active-restrictions"><span class="restriction-empty">まだ制限はありません</span></div>
-          </details>
+          <section class="active-restrictions-panel" aria-label="適用中の制限"><div class="active-restrictions-title"><strong>適用中の制限</strong><span class="muted-copy">タップで詳細</span></div><div id="activeRestrictions" class="active-restrictions"><span class="restriction-empty">まだ制限はありません</span></div></section>
         </div>
         <div class="word-entry challenge-word-entry">
           <label for="challengeInput">YOUR WORD</label>
