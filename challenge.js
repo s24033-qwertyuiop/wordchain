@@ -8,6 +8,7 @@ let state = null;
 let tick = null;
 let checking = false;
 let announcementTimer = null;
+let correctFeedbackTimer = null;
 
 const RESTRICTION_POOL = [
   { family: "length", id: "len4", title: "4文字以上", detail: "4文字未満の単語は使用できません。", difficulty: "easy", weight: 6, min: 4 },
@@ -85,6 +86,7 @@ function activateRestriction() {
   scheduleRestriction();
 }
 function startChallenge() {
+  hideCorrectFeedback();
   const seconds = Number($("challengeSeconds").value || 20);
   const startLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
   state = {
@@ -121,6 +123,28 @@ function updateChallenge() {
   if (state.nextRestrictionAt && now >= state.nextRestrictionAt) activateRestriction();
   if (secondsLeft <= 0 && !checking) finishChallenge();
 }
+function showCorrectFeedback(word, points, streak, rarityLabel) {
+  const layer = $("challengeCorrectFeedback");
+  if (!layer) return;
+  $("challengeFeedbackWord").textContent = word.toUpperCase();
+  $("challengeFeedbackPoints").textContent = `+${points} PT`;
+  $("challengeFeedbackStreak").textContent = streak >= 2 ? `${streak} COMBO` : "CORRECT";
+  $("challengeFeedbackRarity").textContent = rarityLabel && rarityLabel !== "COMMON" ? rarityLabel : "";
+  layer.className = `challenge-correct-feedback show${streak >= 5 ? " combo-high" : streak >= 3 ? " combo-mid" : ""}`;
+  layer.setAttribute("aria-hidden", "false");
+  clearTimeout(correctFeedbackTimer);
+  correctFeedbackTimer = setTimeout(hideCorrectFeedback, 1050);
+}
+
+function hideCorrectFeedback() {
+  clearTimeout(correctFeedbackTimer);
+  correctFeedbackTimer = null;
+  const layer = $("challengeCorrectFeedback");
+  if (!layer) return;
+  layer.classList.remove("show", "combo-mid", "combo-high");
+  layer.setAttribute("aria-hidden", "true");
+}
+
 function renderChallengeClock(secondsLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))) {
   const timer = $("challengeTimer");
   const progress = $("challengeTimerProgress");
@@ -172,6 +196,7 @@ async function submitChallengeWord() {
   if (!/^[a-z]{2,}$/.test(word)) { $("challengeInput").value = ""; setChallengeMessage("英字2文字以上で入力してください。", "bad"); return; }
   if (word[0] !== state.requiredLetter) { $("challengeInput").value = ""; setChallengeMessage(`「${state.requiredLetter.toUpperCase()}」から始まる単語を入力してください。`, "bad"); return; }
   if (state.usedWords.has(word)) { $("challengeInput").value = ""; setChallengeMessage("その単語はすでに使われています。", "bad"); return; }
+  hideCorrectFeedback();
   checking = true;
   document.querySelector(".challenge-word-entry")?.setAttribute("aria-busy", "true");
   $("challengeInput").value = "";
@@ -216,6 +241,7 @@ async function submitChallengeWord() {
     $("challengeCombo").classList.toggle("combo-hot", state.streak >= 5);
     const rarityTag = rarity.rank >= 2 ? ` [${rarity.label}]` : "";
     setChallengeMessage(`正解！ ${word}${rarityTag} +${points} pt`, "good");
+    showCorrectFeedback(word, points, state.streak, rarity.label);
     if (entry.sourceUrl && /^https:\/\//i.test(entry.sourceUrl)) {
       const sourceLink = document.createElement("a");
       sourceLink.href = entry.sourceUrl;
@@ -256,6 +282,7 @@ function escapeHtml(value) {
 }
 function finishChallenge() {
   if (!state) return;
+  hideCorrectFeedback();
   if (tick) clearInterval(tick);
   tick = null;
   const duration = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
@@ -284,6 +311,7 @@ function finishChallenge() {
   state = null;
 }
 function confirmLeaveChallenge() {
+  hideCorrectFeedback();
   if (!state) { showScreen("homeScreen"); return; }
   if (!confirm("Challengeを終了してホームに戻りますか？今回の結果は保存されません。")) return;
   if (tick) clearInterval(tick);
@@ -300,6 +328,7 @@ function initChallenge() {
       }
       if (tick) clearInterval(tick);
       tick = null;
+      hideCorrectFeedback();
       state = null;
     }
   });
