@@ -340,6 +340,13 @@ function enterRoom(roomData) {
   state.room = roomData;
   state.chatSending = false;
   state.reactionSending = false;
+  $("chatInput").disabled = false;
+  $("chatForm")?.removeAttribute("aria-busy");
+  const chatSendButton = $("chatForm")?.querySelector('button[type="submit"]');
+  if (chatSendButton) chatSendButton.disabled = false;
+  $("reactionBar")?.removeAttribute("aria-busy");
+  $("reactionBar")?.querySelectorAll("button").forEach(button => { button.disabled = false; });
+  $("wordArea")?.removeAttribute("aria-busy");
   // 新しいルームではプレイヤー一覧を初期表示に戻す。
   $("gamePlayersCard")?.classList.remove("hidden");
   $("gameLayout")?.classList.remove("players-collapsed");
@@ -815,6 +822,13 @@ function handleLeaveRoom() {
   state.roomActionInFlight = false;
   state.chatSending = false;
   state.reactionSending = false;
+  $("chatInput").disabled = false;
+  $("chatForm")?.removeAttribute("aria-busy");
+  const chatSendButton = $("chatForm")?.querySelector('button[type="submit"]');
+  if (chatSendButton) chatSendButton.disabled = false;
+  $("reactionBar")?.removeAttribute("aria-busy");
+  $("reactionBar")?.querySelectorAll("button").forEach(button => { button.disabled = false; });
+  $("wordArea")?.removeAttribute("aria-busy");
   $("create").disabled = !state.connected;
   $("join").disabled = !state.connected;
   state.usedLemmas.clear();
@@ -971,7 +985,11 @@ async function handleSendChat(event) {
     await rpc("wc2_chat_send", { p_id: roomCode, p_message: message });
     if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
     $("chatInput").value = "";
-    await fetchChatMessages(roomCode, epoch);
+    try {
+      await fetchChatMessages(roomCode, epoch);
+    } catch (refreshError) {
+      console.warn("Chat refresh warning:", refreshError.message);
+    }
     if (footnote) footnote.textContent = "チャットでは個人情報を送らないでください。";
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === epoch) {
