@@ -1041,7 +1041,7 @@ function openChatDrawer() {
   $("chatDrawer")?.classList.add("open");
   $("chatDrawer")?.setAttribute("aria-hidden", "false");
   $("chatToggle")?.setAttribute("aria-expanded", "true");
-  $("chatInput")?.focus();
+  $("chatInput")?.focus({ preventScroll: true });
   if (state.room) fetchChatMessages(state.room.id, state.socialEpoch).catch(error => console.warn("Chat open sync warning:", error.message));
 }
 
@@ -1051,7 +1051,7 @@ function closeChatDrawer() {
   drawer?.classList.remove("open");
   drawer?.setAttribute("aria-hidden", "true");
   $("chatToggle")?.setAttribute("aria-expanded", "false");
-  if (shouldRestoreFocus && !$("chatToggle")?.classList.contains("hidden")) $("chatToggle")?.focus();
+  if (shouldRestoreFocus && !$("chatToggle")?.classList.contains("hidden")) $("chatToggle")?.focus({ preventScroll: true });
 }
 
 async function handleSendChat(event) {
@@ -1090,7 +1090,7 @@ async function handleSendChat(event) {
       $("chatForm")?.removeAttribute("aria-busy");
       $("chatInput").disabled = false;
       if (sendButton) sendButton.disabled = false;
-      $("chatInput").focus();
+      $("chatInput").focus({ preventScroll: true });
     }
   }
 }
@@ -1613,7 +1613,7 @@ function bindEvents() {
     }
     if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn()) {
       e.preventDefault();
-      $("wordInput")?.focus();
+      $("wordInput")?.focus({ preventScroll: true });
     }
     if (!isTyping && !e.repeat && e.key.toLowerCase() === "p" && $("gameScreen").classList.contains("active")) {
       e.preventDefault();
