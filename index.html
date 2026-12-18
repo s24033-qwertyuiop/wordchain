@@ -109,11 +109,11 @@
           <h2>プレイスタイル</h2>
           <p class="custom-rules-intro">ホストが設定したルールは、ルーム参加者全員に適用されます。</p>
           <div class="style-choice-grid" role="group" aria-label="プレイスタイル">
-            <label class="style-choice"><input type="radio" name="playStyle" value="classic" checked><span><b>CLASSIC</b><small>標準ルール</small></span></label>
-            <label class="style-choice"><input type="radio" name="playStyle" value="speed"><span><b>SPEED</b><small>短い制限時間で勝負</small></span></label>
-            <label class="style-choice"><input type="radio" name="playStyle" value="long_word"><span><b>LONG WORD</b><small>長い単語に挑戦</small></span></label>
-            <label class="style-choice"><input type="radio" name="playStyle" value="restriction"><span><b>RESTRICTION</b><small>使えない文字を設定</small></span></label>
-            <label class="style-choice"><input type="radio" name="playStyle" value="alphabet"><span><b>ALPHABET</b><small>指定文字を必ず含める</small></span></label>
+            <label class="style-choice" data-style="classic"><input type="radio" name="playStyle" value="classic" checked><span class="style-choice-icon" aria-hidden="true">◈</span><span class="style-choice-copy"><b>CLASSIC</b><small>標準ルールで純粋勝負</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+            <label class="style-choice" data-style="speed"><input type="radio" name="playStyle" value="speed"><span class="style-choice-icon" aria-hidden="true">⚡</span><span class="style-choice-copy"><b>SPEED</b><small>瞬発力で勝負する</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+            <label class="style-choice" data-style="long_word"><input type="radio" name="playStyle" value="long_word"><span class="style-choice-icon" aria-hidden="true">↗</span><span class="style-choice-copy"><b>LONG WORD</b><small>長さを武器に高得点</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+            <label class="style-choice" data-style="restriction"><input type="radio" name="playStyle" value="restriction"><span class="style-choice-icon" aria-hidden="true">⊘</span><span class="style-choice-copy"><b>RESTRICTION</b><small>禁止文字を避けてつなぐ</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+            <label class="style-choice" data-style="alphabet"><input type="radio" name="playStyle" value="alphabet"><span class="style-choice-icon" aria-hidden="true">A·Z</span><span class="style-choice-copy"><b>ALPHABET</b><small>指定された文字を使いこなす</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
           </div>
           <div class="custom-rule-fields">
             <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
