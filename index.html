@@ -199,7 +199,7 @@
           </div>
           <div class="next-hint" id="nextHint" aria-live="polite">最初の単語を入力してください。</div>
           
-          <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice" role="status" aria-live="polite">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
+          <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice" role="status" aria-live="polite">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
           <details class="multi-history-wrap compact-disclosure"><summary><span>最近の単語</span><span class="muted-copy">履歴を見る</span></summary><div id="multiHistory" class="word-chips"><span class="restriction-empty">まだ単語はありません</span></div></details>
         </section>
@@ -270,7 +270,7 @@
         <div class="word-entry challenge-word-entry">
           <label for="challengeInput">YOUR WORD</label>
           <div class="word-input-row">
-            <input id="challengeInput" autocomplete="off" placeholder="英単語を入力..." aria-label="英単語を入力">
+            <input id="challengeInput" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="英単語を入力..." aria-label="英単語を入力">
             <button class="primary-button" id="challengeSubmit" type="button">送信 <b>→</b></button>
           </div>
           <div id="challengeMessage" class="notice good" aria-live="polite">最初の単語を入力しよう。</div>
@@ -304,7 +304,7 @@
         <button type="button" data-emoji="👍" aria-label="いいね" title="いいね">👍</button><button type="button" data-emoji="🔥" aria-label="すごい" title="すごい">🔥</button><button type="button" data-emoji="😂" aria-label="笑い" title="笑い">😂</button><button type="button" data-emoji="👏" aria-label="拍手" title="拍手">👏</button><button type="button" data-emoji="😮" aria-label="驚き" title="驚き">😮</button><button type="button" data-emoji="❤️" aria-label="ハート" title="ハート">❤️</button><button type="button" data-emoji="😭" aria-label="感動" title="感動">😭</button><button type="button" data-emoji="🎉" aria-label="お祝い" title="お祝い">🎉</button>
       </div>
       <div class="chat-feed" id="chatFeed" aria-live="polite"><p class="chat-empty">メッセージはまだありません。</p></div>
-      <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="300" placeholder="メッセージを入力..." autocomplete="off" aria-label="チャットメッセージ"><button type="submit" aria-label="送信">➤</button></form>
+      <form class="chat-compose" id="chatForm"><input id="chatInput" maxlength="300" placeholder="メッセージを入力..." autocomplete="off" aria-label="チャットメッセージ"><button type="submit" aria-label="送信" disabled>➤</button></form><div class="chat-compose-meta"><span>個人情報は送らないでください</span><span id="chatCharCount" aria-live="polite">0/300</span></div>
       <p class="chat-footnote" id="chatFootnote" aria-live="polite">チャットでは個人情報を送らないでください。</p>
     </aside>
     <div class="chat-notification" id="chatNotification" role="status" aria-live="polite"></div>
