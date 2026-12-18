@@ -36,6 +36,7 @@ const state = {
   reactionSending: false,
   usedLemmas: new Set(),
   lastChatId: null,
+  lastMarkedChatId: null,
   lastReactionId: null,
   chatReadBy: [],
   chatUnreadCount: 0,
@@ -846,6 +847,7 @@ function handleLeaveRoom() {
 function startSocialPolling() {
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
   state.lastChatId = null;
+  state.lastMarkedChatId = null;
   state.lastReactionId = null;
   state.chatReadBy = [];
   state.chatUnreadCount = 0;
@@ -919,6 +921,7 @@ async function markChatRead(roomCode, epoch, newestMessage) {
   }, { onConflict: "room_code,player_id" });
   if (error) throw error;
   localStorage.setItem(chatReadStorageKey(roomCode), readAt);
+  state.lastMarkedChatId = newestMessage.id;
   state.chatUnreadCount = 0;
   renderChatUnread();
   await fetchChatReads(roomCode, epoch);
@@ -940,7 +943,12 @@ async function fetchChatMessages(roomCode, epoch) {
   const feed = $("chatFeed");
   const messages = data || [];
   const drawerOpen = $("chatDrawer")?.classList.contains("open");
-  const lastReadAt = localStorage.getItem(chatReadStorageKey(roomCode)) || new Date(0).toISOString();
+  let lastReadAt = localStorage.getItem(chatReadStorageKey(roomCode));
+  if (!lastReadAt && messages.length) {
+    lastReadAt = messages[messages.length - 1].created_at;
+    localStorage.setItem(chatReadStorageKey(roomCode), lastReadAt);
+  }
+  lastReadAt ||= new Date(0).toISOString();
   const previousUnreadCount = state.chatUnreadCount;
   state.chatUnreadCount = messages.filter(item =>
     item.player_id !== playerId && new Date(item.created_at).getTime() > new Date(lastReadAt).getTime()
@@ -957,9 +965,9 @@ async function fetchChatMessages(roomCode, epoch) {
     return;
   }
 
-  if (drawerOpen) {
+  if (drawerOpen && newestMessage.id !== state.lastMarkedChatId) {
     try {
-      await markChatRead(roomCode, epoch, messages[messages.length - 1]);
+      await markChatRead(roomCode, epoch, newestMessage);
     } catch (readError) {
       console.warn("Chat read receipt warning:", readError.message);
     }
