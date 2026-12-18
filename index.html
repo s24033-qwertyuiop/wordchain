@@ -227,6 +227,16 @@
 
     <!-- CHALLENGE GAME -->
     <section class="screen challenge-game-screen" id="challengeGameScreen">
+      <div class="challenge-correct-feedback" id="challengeCorrectFeedback" aria-hidden="true">
+        <div class="challenge-feedback-burst" aria-hidden="true"></div>
+        <div class="challenge-feedback-content">
+          <span class="challenge-feedback-kicker">WORD ACCEPTED</span>
+          <strong class="challenge-feedback-word" id="challengeFeedbackWord"></strong>
+          <span class="challenge-feedback-points" id="challengeFeedbackPoints"></span>
+          <span class="challenge-feedback-streak" id="challengeFeedbackStreak"></span>
+          <span class="challenge-feedback-rarity" id="challengeFeedbackRarity"></span>
+        </div>
+      </div>
       <div class="challenge-topbar">
         <div class="challenge-stats">
           <div class="challenge-stat"><span>SCORE</span><strong id="challengeScore">0</strong><small>PT</small></div>
