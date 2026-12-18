@@ -1210,3 +1210,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .turn-queue{margin-top:-2px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.challenge-clock .timer.critical{animation:none}}
+
+
+/* Final polish: match recap, turn alert and floating reactions */
+.result-insights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 22px}
+.result-insight{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);display:grid;gap:6px}
+.result-insight small{font-size:10px;color:var(--muted);font-weight:750}
+.result-insight strong{font-size:16px;overflow-wrap:anywhere}
+.turn-notification{position:fixed;z-index:45;left:50%;top:18px;transform:translate(-50%,-14px);width:min(340px,calc(100vw - 28px));padding:13px 17px;border:1px solid color-mix(in srgb,var(--good) 50%,var(--line));border-radius:15px;background:var(--surface);box-shadow:0 14px 42px #0002;display:grid;gap:3px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.turn-notification.visible{opacity:1;transform:translate(-50%,0)}
+.turn-notification span{font-size:9px;letter-spacing:.16em;font-weight:950;color:var(--good)}
+.turn-notification strong{font-size:15px}
+.turn-notification small{font-size:11px;color:var(--muted)}
+.reaction-floats{display:block;inset:0;width:100vw;height:100dvh;overflow:hidden}
+.reaction-pop{position:absolute;left:0;top:0;max-width:180px;white-space:nowrap}
+.network-offline .turn-status-banner{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+@media(max-width:620px){
+ .result-insights{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .result-insight{padding:10px}
+ .result-insight strong{font-size:14px}
+ .turn-notification{top:max(10px,env(safe-area-inset-top))}
+ .reaction-floats{height:100dvh}
+}
+@media(prefers-reduced-motion:reduce){.turn-notification{transition:none}}
