@@ -720,6 +720,9 @@ async function toggleLastWordMeaning() {
   try {
     const entry = await lookupDictionaryWord(word);
     if (state.room?.game_state?.lastWord !== requestedWord || !card.classList.contains("is-flipped")) return;
+    let japanese = entry.japanese;
+    if (!japanese) japanese = await lookupJapaneseMeaning(word, entry);
+    if (state.room?.game_state?.lastWord !== requestedWord || !card.classList.contains("is-flipped")) return;
     const partNamesJa = {
       noun: "名詞",
       verb: "動詞",
@@ -738,7 +741,7 @@ async function toggleLastWordMeaning() {
     };
     const partsJa = [...new Set((entry.parts || []).map(part => partNamesJa[String(part).toLowerCase()]).filter(Boolean))];
     const pos = partsJa.length ? `（${partsJa.join("・")}）` : "";
-    back.textContent = `${entry.japanese || "日本語訳なし"}${pos}`;
+    back.textContent = (japanese || (entry.definitions?.[0] ? "英語の説明：" + entry.definitions[0] : "日本語訳を取得できませんでした")) + pos;
   } catch (error) {
     if (state.room?.game_state?.lastWord === requestedWord && card.classList.contains("is-flipped")) {
       back.textContent = error.message || "意味を取得できませんでした。";
