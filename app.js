@@ -21,7 +21,6 @@ const SCREENS = [
 ];
 
 const ALLOWED_REACTIONS = ["👍", "🔥", "😂", "👏", "😮", "❤️", "😭", "🎉"];
-const ROOM_POLL_INTERVAL_MS = 1200;
 const TIMER_TICK_INTERVAL_MS = 200;
 const NORMAL_ROOM_POLL_INTERVAL_MS = 1200;
 const URGENT_ROOM_POLL_INTERVAL_MS = 350;
