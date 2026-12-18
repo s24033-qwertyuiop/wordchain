@@ -114,6 +114,9 @@ function stopAllTimers() {
   if (state.timers.roomPoller) clearInterval(state.timers.roomPoller);
   if (state.timers.timerTicker) clearInterval(state.timers.timerTicker);
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
+  if (state.timers.turnNotice) clearTimeout(state.timers.turnNotice);
+  state.timers.turnNotice = null;
+  $("turnNotification")?.classList.remove("visible");
   state.timers.roomPoller = null;
   state.timers.timerTicker = null;
   state.timers.chatPoller = null;
@@ -419,7 +422,13 @@ async function pollRoomState() {
       if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
     }
 
+    const recoveredFromSyncError = state.syncFailures > 0;
     state.syncFailures = 0;
+    if (recoveredFromSyncError && state.timers.roomPoller && state.room?.status !== "finished") {
+      clearInterval(state.timers.roomPoller);
+      state.timers.roomPollMode = "normal";
+      state.timers.roomPoller = setInterval(pollRoomState, NORMAL_ROOM_POLL_INTERVAL_MS);
+    }
     setConnectionStatus("オンライン");
     const prevWord = state.room.game_state?.lastWord;
     const previousTurnPlayer = getCurrentPlayer()?.id;
@@ -451,6 +460,12 @@ async function pollRoomState() {
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === pollEpoch) {
       state.syncFailures += 1;
+      if (state.timers.roomPoller && navigator.onLine) {
+        clearInterval(state.timers.roomPoller);
+        const retryDelay = Math.min(8000, NORMAL_ROOM_POLL_INTERVAL_MS * (2 ** Math.min(state.syncFailures - 1, 3)));
+        state.timers.roomPollMode = "retry";
+        state.timers.roomPoller = setInterval(pollRoomState, retryDelay);
+      }
       setConnectionStatus(navigator.onLine ? "同期エラー・再試行中" : "オフライン", true);
       const noticeTarget = state.room.status === "lobby" ? "lobbyMessage" : "wordMessage";
       const retryHint = state.syncFailures >= 3 ? "通信を確認しています。復帰すると自動で同期します。" : "自動で再試行します。";
