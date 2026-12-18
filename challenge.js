@@ -97,6 +97,7 @@ function startChallenge() {
     rarityCounts: { common: 0, uncommon: 0, rare: 0, ultra: 0 }
   };
   $("challengeCurrentWord").textContent = startLetter.toUpperCase();
+  $("challengeCurrentMeaning").textContent = "最初の単語を入力してください。";
   $("challengeHint").textContent = `「${startLetter.toUpperCase()}」から始まる単語を入力`;
   $("challengeInput").value = "";
   $("challengeScore").textContent = "0";
@@ -234,6 +235,7 @@ async function submitChallengeWord() {
     state.recentWords = state.recentWords.slice(0, 8);
     state.deadline = Date.now() + state.seconds * 1000;
     $("challengeCurrentWord").textContent = word;
+    $("challengeCurrentMeaning").textContent = entry.japanese || "意味を取得中…";
     $("challengeHint").textContent = `次は「${state.requiredLetter.toUpperCase()}」から始まる単語`;
     $("challengeScore").textContent = state.score;
     $("challengeWordCount").textContent = state.wordCount;
@@ -258,7 +260,10 @@ async function submitChallengeWord() {
       lookupJapaneseMeaning(word, entry).then(japanese => {
         if (!japanese) return;
         wordRecord.japanese = japanese;
-        if (state && state.recentWords.includes(wordRecord)) renderRecentWords();
+        if (state && state.recentWords.includes(wordRecord)) {
+          renderRecentWords();
+          if (state.lastWord === word) $("challengeCurrentMeaning").textContent = japanese;
+        }
       });
     }
   } catch (error) {
