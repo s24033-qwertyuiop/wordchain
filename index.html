@@ -116,15 +116,21 @@
             <label class="style-choice" data-style="alphabet"><input type="radio" name="playStyle" value="alphabet"><span class="style-choice-icon" aria-hidden="true">A·Z</span><span class="style-choice-copy"><b>ALPHABET</b><small>指定された文字を使いこなす</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
             <label class="style-choice style-choice-special" data-style="special_challenge"><input type="radio" name="playStyle" value="special_challenge"><span class="style-choice-icon" aria-hidden="true">✦</span><span class="style-choice-copy"><b>SPECIAL CHALLENGE</b><small>回答者以外が制限を決める参加型モード</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
           </div>
-          <div class="custom-rule-fields">
-            <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
-            <div><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
-            <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>入力した英字を含む単語は禁止</small></div>
-            <div><label for="requiredLetters">必須文字（複数可）</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>入力した文字の条件を下で選択</small></div>
-            <div><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
-            <div class="custom-rule-wide"><label for="wordDifficulty">単語の難易度</label><select id="wordDifficulty"><option value="any">すべての難易度</option><option value="common">一般的な単語のみ</option></select></div>
-          </div>
-          <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">CLASSIC：通常のルールで対戦します。</p>
+          <section class="custom-rule-panel" aria-label="追加ルール">
+            <div class="custom-rule-panel-head">
+              <div><span class="custom-rule-panel-kicker">RULE TUNING</span><strong>追加ルール</strong></div>
+              <span>基本スタイルに重ねて自由に調整</span>
+            </div>
+            <div class="custom-rule-fields">
+              <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
+              <div><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+              <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>入力した英字を含む単語は禁止</small></div>
+              <div><label for="requiredLetters">必須文字（複数可）</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>入力した文字の条件を下で選択</small></div>
+              <div><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
+              <div><label for="wordDifficulty">単語の難易度</label><select id="wordDifficulty"><option value="any">すべての難易度</option><option value="common">一般的な単語のみ</option></select></div>
+            </div>
+            <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">CLASSIC：通常のルールで対戦します。</p>
+          </section>
         </section>
 
         <div class="room-actions-grid">
