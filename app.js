@@ -463,7 +463,7 @@ async function pollRoomState() {
       if (state.timers.roomPoller && navigator.onLine) {
         clearInterval(state.timers.roomPoller);
         const retryDelay = Math.min(8000, NORMAL_ROOM_POLL_INTERVAL_MS * (2 ** Math.min(state.syncFailures - 1, 3)));
-        state.timers.roomPollMode = "retry";
+        state.timers.roomPollMode = "normal";
         state.timers.roomPoller = setInterval(pollRoomState, retryDelay);
       }
       setConnectionStatus(navigator.onLine ? "同期エラー・再試行中" : "オフライン", true);
