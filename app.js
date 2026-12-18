@@ -144,7 +144,7 @@ function showScreen(targetId, options = {}) {
     history[method]({ wcScreen: targetId }, "", routeUrl(targetId));
   }
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: (reduceMotion || window.matchMedia?.("(pointer: coarse)").matches) ? "auto" : "smooth" });
 }
 function restoreScreenFromUrl() {
   const hashRoute = decodeURIComponent(location.hash.replace(/^#/, "")).toLowerCase();
@@ -742,7 +742,7 @@ async function handleStartGame() {
     state.room = startedRoom;
     renderAll();
     showScreen("gameScreen");
-    if (isMyTurn()) $("wordInput")?.focus();
+    if (isMyTurn() && !window.matchMedia?.("(pointer: coarse)").matches) $("wordInput")?.focus();
   } catch (error) {
     if (state.room?.id === startingRoomCode && state.socialEpoch === startingEpoch) setNotice("lobbyMessage", `開始できません：${error.message}`, "bad");
   } finally {
@@ -805,7 +805,7 @@ async function handleSubmitWord() {
     if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
     if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
-    if (resultKind === "bad" && isMyTurn()) $("wordInput")?.focus();
+    if (resultKind === "bad" && isMyTurn() && !window.matchMedia?.("(pointer: coarse)").matches) $("wordInput")?.focus();
   }
 }
 function handleLeaveRoom() {
