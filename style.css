@@ -756,3 +756,52 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* Chat unread count and incoming-message toast */
 .chat-unread{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff5b68;color:#fff;font-size:10px;font-weight:900;line-height:1;vertical-align:middle}.chat-notification{position:fixed;z-index:35;right:24px;bottom:82px;width:min(330px,calc(100vw - 30px));padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 35px #0003;display:grid;gap:4px;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}.chat-notification.visible{opacity:1;transform:translateY(0)}.chat-notification strong{font-size:11px;color:var(--cyan)}.chat-notification span{font-size:12px;line-height:1.45;overflow-wrap:anywhere}@media(max-width:480px){.chat-notification{right:15px;bottom:72px}}
+
+
+/* Chat polish: fixed four-column reaction grid at every viewport */
+.reaction-bar{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  padding:14px 0;
+  align-items:stretch;
+}
+.reaction-bar button{
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  height:auto;
+  padding:5px 2px;
+  line-height:1;
+  font-size:20px;
+  border-radius:11px;
+  -webkit-tap-highlight-color:transparent;
+}
+.reaction-bar button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--cyan) 65%,transparent);
+  outline-offset:2px;
+}
+.chat-drawer{
+  min-width:0;
+  box-sizing:border-box;
+  overscroll-behavior:contain;
+}
+.chat-header{flex:none;gap:12px}
+.chat-close{flex:none;display:grid;place-items:center;line-height:1}
+.chat-feed{
+  min-height:0;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.chat-message{min-width:0}
+.chat-compose{flex:none;align-items:center}
+.chat-compose input{min-width:0;min-height:44px}
+.chat-compose button{flex:none;min-width:44px;min-height:44px}
+.chat-footnote{line-height:1.45}
+@media(max-width:380px){
+  .chat-drawer{padding-left:12px;padding-right:12px}
+  .reaction-bar{gap:6px}
+  .reaction-bar button{min-height:40px;font-size:19px}
+}
