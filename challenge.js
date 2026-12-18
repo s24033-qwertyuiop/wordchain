@@ -90,7 +90,7 @@ function startChallenge() {
   state = {
     startedAt: Date.now(), deadline: Date.now() + seconds * 1000, seconds,
     lastWord: "", requiredLetter: startLetter, usedWords: new Set(), usedLemmas: new Set(),
-    restrictions: [], score: 0, wordCount: 0, highestRarity: "COMMON", rarityRank: 1, allWords: [],
+    restrictions: [], score: 0, wordCount: 0, streak: 0, bestStreak: 0, longestWord: "", highestRarity: "COMMON", rarityRank: 1, allWords: [],
     nextRestriction: null, nextRestrictionAt: 0, recentWords: [],
     rarityCounts: { common: 0, uncommon: 0, rare: 0, ultra: 0 }
   };
@@ -99,6 +99,7 @@ function startChallenge() {
   $("challengeInput").value = "";
   $("challengeScore").textContent = "0";
   $("challengeWordCount").textContent = "0";
+  $("challengeCombo").textContent = "0";
   $("challengeMessage").textContent = "最初の単語を入力しよう。";
   $("challengeMessage").className = "notice good";
   $("challengeInput").disabled = false;
@@ -193,6 +194,9 @@ async function submitChallengeWord() {
     state.requiredLetter = word.slice(-1);
     state.score += points;
     state.wordCount += 1;
+    state.streak += 1;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    if (word.length > state.longestWord.length) state.longestWord = word;
     state.rarityCounts[rarity.key] += 1;
     if (rarity.rank >= state.rarityRank) {
       state.rarityRank = rarity.rank;
@@ -207,6 +211,8 @@ async function submitChallengeWord() {
     $("challengeHint").textContent = `次は「${state.requiredLetter.toUpperCase()}」から始まる単語`;
     $("challengeScore").textContent = state.score;
     $("challengeWordCount").textContent = state.wordCount;
+    $("challengeCombo").textContent = state.streak;
+    $("challengeCombo").classList.toggle("combo-hot", state.streak >= 5);
     const rarityTag = rarity.rank >= 2 ? ` [${rarity.label}]` : "";
     setChallengeMessage(`正解！ ${word}${rarityTag} +${points} pt`, "good");
     if (entry.sourceUrl && /^https:\/\//i.test(entry.sourceUrl)) {
@@ -221,6 +227,11 @@ async function submitChallengeWord() {
     renderRecentWords();
     renderChallengeClock();
   } catch (error) {
+    if (state) {
+      state.streak = 0;
+      $("challengeCombo").textContent = "0";
+      $("challengeCombo").classList.remove("combo-hot");
+    }
     setChallengeMessage(error.message || "判定に失敗しました。", "bad");
   } finally {
     checking = false;
@@ -250,6 +261,17 @@ function finishChallenge() {
   $("challengeResultWords").textContent = state.wordCount;
   $("challengeResultDuration").textContent = `${Math.floor(duration / 60)}分${duration % 60}秒`;
   $("challengeResultRestrictions").textContent = state.restrictions.length;
+  $("challengeResultStreak").textContent = state.bestStreak;
+  $("challengeResultLongest").textContent = state.longestWord || "—";
+  const bestKey = "wc_solo_best_v1";
+  let best = null;
+  try { best = JSON.parse(localStorage.getItem(bestKey) || "null"); } catch {}
+  const isRecord = !best || state.score > Number(best.score || 0) || state.wordCount > Number(best.words || 0);
+  if (isRecord) {
+    best = { score: state.score, words: state.wordCount, restrictions: state.restrictions.length, updatedAt: Date.now() };
+    try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch {}
+  }
+  $("challengeResultBest").textContent = `${Number(best?.score || 0).toLocaleString("ja-JP")} pt / ${best?.words || 0}語`;
   $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
   $("challengeResultHistory").innerHTML = state.allWords.map((item, index) => `<div class="history-row"><strong>${state.allWords.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
   const c = state.rarityCounts;
