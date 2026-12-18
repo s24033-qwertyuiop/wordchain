@@ -548,6 +548,11 @@ async function restoreRoomSession() {
 function enterRoom(roomData) {
   state.socialEpoch += 1;
   state.room = roomData;
+  state.specialChallengeTurnKey = null;
+  state.specialChallengeStep = "type";
+  state.specialChallengeType = "";
+  state.specialChallengeValue = "";
+  state.specialChallengeSending = false;
   state.chatSending = false;
   state.reactionSending = false;
   $("chatInput").disabled = false;
