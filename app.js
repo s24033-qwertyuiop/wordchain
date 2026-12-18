@@ -141,7 +141,8 @@ function showScreen(targetId, options = {}) {
     const method = options.replaceHistory ? "replaceState" : "pushState";
     history[method]({ wcScreen: targetId }, "", routeUrl(targetId));
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 }
 function restoreScreenFromUrl() {
   const hashRoute = decodeURIComponent(location.hash.replace(/^#/, "")).toLowerCase();
@@ -748,6 +749,7 @@ async function handleSubmitWord() {
   const submittingRoomCode = state.room.id;
   const submittingEpoch = state.socialEpoch;
   state.busy = true;
+  $("wordEntry")?.setAttribute("aria-busy", "true");
   $("submitWord").disabled = true;
   $("wordInput").disabled = true;
   setNotice("wordMessage", "サーバーで単語を判定しています…");
@@ -773,6 +775,7 @@ async function handleSubmitWord() {
   } finally {
     if (state.socialEpoch !== submittingEpoch) return;
     state.busy = false;
+    $("wordEntry")?.removeAttribute("aria-busy");
     if (!state.room || state.room.id !== submittingRoomCode) return;
     renderAll();
     if (resultMessage) setNotice("wordMessage", resultMessage, resultKind);
@@ -1286,7 +1289,10 @@ function bindEvents() {
     $("createRoomCode").value = normalizeRoomCode($("createRoomCode").value);
   });
   $("createRoomCode")?.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.isComposing) handleCreateRoom();
+    if (event.key === "Enter" && !event.isComposing && !event.repeat) {
+      event.preventDefault();
+      handleCreateRoom();
+    }
   });
   $("player")?.addEventListener("change", saveProfileName);
   $("accountUpgrade")?.addEventListener("click", saveGuestAccount);
@@ -1373,14 +1379,20 @@ function bindEvents() {
     $("roomcode").value = normalizeRoomCode($("roomcode").value);
   });
   $("roomcode")?.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.isComposing) handleJoinRoom();
+    if (event.key === "Enter" && !event.isComposing && !event.repeat) {
+      event.preventDefault();
+      handleJoinRoom();
+    }
   });
 
   // ロビー・ゲーム・リザルト操作
   $("start")?.addEventListener("click", handleStartGame);
   $("submitWord")?.addEventListener("click", handleSubmitWord);
   $("wordInput")?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") handleSubmitWord();
+    if (e.key === "Enter" && !e.isComposing && !e.repeat) {
+      e.preventDefault();
+      handleSubmitWord();
+    }
   });
   $("lastWord")?.addEventListener("click", toggleLastWordMeaning);
   $("togglePlayers")?.addEventListener("click", () => {
