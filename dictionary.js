@@ -52,12 +52,15 @@ export async function lookupDictionaryWord(word) {
   if (cache[key]) return cache[key];
 
   let response;
+  let data;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     response = await fetch(`https://freedictionaryapi.com/api/v1/entries/en/${encodeURIComponent(key)}?translations=true`, { signal: controller.signal });
+    if (response.ok) data = await response.json();
   } catch (error) {
     if (error?.name === "AbortError") throw new Error("辞書の応答に時間がかかっています。もう一度試してください。");
+    if (error instanceof SyntaxError) throw new Error("辞書データを読み取れませんでした。もう一度お試しください。");
     throw new Error("辞書に接続できませんでした。通信を確認して、もう一度試してください。");
   } finally {
     clearTimeout(timeout);
@@ -65,7 +68,6 @@ export async function lookupDictionaryWord(word) {
   if (response.status === 404) throw new Error("辞書に見つからない単語です。別の単語を入力してください。");
   if (response.status === 429) throw new Error("辞書APIの利用上限に達しました。少し時間をおいて再試行してください。");
   if (!response.ok) throw new Error(`辞書APIでエラーが発生しました（${response.status}）。`);
-  const data = await response.json();
   const result = normalizeEntry(data, key);
   cache[key] = result;
   writeCache(cache);
