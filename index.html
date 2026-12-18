@@ -114,6 +114,7 @@
             <label class="style-choice" data-style="long_word"><input type="radio" name="playStyle" value="long_word"><span class="style-choice-icon" aria-hidden="true">↗</span><span class="style-choice-copy"><b>LONG WORD</b><small>長さを武器に高得点</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
             <label class="style-choice" data-style="restriction"><input type="radio" name="playStyle" value="restriction"><span class="style-choice-icon" aria-hidden="true">⊘</span><span class="style-choice-copy"><b>RESTRICTION</b><small>禁止文字を避けてつなぐ</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
             <label class="style-choice" data-style="alphabet"><input type="radio" name="playStyle" value="alphabet"><span class="style-choice-icon" aria-hidden="true">A·Z</span><span class="style-choice-copy"><b>ALPHABET</b><small>指定された文字を使いこなす</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+            <label class="style-choice style-choice-special" data-style="special_challenge"><input type="radio" name="playStyle" value="special_challenge"><span class="style-choice-icon" aria-hidden="true">✦</span><span class="style-choice-copy"><b>SPECIAL CHALLENGE</b><small>ターンごとに変わる全員共通の特別制限</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
           </div>
           <div class="custom-rule-fields">
             <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
@@ -206,7 +207,7 @@
         <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div>
           <details class="lobby-rule-editor" id="lobbyRuleEditor"><summary>対戦ルールを変更する</summary>
             <div class="lobby-rule-editor-body">
-              <label>プレイスタイル<select id="lobbyPlayStyle"><option value="classic">CLASSIC</option><option value="speed">SPEED</option><option value="long_word">LONG WORD</option><option value="restriction">RESTRICTION</option><option value="alphabet">ALPHABET</option></select></label>
+              <label>プレイスタイル<select id="lobbyPlayStyle"><option value="classic">CLASSIC</option><option value="speed">SPEED</option><option value="long_word">LONG WORD</option><option value="restriction">RESTRICTION</option><option value="alphabet">ALPHABET</option><option value="special_challenge">SPECIAL CHALLENGE</option></select></label>
               <div class="lobby-rule-grid">
                 <label>最低文字数<select id="lobbyMinLength"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
                 <label>最高文字数<select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></label>
@@ -237,6 +238,7 @@
             <button type="button" class="speak-button hidden" id="speakWordBtn" aria-label="発音を聞く" title="発音を聞く">🔊</button>
           </div>
           <div class="next-hint" id="nextHint" aria-live="polite">最初の単語を入力してください。</div>
+          <section class="special-challenge-live hidden" id="specialChallengeLive" aria-live="polite"><div class="special-challenge-live-top"><span>✦ SPECIAL CHALLENGE</span><small id="specialChallengeTurn">TURN 1</small></div><strong id="specialChallengeTitle">今回の特別制限</strong><p id="specialChallengeDescription">このターンの単語に適用されます。</p><small>全員で次の単語を考えてみよう。</small></section>
           
           <div class="word-entry" id="wordArea"><label for="wordInput">YOUR WORD</label><div class="word-input-row"><input id="wordInput" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="英単語を入力..."><button class="primary-button" id="submitWord" type="button">送信 <b>→</b></button></div><div id="wordMessage" class="notice" role="status" aria-live="polite">自分のターンになったら入力できます。</div><p class="input-caption">実在する英単語のみ使用可能。同じ単語・同じ原形は再使用できません。</p></div>
           <div id="finishedMessage" class="notice hidden"></div>
