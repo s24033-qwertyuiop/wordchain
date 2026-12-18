@@ -5,6 +5,7 @@ const POS_JA = { noun: "名詞", verb: "動詞", adjective: "形容詞", adverb:
 const POS_KEYS = Object.keys(POS_JA);
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 let state = null;
+let completedRun = null;
 let tick = null;
 let checking = false;
 let announcementTimer = null;
@@ -87,6 +88,7 @@ function activateRestriction() {
 }
 function startChallenge() {
   hideCorrectFeedback();
+  completedRun = null;
   const seconds = Number($("challengeSeconds").value || 20);
   const startLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
   state = {
@@ -264,6 +266,9 @@ async function submitChallengeWord() {
           renderRecentWords();
           if (state.lastWord === word) $("challengeCurrentMeaning").textContent = japanese;
         }
+        if (completedRun && completedRun.allWords.includes(wordRecord) && $("challengeResultScreen").classList.contains("active")) {
+          renderChallengeResultHistory(completedRun);
+        }
       });
     }
   } catch (error) {
@@ -293,6 +298,11 @@ function renderRecentWords() {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
+function renderChallengeResultHistory(run) {
+  const history = run?.allWords || [];
+  $("challengeResultHistory").innerHTML = history.map((item, index) => `<div class="history-row"><strong>${history.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
+}
+
 function finishChallenge() {
   if (!state) return;
   hideCorrectFeedback();
@@ -315,7 +325,8 @@ function finishChallenge() {
   try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch {}
   $("challengeResultBest").textContent = `${Number(best.score).toLocaleString("ja-JP")} pt / ${best.words}語`;
   $("challengeResultList").innerHTML = state.restrictions.map(item => `<li class="${item.difficulty}">${escapeHtml(item.title)}</li>`).join("") || "<li>制限は追加されませんでした。</li>";
-  $("challengeResultHistory").innerHTML = state.allWords.map((item, index) => `<div class="history-row"><strong>${state.allWords.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
+  completedRun = state;
+  renderChallengeResultHistory(completedRun);
   const c = state.rarityCounts;
   $("challengeResultRarity").textContent = state.wordCount
     ? `最高レア度：${state.highestRarity}（ULTRA:${c.ultra} / RARE:${c.rare} / UNCOMMON:${c.uncommon} / COMMON:${c.common}）`
