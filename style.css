@@ -1290,3 +1290,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .lobby-rule-full{grid-column:1/-1}
 .lobby-rule-editor:not(.host-can-edit)>summary{color:var(--muted);cursor:default}
 .lobby-rule-editor:not(.host-can-edit) .lobby-rule-editor-body{opacity:.72}
+
+
+/* Custom match settings: consistent hierarchy and multi-condition controls */
+.custom-rules-card{border-radius:20px;background:var(--surface);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 75%,var(--accent))}
+.custom-rules-card .section-kicker{color:var(--accent)}
+.custom-rules-card h2{font-size:clamp(21px,2vw,26px);letter-spacing:-.025em}
+.custom-rules-intro{max-width:680px;line-height:1.65}
+.style-choice-grid{gap:10px}
+.style-choice{border-radius:15px;transition:border-color .16s,background .16s,transform .16s;min-height:72px}
+.style-choice:hover{transform:translateY(-1px);border-color:var(--accent)}
+.style-choice:has(input:checked){background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:var(--accent)}
+.custom-rule-fields{padding-top:16px;border-top:1px solid var(--line);gap:14px}
+.custom-rule-fields>div{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+.custom-rule-fields label{font-size:11px;letter-spacing:.01em}
+.custom-rule-fields input,.custom-rule-fields select{min-height:42px;border-radius:10px}
+.custom-rule-fields small{line-height:1.5}
+.custom-rules-hint{border:1px solid var(--line);background:var(--surface2);color:var(--text);line-height:1.6}
+.lobby-rule-editor{border-radius:14px;padding:13px;background:var(--surface2)}
+.lobby-rule-editor-body{gap:14px}
+.lobby-rule-grid label{padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+.lobby-rule-grid input,.lobby-rule-grid select{min-height:40px;border-radius:9px}
+@media(max-width:560px){.custom-rule-fields>div{padding:10px}.style-choice{min-height:62px}}
