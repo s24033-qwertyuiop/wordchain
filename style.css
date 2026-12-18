@@ -561,3 +561,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 :where(button,input,select,textarea):disabled{cursor:not-allowed;opacity:.62}
 [aria-busy="true"]{cursor:progress}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Full-screen solo correct-answer celebration */
+.challenge-correct-feedback{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at center,rgba(31,111,235,.16) 0%,rgba(16,35,72,.88) 72%);transition:opacity .18s ease,visibility .18s ease}
+.challenge-correct-feedback.show{opacity:1;visibility:visible}
+.challenge-feedback-burst{position:absolute;width:min(115vmax,1500px);aspect-ratio:1;border:2px solid rgba(255,255,255,.48);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025),0 0 100px rgba(67,190,255,.28);transform:scale(.22);opacity:0}
+.challenge-correct-feedback.show .challenge-feedback-burst{animation:challenge-feedback-burst .9s cubic-bezier(.12,.7,.2,1) both}
+.challenge-feedback-content{position:relative;z-index:1;display:grid;justify-items:center;gap:clamp(9px,2vh,18px);width:min(92vw,1050px);padding:32px 20px;text-align:center;color:#fff;text-shadow:0 4px 28px rgba(0,0,0,.28);transform:translateY(24px) scale(.88);opacity:0}
+.challenge-correct-feedback.show .challenge-feedback-content{animation:challenge-feedback-content .42s cubic-bezier(.16,1,.3,1) .04s both}
+.challenge-feedback-kicker{font-size:clamp(12px,1.8vw,19px);font-weight:950;letter-spacing:.32em;color:#a8eaff}
+.challenge-feedback-word{max-width:100%;font-size:clamp(56px,13vw,160px);line-height:.98;font-weight:1000;letter-spacing:-.045em;overflow-wrap:anywhere}
+.challenge-feedback-points{font-size:clamp(24px,5vw,52px);line-height:1;font-weight:950;color:#ffe28a}
+.challenge-feedback-streak{font-size:clamp(13px,2.3vw,23px);font-weight:900;letter-spacing:.18em;color:#d9f5ff}
+.challenge-feedback-rarity{min-height:1em;font-size:clamp(10px,1.5vw,15px);font-weight:850;letter-spacing:.22em;color:#c8d8ff}
+.challenge-correct-feedback.combo-mid{background:radial-gradient(ellipse at center,rgba(0,190,170,.2) 0%,rgba(10,36,63,.9) 72%)}
+.challenge-correct-feedback.combo-high{background:radial-gradient(ellipse at center,rgba(255,177,55,.24) 0%,rgba(48,25,62,.92) 72%)}
+.challenge-correct-feedback.combo-high .challenge-feedback-kicker{color:#ffe28a}
+.challenge-correct-feedback.combo-high .challenge-feedback-points{color:#fff0a6}
+@keyframes challenge-feedback-burst{0%{transform:scale(.22);opacity:0}28%{opacity:.9}100%{transform:scale(1.08);opacity:0}}
+@keyframes challenge-feedback-content{0%{transform:translateY(24px) scale(.88);opacity:0}70%{transform:translateY(-3px) scale(1.025);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:560px){.challenge-feedback-content{gap:13px;padding:24px 16px}.challenge-feedback-word{font-size:clamp(48px,15vw,100px);letter-spacing:-.03em}}
+@media(prefers-reduced-motion:reduce){.challenge-correct-feedback,.challenge-feedback-content{transition:none;animation:none!important}.challenge-correct-feedback.show .challenge-feedback-content{opacity:1;transform:none}.challenge-correct-feedback.show .challenge-feedback-burst{opacity:.35;transform:scale(1)}}
