@@ -1185,3 +1185,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .challenge-history .history-row,
   .challenge-game-screen .challenge-word-entry input {transition:none}
 }
+
+
+/* Completion pass: clearer live timer, restrictions, and turn order */
+.active-restrictions-panel{padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.active-restrictions-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+.active-restrictions-title strong{font-weight:900}
+.active-restrictions-panel .active-restrictions{margin-top:10px;min-height:34px;gap:7px}
+.active-restrictions-panel .restriction-tile{display:flex;align-items:center;justify-content:center;position:relative;min-width:48px;height:43px;padding:5px 12px 7px}
+.active-restrictions-panel .restriction-tile strong{font-size:14px}
+.active-restrictions-panel .restriction-tile small{position:absolute;right:4px;top:2px;font-size:8px;color:var(--muted)}
+.challenge-best-stat{grid-column:auto}
+.challenge-clock .timer.critical{color:var(--bad);animation:timer-critical .65s ease-in-out infinite alternate}
+.challenge-time-track.critical{box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 24%,transparent)}
+@keyframes timer-critical{from{opacity:1}to{opacity:.68}}
+.turn-queue{display:flex;align-items:center;gap:12px;min-width:0;margin:-3px 0 12px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font-size:11px}
+.turn-queue-label{flex:none;color:var(--muted);font-size:9px;font-weight:950;letter-spacing:.14em}
+#turnQueuePlayers{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.network-offline .connection-state{color:var(--bad)}
+.network-offline .connection-state i{background:var(--bad)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 15%,transparent)!important}
+@media(max-width:560px){
+ .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .challenge-best-stat{display:none}
+ .turn-queue{margin-top:-2px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.challenge-clock .timer.critical{animation:none}}
