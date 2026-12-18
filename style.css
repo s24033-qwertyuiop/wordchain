@@ -1419,3 +1419,52 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .special-challenge-type-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #specialChallengeLengthGrid button{min-height:54px}
 @media(max-width:640px){.special-challenge-type-grid{grid-template-columns:1fr}}
+
+
+/* Play style selector: balanced six-card layout */
+#customRulesCard .style-choice-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+#customRulesCard .style-choice{
+  min-height:146px;
+  padding:16px;
+  border-radius:18px;
+}
+#customRulesCard .style-choice-copy b{
+  font-size:12px;
+  letter-spacing:.055em;
+}
+#customRulesCard .style-choice-copy small{
+  font-size:11px;
+  line-height:1.55;
+}
+#customRulesCard .style-choice-state{
+  top:13px;
+  right:13px;
+  font-size:8px;
+}
+#customRulesCard .style-choice:has(input:checked) .style-choice-state::after{
+  content:"選択中";
+  margin-left:2px;
+}
+#customRulesCard .style-choice-special{
+  grid-column:auto;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-height:146px;
+}
+#customRulesCard .style-choice-special .style-choice-copy{width:100%;flex:initial}
+#customRulesCard .custom-rule-fields{margin-top:21px}
+@media(max-width:760px){
+  #customRulesCard .style-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #customRulesCard .style-choice{min-height:132px;padding:13px}
+  #customRulesCard .style-choice-special{grid-column:auto;min-height:132px;flex-direction:column;align-items:flex-start}
+  #customRulesCard .style-choice-special .style-choice-copy{width:100%;flex:initial}
+}
+@media(max-width:380px){
+  #customRulesCard .style-choice{min-height:126px;padding:11px}
+  #customRulesCard .style-choice-copy b{font-size:10px}
+  #customRulesCard .style-choice-copy small{font-size:9px}
+}
