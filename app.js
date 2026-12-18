@@ -34,6 +34,7 @@ const state = {
   busy: false,
   roomActionInFlight: false,
   startInFlight: false,
+  customRulesDraft: null,
   chatSending: false,
   reactionSending: false,
   usedLemmas: new Set(),
@@ -101,6 +102,48 @@ function getCurrentPlayer() {
 
 function isMyTurn() {
   return state.room?.status === "playing" && getCurrentPlayer()?.id === playerId;
+}
+
+function getCustomRulesDraft() {
+  const style = document.querySelector('input[name="playStyle"]:checked')?.value || "classic";
+  const minLength = Number($("minWordLength")?.value || 2);
+  const maxLength = Number($("maxWordLength")?.value || 0);
+  const forbiddenLetters = [...new Set(String($("forbiddenLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
+  const requiredLetter = String($("requiredLetter")?.value || "").toLowerCase();
+  const difficulty = $("wordDifficulty")?.value || "any";
+  return {
+    version: 1, style, min_length: style === "long_word" ? Math.max(6, minLength) : minLength,
+    max_length: maxLength, forbidden_letters: style === "restriction" ? forbiddenLetters : "",
+    required_letter: style === "alphabet" ? requiredLetter : "",
+    difficulty
+  };
+}
+
+function renderCustomRulesHint() {
+  const rules = getCustomRulesDraft();
+  const hints = {
+    classic: "CLASSIC：通常のルールで対戦します。",
+    speed: "SPEED：短い制限時間を選んで、素早い判断力を競います。",
+    long_word: "LONG WORD：最低6文字以上の単語が必要です。",
+    restriction: rules.forbidden_letters ? `RESTRICTION：${rules.forbidden_letters.toUpperCase()} を含む単語は禁止です。` : "RESTRICTION：使用禁止文字を入力してください。",
+    alphabet: rules.required_letter ? `ALPHABET：${rules.required_letter.toUpperCase()} を必ず含めてください。` : "ALPHABET：必須文字を選択してください。"
+  };
+  const hint = $("customRulesHint");
+  if (hint) hint.textContent = hints[rules.style] || hints.classic;
+  const restricted = rules.style === "restriction";
+  const alphabet = rules.style === "alphabet";
+  $("forbiddenLetters")?.closest("div")?.classList.toggle("rule-field-muted", !restricted);
+  $("requiredLetter")?.closest("div")?.classList.toggle("rule-field-muted", !alphabet);
+}
+
+function describeRoomRules(rules = {}) {
+  const styleNames = { classic: "CLASSIC", speed: "SPEED", long_word: "LONG WORD", restriction: "RESTRICTION", alphabet: "ALPHABET" };
+  const parts = [styleNames[rules.style] || "CLASSIC", `最低${Number(rules.min_length || 2)}文字`];
+  if (Number(rules.max_length || 0) > 0) parts.push(`最高${rules.max_length}文字`);
+  if (rules.forbidden_letters) parts.push(`禁止：${String(rules.forbidden_letters).toUpperCase()}`);
+  if (rules.required_letter) parts.push(`必須：${String(rules.required_letter).toUpperCase()}`);
+  if (rules.difficulty === "common") parts.push("一般的な単語のみ");
+  return parts.join(" / ");
 }
 
 function getModeLabel() {
@@ -319,7 +362,10 @@ async function handleCreateRoom() {
       p_max: 10,
       p_name: name
     });
-    enterRoom(roomData);
+    const customRules = getCustomRulesDraft();
+    await rpc("wc2_set_rules", { p_id: code, p_pid: playerId, p_rules: customRules });
+    const configuredRoom = await rpc("wc2_get", { p_id: code });
+    enterRoom(configuredRoom);
   } catch (error) {
     setEntryError(`ルーム作成エラー：${error.message}`);
   } finally {
@@ -561,6 +607,9 @@ function renderAll() {
   // --- ロビー画面 ---
   $("lobbyCode").textContent = room.id;
   $("lobbyInfo").textContent = `${getModeLabel()} / ${room.time_limit} SEC / MAX ${room.max_players}`;
+  const roomRules = room.game_state?.customRules || {};
+  const rulesSummary = $("lobbyRulesSummary");
+  if (rulesSummary) rulesSummary.textContent = describeRoomRules(roomRules);
   $("playerCount").textContent = `${list.length}/${room.max_players} PLAYERS`;
   $("lobbyPlayers").innerHTML = list.map((p, i) => renderPlayerRow(p, i, false)).join("");
 
@@ -1640,6 +1689,10 @@ function bindEvents() {
   // ホームのモード選択
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
+  document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetter, #wordDifficulty')
+    .forEach(node => node.addEventListener("input", renderCustomRulesHint));
+  document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", renderCustomRulesHint));
+  renderCustomRulesHint();
 
   // アカウント
   // 日本語IMEの変換中は入力値を加工しない。確定後にだけ正規化する。
