@@ -73,3 +73,37 @@ export async function lookupDictionaryWord(word) {
   writeCache(cache);
   return result;
 }
+const TRANSLATION_CACHE_KEY = "wc_japanese_meaning_cache_v1";
+function readTranslationCache() {
+  try { return JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveTranslationCache(cache) {
+  try {
+    const entries = Object.entries(cache).slice(-500);
+    localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch { /* 保存できなくても検索を続ける */ }
+}
+
+// 辞書本体に日本語訳がない場合だけ、補助翻訳で意味を補う。
+export async function lookupJapaneseMeaning(word, entry = null) {
+  const key = String(word || "").trim().toLowerCase();
+  if (!key) return "";
+  const cache = readTranslationCache();
+  if (cache[key]) return cache[key];
+  const candidates = [key, ...(entry?.definitions || []).slice(0, 1)].filter(Boolean);
+  for (const sourceText of candidates) {
+    try {
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(sourceText) + "&langpair=en%7Cja";
+      const response = await fetch(url, { signal: AbortSignal.timeout(6500) });
+      if (!response.ok) continue;
+      const data = await response.json();
+      const translated = String(data?.responseData?.translatedText || "").trim();
+      if (!translated || !/[ぁ-んァ-ヶ一-龠]/.test(translated)) continue;
+      cache[key] = translated;
+      saveTranslationCache(cache);
+      return translated;
+    } catch { /* 補助翻訳が使えなくても単語判定には影響させない */ }
+  }
+  return "";
+}
