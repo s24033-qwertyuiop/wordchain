@@ -145,6 +145,11 @@ function getCustomRulesDraft() {
 
 function renderCustomRulesHint() {
   const rules = getCustomRulesDraft();
+  if (rules.style === "special_challenge") {
+    const hint = $("customRulesHint");
+    if (hint) hint.textContent = "SPECIAL CHALLENGE：ターンごとに全員共通の特別制限が切り替わります。待っている間も次の単語を考えよう。";
+    return;
+  }
   const parts = [];
   if (rules.min_length > 2) parts.push(`最低${rules.min_length}文字`);
   if (rules.max_length > 0) parts.push(`最高${rules.max_length}文字`);
