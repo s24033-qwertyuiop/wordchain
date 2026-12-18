@@ -1,4 +1,4 @@
-import { lookupDictionaryWord } from "./dictionary.js";
+import { lookupDictionaryWord, lookupJapaneseMeaning } from "./dictionary.js";
 
 const $ = id => document.getElementById(id);
 const POS_JA = { noun: "名詞", verb: "動詞", adjective: "形容詞", adverb: "副詞" };
@@ -228,7 +228,7 @@ async function submitChallengeWord() {
       state.rarityRank = rarity.rank;
       state.highestRarity = `${rarity.label}（${word}）`;
     }
-    const wordRecord = { word, japanese: entry.japanese, points, rarity: rarity.label };
+    const wordRecord = { word, japanese: entry.japanese || "意味を取得中…", points, rarity: rarity.label };
     state.allWords.unshift(wordRecord);
     state.recentWords.unshift(wordRecord);
     state.recentWords = state.recentWords.slice(0, 8);
@@ -253,6 +253,14 @@ async function submitChallengeWord() {
     }
     renderRecentWords();
     renderChallengeClock();
+    // 日本語訳が欠けている単語だけ、裏側で補完して履歴へ反映する。
+    if (!entry.japanese) {
+      lookupJapaneseMeaning(word, entry).then(japanese => {
+        if (!japanese) return;
+        wordRecord.japanese = japanese;
+        if (state && state.recentWords.includes(wordRecord)) renderRecentWords();
+      });
+    }
   } catch (error) {
     if (state) {
       state.streak = 0;
