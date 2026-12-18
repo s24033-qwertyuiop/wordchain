@@ -37,6 +37,8 @@ const state = {
   usedLemmas: new Set(),
   lastChatId: null,
   lastReactionId: null,
+  chatReadBy: [],
+  chatUnreadCount: 0,
   socialEpoch: 0,
   profileEpoch: 0,
   meaningWord: "",
@@ -845,6 +847,9 @@ function startSocialPolling() {
   if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
   state.lastChatId = null;
   state.lastReactionId = null;
+  state.chatReadBy = [];
+  state.chatUnreadCount = 0;
+  renderChatUnread();
 
   const roomCode = state.room?.id;
   const epoch = state.socialEpoch;
@@ -867,6 +872,49 @@ function startSocialPolling() {
   state.timers.chatPoller = setInterval(syncSocial, CHAT_POLL_INTERVAL_MS);
 }
 
+function chatReadStorageKey(roomCode) {
+  return `wc_chat_read_${roomCode}_${playerId}`;
+}
+
+function renderChatUnread() {
+  const badge = $("chatUnread");
+  if (!badge) return;
+  badge.textContent = state.chatUnreadCount > 99 ? "99+" : String(state.chatUnreadCount);
+  badge.classList.toggle("hidden", state.chatUnreadCount <= 0);
+  badge.classList.toggle("has-count", state.chatUnreadCount > 0);
+  $("chatToggle")?.setAttribute("aria-label", state.chatUnreadCount > 0
+    ? `チャットを開く。未読${state.chatUnreadCount}件`
+    : "チャットを開く");
+}
+
+async function fetchChatReads(roomCode, epoch) {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from("chat_reads")
+    .select("player_id,player_name,last_read_at")
+    .eq("room_code", roomCode);
+  if (error) throw error;
+  if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return [];
+  state.chatReadBy = data || [];
+  return state.chatReadBy;
+}
+
+async function markChatRead(roomCode, epoch, newestMessage) {
+  if (!roomCode || !newestMessage || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
+  const readAt = new Date().toISOString();
+  const { error } = await getSupabaseClient().from("chat_reads").upsert({
+    room_code: roomCode,
+    player_id: playerId,
+    player_name: getPlayerName(),
+    last_read_at: readAt
+  }, { onConflict: "room_code,player_id" });
+  if (error) throw error;
+  localStorage.setItem(chatReadStorageKey(roomCode), readAt);
+  state.chatUnreadCount = 0;
+  renderChatUnread();
+  await fetchChatReads(roomCode, epoch);
+}
+
 async function fetchChatMessages(roomCode, epoch) {
   if (!roomCode || !state.connected || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
   const client = getSupabaseClient();
@@ -881,36 +929,48 @@ async function fetchChatMessages(roomCode, epoch) {
   if (state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
 
   const feed = $("chatFeed");
-  if (!data?.length) {
+  const messages = data || [];
+  const drawerOpen = $("chatDrawer")?.classList.contains("open");
+  const lastReadAt = localStorage.getItem(chatReadStorageKey(roomCode)) || new Date(0).toISOString();
+  state.chatUnreadCount = messages.filter(item =>
+    item.player_id !== playerId && new Date(item.created_at).getTime() > new Date(lastReadAt).getTime()
+  ).length;
+  renderChatUnread();
+
+  if (!messages.length) {
     feed.innerHTML = '<p class="chat-empty">メッセージはまだありません。</p>';
     return;
   }
 
-  const newest = data[data.length - 1];
-  const drawerOpen = $("chatDrawer").classList.contains("open");
-  if (state.lastChatId && newest.id !== state.lastChatId && newest.player_id !== playerId && !drawerOpen) {
-    $("chatUnread")?.classList.remove("hidden");
+  if (drawerOpen) {
+    try {
+      await markChatRead(roomCode, epoch, messages[messages.length - 1]);
+    } catch (readError) {
+      console.warn("Chat read receipt warning:", readError.message);
+    }
+  } else {
+    await fetchChatReads(roomCode, epoch);
   }
-  state.lastChatId = newest.id;
 
-  feed.innerHTML = data.map((item) => {
+  feed.innerHTML = messages.map((item) => {
     const timeStr = new Date(item.created_at).toLocaleTimeString("ja-JP", {
       hour: "2-digit",
       minute: "2-digit"
     });
+    const readCount = state.chatReadBy.filter(read =>
+      read.player_id !== playerId && read.last_read_at && new Date(read.last_read_at) >= new Date(item.created_at)
+    ).length;
     return `
       <article class="chat-message ${item.player_id === playerId ? "mine" : ""}">
         <div class="chat-author">${escapeHtml(item.player_name || "Player")}</div>
         <div class="chat-text">${escapeHtml(item.message)}</div>
-        <div class="chat-time">${timeStr}</div>
+        <div class="chat-time">${timeStr}${item.player_id === playerId && readCount ? ` · 既読 ${readCount}` : ""}</div>
       </article>
     `;
   }).join("");
 
   const wasNearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
-  if (wasNearBottom || !$("chatDrawer")?.classList.contains("open")) {
-    feed.scrollTop = feed.scrollHeight;
-  }
+  if (wasNearBottom || !drawerOpen) feed.scrollTop = feed.scrollHeight;
 }
 
 async function fetchReactions(roomCode, epoch) {
@@ -958,8 +1018,8 @@ function openChatDrawer() {
   $("chatDrawer")?.classList.add("open");
   $("chatDrawer")?.setAttribute("aria-hidden", "false");
   $("chatToggle")?.setAttribute("aria-expanded", "true");
-  $("chatUnread")?.classList.add("hidden");
   $("chatInput")?.focus();
+  if (state.room) fetchChatMessages(state.room.id, state.socialEpoch).catch(error => console.warn("Chat open sync warning:", error.message));
 }
 
 function closeChatDrawer() {
