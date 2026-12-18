@@ -535,7 +535,9 @@ function renderAll() {
     const alivePlayers = list.filter(player => player.alive !== false);
     const currentIndex = alivePlayers.findIndex(player => player.id === currentPlayer?.id);
     const nextNames = currentIndex >= 0 && alivePlayers.length > 1
-      ? [1, 2, 3].map(offset => alivePlayers[(currentIndex + offset) % alivePlayers.length]?.name).filter(Boolean)
+      ? Array.from({ length: Math.min(3, alivePlayers.length - 1) }, (_, index) =>
+          alivePlayers[(currentIndex + index + 1) % alivePlayers.length]?.name
+        ).filter(Boolean)
       : [];
     const queueNode = $("turnQueuePlayers");
     if (queueNode) {
