@@ -67,8 +67,8 @@ function renderRestrictions() {
     return;
   }
   root.innerHTML = state.restrictions.map((item, index) => {
-    const symbol = item.min ? String(item.min) : item.letter ? `×${item.letter.toUpperCase()}` : `×${POS_JA[item.pos][0]}`;
-    return `<button type="button" class="restriction-tile ${item.difficulty}" data-index="${index}" aria-label="${item.title}">${symbol}<span>${index + 1}</span></button>`;
+    const symbol = item.min ? `${item.min}+` : item.letter ? `×${item.letter.toUpperCase()}` : `×${POS_JA[item.pos][0]}`;
+    return `<button type="button" class="restriction-tile ${item.difficulty}" data-index="${index}" title="${escapeHtml(item.title)}" aria-label="${escapeHtml(item.title)}"><strong>${symbol}</strong><small>${index + 1}</small></button>`;
   }).join("");
 }
 function showAnnouncement(item) {
@@ -105,6 +105,9 @@ function startChallenge() {
   $("challengeScore").textContent = "0";
   $("challengeWordCount").textContent = "0";
   $("challengeCombo").textContent = "0";
+  let savedBest = 0;
+  try { savedBest = Number(JSON.parse(localStorage.getItem("wc_solo_best_v1") || "{}").score || 0); } catch {}
+  $("challengeLiveBest").textContent = savedBest.toLocaleString("ja-JP");
   $("challengeMessage").textContent = "最初の単語を入力しよう。";
   $("challengeMessage").className = "notice good";
   $("challengeInput").disabled = false;
@@ -154,12 +157,15 @@ function renderChallengeClock(secondsLeft = Math.max(0, Math.ceil((state.deadlin
   if (timer) {
     timer.textContent = secondsLeft;
     timer.classList.toggle("urgent", secondsLeft <= 5);
+    timer.classList.toggle("critical", secondsLeft <= 3);
+    timer.setAttribute("aria-label", `残り${secondsLeft}秒`);
   }
   if (progress && state) {
     const percent = Math.max(0, Math.min(100, (state.deadline - Date.now()) / (state.seconds * 1000) * 100));
     progress.style.width = `${percent}%`;
     progress.parentElement?.setAttribute("aria-valuenow", String(Math.round(percent)));
     progress.parentElement?.classList.toggle("urgent", secondsLeft <= 5);
+    progress.parentElement?.classList.toggle("critical", secondsLeft <= 3);
   }
 }
 
@@ -240,6 +246,7 @@ async function submitChallengeWord() {
     $("challengeCurrentMeaning").textContent = entry.japanese || "意味を取得中…";
     $("challengeHint").textContent = `次は「${state.requiredLetter.toUpperCase()}」から始まる単語`;
     $("challengeScore").textContent = state.score;
+    $("challengeLiveBest").textContent = Math.max(state.score, Number($("challengeLiveBest").textContent.replace(/,/g, "") || 0)).toLocaleString("ja-JP");
     $("challengeWordCount").textContent = state.wordCount;
     $("challengeCombo").textContent = state.streak;
     $("challengeCombo").classList.toggle("combo-hot", state.streak >= 5);
