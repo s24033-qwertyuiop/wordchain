@@ -915,3 +915,101 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .chat-drawer { height:100dvh; height:100svh; padding-bottom:max(14px,env(safe-area-inset-bottom)); }
   .chat-feed { flex:1; min-height:80px; }
 }
+
+
+/* Whole-app scroll reduction: home, setup, lobby, records, rankings and results */
+.screen.active:not(#gameScreen):not(.challenge-game-screen) { min-width:0; }
+.screen-heading { padding:18px 0 12px; gap:14px; }
+.screen-heading h1 { margin:4px 0 5px; }
+.screen-heading p { margin:0; line-height:1.5; }
+.screen-heading > .home-return-button { flex:0 0 auto; }
+.home-hero { padding-top:clamp(12px,3vh,30px); padding-bottom:clamp(12px,2.5vh,24px); }
+.home-mode-picker { margin-top:clamp(10px,2vh,20px); }
+.home-mode-card { min-height:0; }
+.home-footer { padding-top:14px; }
+.online-setup-layout { gap:11px; margin-bottom:12px; }
+.player-settings-card { padding:18px 22px; }
+.player-settings-grid { gap:10px; }
+.room-actions-grid { gap:11px; }
+.room-action-card { padding:19px 21px; }
+.room-action-icon { margin-bottom:9px; }
+.room-action-card h2 { margin:5px 0; }
+.room-action-card > p { min-height:0; margin-bottom:8px; }
+.how-to-disclosure { margin-top:10px; }
+.how-to-content { padding-top:10px; }
+.lobby-grid { gap:12px; align-items:start; }
+.room-card,.participants-card { padding:19px 22px; }
+.room-card .notice { margin:10px 0; }
+.lobby-players,.participants-list { max-height: min(42vh,320px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.profile-card,.rankings-card { padding:20px 24px; }
+.profile-history-disclosure[open] .profile-history { max-height:min(42vh,360px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.rankings-list { max-height:min(64vh,620px); overflow:auto; padding-right:3px; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.result-wrap { width:min(100%,760px); margin:12px auto 0; padding:clamp(20px,3vw,32px); }
+.result-list { max-height:min(42vh,340px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.result-history-disclosure[open] .result-word-history,
+.challenge-result-history-wrap[open] .challenge-result-history { max-height:min(32vh,260px); overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.challenge-setup-card { width:min(100%,760px); margin:0 auto; padding:clamp(18px,3vw,28px); }
+.challenge-setup-card h2 { margin:5px 0 7px; }
+.challenge-rules-intro { margin:12px 0; padding:13px 16px; }
+.challenge-result-wrap { max-width:760px; }
+@media (min-width:760px) {
+  .screen.active#homeScreen { min-height:calc(100svh - 140px); display:flex; flex-direction:column; justify-content:center; }
+  .screen.active#homeScreen .home-mode-picker { margin-top:12px; }
+  .screen.active#onlineSetupScreen .online-setup-layout { display:grid; grid-template-columns:1fr; }
+  .screen.active#onlineSetupScreen .player-settings-grid { grid-template-columns:1.5fr 1fr 1fr; }
+  .screen.active#onlineSetupScreen .room-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .screen.active#lobbyScreen .lobby-grid { grid-template-columns:minmax(0,1fr) minmax(260px,.8fr); }
+  .screen.active#profileScreen,.screen.active#rankingsScreen,.screen.active#resultScreen,.screen.active#challengeSetupScreen,.screen.active#challengeResultScreen { min-height:calc(100svh - 150px); }
+  .screen.active#profileScreen,.screen.active#rankingsScreen,.screen.active#resultScreen,.screen.active#challengeSetupScreen,.screen.active#challengeResultScreen { display:flex; flex-direction:column; }
+  .screen.active#profileScreen .profile-card,.screen.active#rankingsScreen .rankings-card { flex:1; }
+  .screen.active#resultScreen .result-wrap,.screen.active#challengeResultScreen .result-wrap { margin-block:auto; }
+}
+@media (max-width:759px) {
+  .screen-heading { align-items:flex-start; padding:12px 0 10px; gap:8px; }
+  .screen-heading > div { min-width:0; }
+  .screen-heading h1 { font-size:clamp(27px,7vw,36px); }
+  .screen-heading p { font-size:11px; line-height:1.45; }
+  .screen-heading > .home-return-button { width:auto; min-width:0; min-height:38px; padding:8px 10px; font-size:10px; white-space:nowrap; }
+  .home-hero { padding-top:8px; padding-bottom:8px; }
+  .home-hero h1 { font-size:clamp(32px,9vw,43px); line-height:1.04; }
+  .home-mode-picker { gap:9px; margin-top:8px; }
+  .home-mode-card { padding:15px; }
+  .home-mode-description { margin-top:5px; }
+  .online-setup-layout { gap:9px; margin-bottom:8px; }
+  .player-settings-card,.room-action-card,.room-card,.participants-card,.profile-card,.rankings-card { padding:14px; }
+  .player-settings-card h2 { margin:4px 0 8px; }
+  .player-settings-grid { gap:7px; }
+  .room-actions-grid { gap:8px; }
+  .room-action-card h2 { font-size:19px; }
+  .room-action-icon { width:36px; height:36px; margin-bottom:6px; }
+  .room-action-card .primary-button,.room-action-card .secondary-button { min-height:43px; margin-top:8px; }
+  .how-to-disclosure { padding-inline:13px; }
+  .lobby-grid { gap:9px; }
+  .room-card .room-code-line { align-items:center; }
+  .room-card .room-meta { margin:8px 0; }
+  .lobby-players,.participants-list { max-height:230px; }
+  .profile-stats { margin:10px 0; }
+  .profile-history-disclosure[open] .profile-history { max-height:240px; }
+  .rankings-toolbar { margin-bottom:8px; }
+  .rankings-list { max-height:58vh; }
+  .result-wrap { margin:6px auto 0; padding:18px 14px; }
+  .result-wrap h1 { margin:4px 0 8px; }
+  .result-list { max-height:34vh; }
+  .challenge-setup-card { padding:15px; }
+  .challenge-rules-intro { margin:9px 0; padding:10px 12px; }
+  .challenge-rules-intro ul { margin-top:6px; }
+  .challenge-result-wrap { gap:10px; }
+}
+@media (max-width:390px) {
+  .screen-heading { flex-wrap:wrap; }
+  .screen-heading > .home-return-button { margin-left:auto; }
+  .home-mode-card { padding:13px; }
+  .room-code-line .copy-button { min-height:40px; }
+  .player-settings-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .player-settings-grid > div:first-child { grid-column:1/-1; }
+}
+/* Long content should scroll inside its own card, not force the entire page downward. */
+#rankingsList,#profileHistory,#resultPlayers,#resultWordHistory,#challengeResultHistory,
+#lobbyPlayers,.lobby-players,.participants-list,.challenge-history,.challenge-result-list {
+  overscroll-behavior:contain;
+}
