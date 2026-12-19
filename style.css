@@ -1538,3 +1538,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #customRulesCard .style-detail-heading{padding:16px}
  #customRulesCard .style-detail-heading p{font-size:11px}
 }
+
+/* Dedicated style customization screens */
+#customRulesCard .style-rule-group{margin:14px 0 4px;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+#customRulesCard .style-rule-group[hidden],[data-style-fields][hidden]{display:none!important}
+#customRulesCard .style-rule-group-title{font-size:11px;font-weight:950;letter-spacing:.12em;color:var(--accent);margin-bottom:7px}
+#customRulesCard .style-rule-explain{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+#customRulesCard .style-rule-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#customRulesCard .style-rule-tags span{padding:6px 9px;border:1px solid var(--line);border-radius:99px;font-size:9px;font-weight:800;color:var(--muted)}
+#customRulesCard .style-detail-view[hidden],#customRulesCard .style-picker-view[hidden],#customRulesCard .custom-rule-panel[hidden]{display:none!important}
