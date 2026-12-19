@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=account-menu-profile-edit-2">
+  <link rel="stylesheet" href="style.css?v=profile-editor-preview-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=account-menu-profile-edit-2"></script>
+  <script type="module" src="app.js?v=profile-editor-preview-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -183,7 +183,12 @@
       <div class="screen-heading"><div><span class="eyebrow">PLAYER / CUSTOMIZE</span><h1>Edit profile<span class="heading-period">.</span></h1><p>表示名・アイコン・自己紹介を設定できます。</p></div><button class="home-return-button" id="profileEditBack" type="button">← 戻る</button></div>
       <section class="surface profile-editor-card">
         <div class="section-kicker">YOUR IDENTITY</div>
-        <label class="profile-edit-name-field">表示名<input id="profileEditName" type="text" maxlength="16" autocomplete="nickname" placeholder="16文字以内"></label>
+        <div class="profile-live-preview" aria-live="polite">
+          <div class="profile-live-preview-avatar" id="profilePreviewAvatar">🙂</div>
+          <div class="profile-live-preview-copy"><span>PROFILE PREVIEW</span><strong id="profilePreviewName">プレイヤー名</strong><p id="profilePreviewBio">自己紹介はまだありません</p></div>
+          <span class="profile-live-preview-tag">PREVIEW</span>
+        </div>
+        <label class="profile-edit-name-field">表示名<input id="profileEditName" type="text" maxlength="16" autocomplete="nickname" placeholder="16文字以内"><span class="profile-field-counter"><span>対戦画面に表示されます</span><b id="profileNameCount">0 / 16</b></span></label>
         <div class="profile-avatar-picker">
           <div class="profile-avatar-picker-heading"><strong>アイコンを選択</strong><span>好きなアイコンをタップ</span></div>
           <div class="profile-avatar-grid" id="profileAvatarGrid" role="group" aria-label="プロフィールアイコンを選択">
@@ -203,7 +208,7 @@
             <button type="button" class="profile-avatar-option" data-avatar="👑" aria-pressed="false">👑</button>
           </div>
         </div>
-        <label class="profile-edit-bio-field">自己紹介<textarea id="profileBio" maxlength="80" rows="3" placeholder="ひとこと（80文字以内）"></textarea><span>80文字以内</span></label>
+        <label class="profile-edit-bio-field">自己紹介<textarea id="profileBio" maxlength="80" rows="3" placeholder="ひとこと（80文字以内）"></textarea><span class="profile-field-counter"><span>他のプレイヤーにも表示されます</span><b id="profileBioCount">0 / 80</b></span></label>
         <div class="profile-edit-actions"><span id="profileEditNotice" class="muted-copy">変更内容はアカウントに保存されます。</span><div class="profile-edit-action-buttons"><button class="secondary-button" id="profileAccountManage" type="button">アカウント管理</button><button class="primary-button" id="profileSave" type="button">変更を保存</button></div></div>
       </section>
     </section>
