@@ -213,9 +213,11 @@ function renderCustomRulesHint() {
   if (rules.max_length > 0) parts.push(`最高${rules.max_length}文字`);
   if (rules.forbidden_letters) parts.push(`禁止文字：${rules.forbidden_letters.toUpperCase()}`);
   if (rules.required_letters) parts.push(`必須文字：${rules.required_letters.toUpperCase()}（${rules.required_mode === "all" ? "すべて" : "いずれか"}）`);
-  if (rules.style === "special_challenge") parts.push("参加型の制限決定");
   const hint = $("customRulesHint");
-  if (hint) hint.textContent = parts.length ? parts.join(" ／ ") : "追加条件なし。標準ルールで対戦します。";
+  if (hint) {
+    hint.textContent = parts.length ? parts.join(" ／ ") : "追加条件なし。標準ルールで対戦します。";
+    hint.hidden = rules.style === "special_challenge" && parts.length === 0;
+  }
 }
 
 function getLobbyRulesDraft() {
