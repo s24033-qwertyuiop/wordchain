@@ -1514,3 +1514,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #customRulesCard .custom-rule-fields{grid-template-columns:1fr}
  #customRulesCard .custom-rule-fields>div{padding:10px}
 }
+
+
+/* Play style internal navigation */
+#customRulesCard [hidden]{display:none!important}
+#customRulesCard .style-picker-intro{margin:0 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+#customRulesCard .style-picker-intro>span,
+#customRulesCard .style-detail-kicker{font-size:9px;font-weight:950;letter-spacing:.15em;color:var(--accent)}
+#customRulesCard .style-picker-intro p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.55}
+#customRulesCard .style-choice{cursor:pointer}
+#customRulesCard .style-choice-active{outline:2px solid color-mix(in srgb,var(--choice-accent) 28%,transparent);outline-offset:2px}
+#customRulesCard .style-detail-view{margin:2px 0 14px}
+#customRulesCard .style-detail-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 17px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer}
+#customRulesCard .style-detail-back:hover{border-color:var(--accent);color:var(--text)}
+#customRulesCard .style-detail-heading{padding:19px 20px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface2))}
+#customRulesCard .style-detail-heading h3{margin:6px 0;font-size:clamp(22px,3vw,30px);font-weight:950;letter-spacing:-.035em}
+#customRulesCard .style-detail-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+#customRulesCard .custom-rule-panel{margin-top:0}
+#customRulesCard .custom-rule-panel-head{justify-content:flex-start}
+#customRulesCard .custom-rule-panel-label{display:grid;gap:3px}
+#customRulesCard .custom-rule-panel-head>span{margin-left:auto}
+@media(max-width:560px){
+ #customRulesCard .style-detail-heading{padding:16px}
+ #customRulesCard .style-detail-heading p{font-size:11px}
+}
