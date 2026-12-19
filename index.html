@@ -118,9 +118,14 @@
                   <div><label for="maxWordLength">最高</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
                 </div>
               </div>
-              <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
-              <div><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>指定した文字を含む単語が有効です。</small></div>
-              <div><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
+              <div class="letter-rules-range">
+                <div class="letter-rules-range-title">文字の条件</div>
+                <div class="letter-rules-range-controls">
+                  <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
+                  <div><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>指定した文字を含む単語が有効です。</small></div>
+                  <div class="letter-rules-mode"><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
+                </div>
+              </div>
             </div>
           </div>
           <div class="unified-rule-section unified-special-section">
@@ -254,12 +259,22 @@
         <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div>
           <details class="lobby-rule-editor" id="lobbyRuleEditor"><summary>対戦ルールを変更する</summary>
             <div class="lobby-rule-editor-body">
-              <div class="lobby-rule-grid">
-                <label>最低文字数<select id="lobbyMinLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></label>
-                <label>最高文字数<select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></label>
-                <label>使用禁止文字<input id="lobbyForbidden" maxlength="10" placeholder="例：xyz"></label>
-                <label>必須文字<input id="lobbyRequiredLetters" maxlength="26" placeholder="例：aei"></label>
-                <label>必須文字の判定<select id="lobbyRequiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></label>
+              <div class="custom-rule-fields unified-rule-fields lobby-unified-rule-fields">
+                <div class="word-length-range">
+                  <div class="word-length-range-title">文字数の範囲</div>
+                  <div class="word-length-range-controls">
+                    <div><label for="lobbyMinLength">最低</label><select id="lobbyMinLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
+                    <div><label for="lobbyMaxLength">最高</label><select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+                  </div>
+                </div>
+                <div class="letter-rules-range">
+                  <div class="letter-rules-range-title">文字の条件</div>
+                  <div class="letter-rules-range-controls">
+                    <div><label for="lobbyForbidden">使用禁止文字</label><input id="lobbyForbidden" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
+                    <div><label for="lobbyRequiredLetters">必須文字</label><input id="lobbyRequiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>指定した文字を含む単語が有効です。</small></div>
+                    <div class="letter-rules-mode"><label for="lobbyRequiredMode">必須文字の判定</label><select id="lobbyRequiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
+                  </div>
+                </div>
               </div>
               <div class="unified-rule-section unified-special-section lobby-special-section">
                 <label class="unified-special-toggle" for="lobbySpecialChallenge">
