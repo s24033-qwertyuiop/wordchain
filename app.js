@@ -226,6 +226,10 @@ function showPlayStyleDetail(style) {
     const styles = (node.dataset.styleFields || "").split(",").map(value => value.trim());
     node.hidden = !styles.includes(selected);
   });
+  if (selected === "long_word" && $("minWordLength") && Number($("minWordLength").value) < 6) {
+    $("minWordLength").value = "6";
+  }
+  if ($("requiredLetters")) $("requiredLetters").maxLength = selected === "alphabet" ? 1 : 26;
   const card = document.querySelector('.style-choice[data-style="' + selected + '"]');
   document.querySelectorAll(".style-choice").forEach(node => node.classList.toggle("style-choice-active", node === card));
 }
