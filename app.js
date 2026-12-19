@@ -2069,6 +2069,11 @@ function bindEvents() {
     $("accountToggle")?.setAttribute("aria-expanded", "false");
     openRankings();
   });
+  $("accountProfileEditOpen")?.addEventListener("click", () => {
+    $("accountPanel")?.classList.add("hidden");
+    $("accountToggle")?.setAttribute("aria-expanded", "false");
+    void openProfile({ edit: true });
+  });
 
   // プロフィール
   $("profileOpen")?.addEventListener("click", openProfile);
@@ -2076,7 +2081,6 @@ function bindEvents() {
   $("rankingCategory")?.addEventListener("change", openRankings);
   $("rankingsRefresh")?.addEventListener("click", openRankings);
   $("profileSave")?.addEventListener("click", saveEditableProfile);
-  $("profileEditOpen")?.addEventListener("click", () => showScreen("profileEditScreen"));
   $("profileEditBack")?.addEventListener("click", () => showScreen("profileScreen"));
   $("profileAvatarGrid")?.addEventListener("click", event => {
     const option = event.target.closest(".profile-avatar-option");
@@ -2087,10 +2091,11 @@ function bindEvents() {
 
   // アカウントパネル
   $("accountToggle")?.addEventListener("click", () => {
-    $("accountPanel")?.classList.add("hidden");
+    const panel = $("accountPanel");
+    const isOpen = panel.classList.toggle("hidden") === false;
+    $("accountToggle").setAttribute("aria-expanded", String(isOpen));
     $("settingsPanel")?.classList.add("hidden");
     $("settingsToggle")?.setAttribute("aria-expanded", "false");
-    void openProfile({ edit: true });
   });
   $("profileAccountManage")?.addEventListener("click", () => {
     $("accountPanel")?.classList.remove("hidden");
