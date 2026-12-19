@@ -449,9 +449,18 @@ function initNumericDials() {
     const update = () => {
       const selected = select.options[select.selectedIndex];
       const raw = selected?.textContent.trim() || select.value;
-      const match = raw.match(/^(.*?)(秒|文字)$/);
-      value.textContent = match ? match[1] : raw;
-      unit.textContent = match ? match[2] : (select.value === "0" ? "" : "");
+      const isTime = id === "limit" || id === "challengeSeconds";
+      const isMinimum = id === "minWordLength" || id === "lobbyMinLength";
+      if (select.value === "0") {
+        value.textContent = "制限なし";
+        unit.textContent = "";
+      } else if (isMinimum && select.value === "2") {
+        value.textContent = "指定なし";
+        unit.textContent = "";
+      } else {
+        value.textContent = select.value;
+        unit.textContent = isTime ? "秒" : "文字";
+      }
       minus.disabled = select.selectedIndex <= 0;
       plus.disabled = select.selectedIndex >= select.options.length - 1;
       dial.dataset.value = select.value;
