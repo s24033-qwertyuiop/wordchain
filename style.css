@@ -2199,23 +2199,30 @@ input,select,button{max-width:100%}
 @media(max-width:420px){.special-challenge-option .special-challenge-letter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.special-challenge-option .special-challenge-pos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Editable player profile */
-#profileScreen .profile-edit-section{margin:18px 0 22px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-#profileScreen .profile-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-#profileScreen .profile-edit-heading strong{font-size:13px}
-#profileScreen .profile-edit-heading span{font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:800}
-#profileScreen .profile-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.45fr);gap:12px}
-#profileScreen .profile-edit-grid label{display:grid;gap:6px;font-size:11px;font-weight:750;color:var(--muted)}
-#profileScreen .profile-edit-grid input,#profileScreen .profile-edit-grid select,#profileScreen .profile-edit-grid textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px}
-#profileScreen .profile-bio-field{grid-column:1/-1}
-#profileScreen .profile-edit-grid textarea{resize:vertical;line-height:1.5}
-#profileScreen .profile-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-#profileScreen .profile-edit-actions .muted-copy{font-size:10px;line-height:1.5}
-#profileScreen .profile-edit-actions button{flex:0 0 auto;min-height:40px;padding:9px 15px}
-@media(max-width:560px){#profileScreen .profile-edit-grid{grid-template-columns:minmax(0,1fr) 110px}#profileScreen .profile-edit-actions{align-items:stretch;flex-direction:column}#profileScreen .profile-edit-actions button{width:100%}}
 
+/* Separate profile editor screen */
+#profileScreen .profile-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 25px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+#profileScreen .profile-toolbar button{min-height:40px;padding:9px 15px}
+#profileScreen .profile-record-kicker{margin-top:3px}
 #profileScreen .profile-identity{display:flex;align-items:center;gap:14px;margin:12px 0 0}
 #profileScreen .profile-avatar-display{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border:1px solid var(--line);border-radius:17px;background:var(--surface2);font-size:30px}
 #profileScreen .profile-identity .profile-display-name{margin:0}
 #profileScreen .profile-identity .profile-display-name:before{display:none}
 #profileScreen .profile-bio-display{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#profileEditScreen .profile-editor-card{width:100%;max-width:760px;margin:0 auto;padding:clamp(22px,3.5vw,36px);border-radius:21px}
+#profileEditScreen .profile-edit-name-field,#profileEditScreen .profile-edit-bio-field{display:grid;gap:8px;margin-top:22px;font-size:12px;font-weight:750;color:var(--muted)}
+#profileEditScreen .profile-edit-name-field input,#profileEditScreen .profile-edit-bio-field textarea{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);font:inherit;font-size:14px}
+#profileEditScreen .profile-edit-bio-field textarea{resize:vertical;line-height:1.6}
+#profileEditScreen .profile-edit-bio-field>span{font-size:10px;font-weight:500}
+#profileEditScreen .profile-avatar-picker{margin-top:25px}
+#profileEditScreen .profile-avatar-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+#profileEditScreen .profile-avatar-picker-heading strong{font-size:13px}
+#profileEditScreen .profile-avatar-picker-heading span{font-size:10px;color:var(--muted)}
+#profileEditScreen .profile-avatar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+#profileEditScreen .profile-avatar-option{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--surface2);font-size:clamp(22px,3vw,30px);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+#profileEditScreen .profile-avatar-option:hover{transform:translateY(-2px);border-color:var(--blue)}
+#profileEditScreen .profile-avatar-option[aria-pressed="true"]{border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 13%,transparent)}
+#profileEditScreen .profile-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+#profileEditScreen .profile-edit-actions .muted-copy{font-size:10px;line-height:1.5}
+#profileEditScreen .profile-edit-actions button{flex:0 0 auto;min-height:44px;padding:10px 18px}
+@media(max-width:560px){#profileEditScreen .profile-editor-card{padding:18px 15px;border-radius:17px}#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#profileEditScreen .profile-avatar-option{border-radius:11px}#profileEditScreen .profile-edit-actions{align-items:stretch;flex-direction:column}#profileEditScreen .profile-edit-actions button{width:100%}#profileScreen .profile-toolbar{align-items:center}}
