@@ -963,7 +963,7 @@ function renderRematchPanel() {
   const votes = Array.isArray(state.room.game_state?.rematchStatus?.votes) ? state.room.game_state.rematchStatus.votes : [];
   const byId = new Map(votes.map(v => [v.player_id || v.playerId, v]));
   const yesCount = players.filter(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === true).length;
-  const allWant = players.length > 0 && yesCount === players.length;
+  const canStart = yesCount >= 2;
   const anyNo = players.some(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === false);
   const mine = byId.get(playerId);
   const choice = mine ? (mine.wants_rematch ?? mine.wantsRematch) : null;
@@ -982,7 +982,7 @@ function renderRematchPanel() {
       return '<div class="rematch-vote-row"><span>' + escapeHtml(p.name) + (p.id === playerId ? "（あなた）" : "") + '</span><strong class="' + cls + '">' + label + '</strong></div>';
     }).join("") + '</div>' +
     '<div class="rematch-actions"><button type="button" class="primary-button rematch-yes" data-rematch-vote="true" ' + (choice === true ? "disabled" : "") + '>再戦したい</button><button type="button" class="secondary-button rematch-no" data-rematch-vote="false" ' + (choice === false ? "disabled" : "") + '>今回はやめる</button></div>' +
-    (allWant && isHost ? '<button type="button" class="primary-button full-button rematch-start" data-rematch-start>同じメンバーで再戦を開始</button>' : '') +
+    (canStart && isHost ? '<button type="button" class="primary-button full-button rematch-start" data-rematch-start>希望者だけで再戦を開始</button>' : '') +
     '<p class="rematch-result-note">' + statusText + '</p>';
 }
 async function submitRematchVote(wantsRematch) {
@@ -1010,7 +1010,7 @@ async function startRematch() {
     enterRoom(nextRoom);
   } catch (error) {
     setNotice("rematchNotice", error.message || "再戦を開始できませんでした。", "bad");
-    if (button) { button.disabled = false; button.textContent = "同じメンバーで再戦を開始"; }
+    if (button) { button.disabled = false; button.textContent = "希望者だけで再戦を開始"; }
   }
 }
 function renderResultScreen(list) {
