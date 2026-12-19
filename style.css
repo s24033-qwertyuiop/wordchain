@@ -1884,3 +1884,98 @@ button{touch-action:manipulation}
  #rankingsScreen .ranking-row{grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:9px}
  #rankingsScreen .ranking-place{width:27px;height:27px;font-size:11px}
 }
+
+
+/* LIVE FEEDBACK — tactile controls and clear game-state response */
+#gameScreen .word-input-row input{
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease,transform .18s ease;
+}
+#gameScreen .word-input-row input:focus{
+  transform:translateY(-1px);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--cyan) 17%,transparent),0 8px 24px #00000012;
+}
+#gameScreen .word-input-row button,
+#gameScreen .players-toggle,
+#gameScreen .game-home-button,
+#gameScreen .word-display-button{
+  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,border-color .14s ease;
+}
+#gameScreen .word-input-row button:active:not(:disabled),
+#gameScreen .players-toggle:active:not(:disabled),
+#gameScreen .game-home-button:active:not(:disabled){
+  transform:translateY(1px) scale(.975);
+  filter:brightness(.96);
+  box-shadow:none;
+}
+#gameScreen .word-display-button:active{transform:scale(.97)}
+#gameScreen #wordArea[aria-busy="true"] .word-input-row{
+  opacity:.72;
+  transition:opacity .16s ease;
+}
+#gameScreen #wordArea[aria-busy="true"] .word-input-row button{
+  position:relative;
+}
+#gameScreen #wordArea[aria-busy="true"] .word-input-row button:disabled{
+  opacity:.8;
+}
+#gameScreen .notice{
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+  animation:wc-notice-in .2s ease both;
+}
+#gameScreen .notice.good{
+  border-color:color-mix(in srgb,var(--good) 38%,var(--line));
+  background:color-mix(in srgb,var(--good) 8%,var(--surface2));
+}
+#gameScreen .notice.bad{
+  border-color:color-mix(in srgb,var(--bad) 35%,var(--line));
+  background:color-mix(in srgb,var(--bad) 7%,var(--surface2));
+}
+@keyframes wc-notice-in{
+  from{opacity:.45;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+#gameScreen .turn-status-banner{
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#gameScreen .turn-status-banner.my-turn{
+  box-shadow:0 7px 24px color-mix(in srgb,var(--good) 7%,transparent);
+}
+#gameScreen .turn-status-banner.waiting-turn{
+  box-shadow:0 5px 18px color-mix(in srgb,var(--cyan) 5%,transparent);
+}
+#gameScreen .timer.urgent{
+  animation:wc-timer-urgent .9s ease-in-out infinite alternate;
+  text-shadow:0 0 18px color-mix(in srgb,var(--bad) 22%,transparent);
+}
+@keyframes wc-timer-urgent{
+  from{opacity:1}
+  to{opacity:.72}
+}
+#gameScreen .player-row{
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease,transform .2s ease;
+}
+#gameScreen .player-row.current{
+  transform:translateX(2px);
+}
+#gameScreen .play-card.word-accepted{
+  animation:wc-word-accepted .68s ease-out;
+}
+@media(hover:hover){
+  #gameScreen .word-input-row button:hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:0 9px 22px color-mix(in srgb,var(--blue) 20%,transparent);
+  }
+  #gameScreen .players-toggle:hover,
+  #gameScreen .game-home-button:hover{
+    transform:translateY(-1px);
+  }
+}
+@media(hover:none){
+  #gameScreen .word-input-row button:hover:not(:disabled){transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #gameScreen .timer.urgent{animation:none;text-shadow:none}
+  #gameScreen .notice{animation:none}
+  #gameScreen .word-input-row input:focus{transform:none}
+  #gameScreen .player-row.current{transform:none}
+}
