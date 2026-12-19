@@ -2213,3 +2213,9 @@ input,select,button{max-width:100%}
 #profileScreen .profile-edit-actions .muted-copy{font-size:10px;line-height:1.5}
 #profileScreen .profile-edit-actions button{flex:0 0 auto;min-height:40px;padding:9px 15px}
 @media(max-width:560px){#profileScreen .profile-edit-grid{grid-template-columns:minmax(0,1fr) 110px}#profileScreen .profile-edit-actions{align-items:stretch;flex-direction:column}#profileScreen .profile-edit-actions button{width:100%}}
+
+#profileScreen .profile-identity{display:flex;align-items:center;gap:14px;margin:12px 0 0}
+#profileScreen .profile-avatar-display{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border:1px solid var(--line);border-radius:17px;background:var(--surface2);font-size:30px}
+#profileScreen .profile-identity .profile-display-name{margin:0}
+#profileScreen .profile-identity .profile-display-name:before{display:none}
+#profileScreen .profile-bio-display{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
