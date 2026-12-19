@@ -5,15 +5,27 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zP45LHBW-4KZDwoCV8yrjw_TT47x9-i
 
 let client = null;
 
+function withConnectionTimeout(promise, stage, timeoutMs = 15000) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(
+        stage + "が15秒以内に完了しませんでした。通信環境またはSupabase側の設定を確認してください。"
+      )), timeoutMs);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
 export async function connectSupabase() {
   if (!window.supabase?.createClient) {
     throw new Error("Supabaseライブラリを読み込めませんでした。ページを再読み込みしてください。");
   }
   client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+  const { data: sessionData, error: sessionError } = await withConnectionTimeout(client.auth.getSession(), "セッション確認");
   if (sessionError) throw sessionError;
   if (!sessionData.session) {
-    const { error: signInError } = await client.auth.signInAnonymously();
+    const { error: signInError } = await withConnectionTimeout(client.auth.signInAnonymously(), "ゲストログイン");
     if (signInError) {
       client = null;
       throw new Error(`匿名ログインに失敗しました。SupabaseのAuthenticationでAnonymous Sign-Insを有効にしてください。(${signInError.message})`);
@@ -28,7 +40,7 @@ export function getSupabaseClient() { return client; }
 
 export async function getAuthUser() {
   if (!client) throw new Error("Supabaseに接続されていません。");
-  const { data, error } = await client.auth.getUser();
+  const { data, error } = await withConnectionTimeout(client.auth.getUser(), "ユーザー情報取得");
   if (error) throw error;
   return data.user;
 }
