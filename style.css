@@ -2197,3 +2197,19 @@ input,select,button{max-width:100%}
 .special-challenge-submit{margin-top:8px}
 @media(max-width:760px){.special-challenge-options{grid-template-columns:1fr}.special-challenge-option .special-challenge-letter-grid{grid-template-columns:repeat(13,minmax(0,1fr))}.special-challenge-option .special-challenge-pos-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.special-challenge-option .special-challenge-letter-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.special-challenge-option .special-challenge-pos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Editable player profile */
+#profileScreen .profile-edit-section{margin:18px 0 22px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#profileScreen .profile-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+#profileScreen .profile-edit-heading strong{font-size:13px}
+#profileScreen .profile-edit-heading span{font-size:9px;letter-spacing:.12em;color:var(--muted);font-weight:800}
+#profileScreen .profile-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.45fr);gap:12px}
+#profileScreen .profile-edit-grid label{display:grid;gap:6px;font-size:11px;font-weight:750;color:var(--muted)}
+#profileScreen .profile-edit-grid input,#profileScreen .profile-edit-grid select,#profileScreen .profile-edit-grid textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px}
+#profileScreen .profile-bio-field{grid-column:1/-1}
+#profileScreen .profile-edit-grid textarea{resize:vertical;line-height:1.5}
+#profileScreen .profile-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+#profileScreen .profile-edit-actions .muted-copy{font-size:10px;line-height:1.5}
+#profileScreen .profile-edit-actions button{flex:0 0 auto;min-height:40px;padding:9px 15px}
+@media(max-width:560px){#profileScreen .profile-edit-grid{grid-template-columns:minmax(0,1fr) 110px}#profileScreen .profile-edit-actions{align-items:stretch;flex-direction:column}#profileScreen .profile-edit-actions button{width:100%}}
