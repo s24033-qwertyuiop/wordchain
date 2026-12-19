@@ -2372,3 +2372,51 @@ input,select,button{max-width:100%}
   #customRulesCard .unified-rule-section{padding:8px 0}
   #customRulesCard .unified-rule-fields{gap:8px 10px}
 }
+
+
+/* FINAL UI POLISH — consistent focus, touch and motion */
+:where(button,input,select,textarea,summary):focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+}
+input,select,textarea{accent-color:var(--blue)}
+summary{cursor:pointer}
+button:active:not(:disabled){filter:brightness(.97)}
+.number-wheel{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--surface2) 88%,var(--bg)),
+    var(--surface2) 22%,
+    var(--surface2) 78%,
+    color-mix(in srgb,var(--surface2) 88%,var(--bg))
+  );
+}
+.number-wheel::before,.number-wheel::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;
+  height:28px;
+  z-index:2;
+  pointer-events:none;
+}
+.number-wheel::before{
+  top:0;
+  background:linear-gradient(180deg,var(--surface2),transparent);
+  opacity:.72;
+}
+.number-wheel::after{
+  bottom:0;
+  background:linear-gradient(0deg,var(--surface2),transparent);
+  opacity:.72;
+}
+.number-wheel-slot{position:relative;z-index:1}
+.number-wheel-slot.is-current{box-shadow:0 2px 8px #0000000a}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
