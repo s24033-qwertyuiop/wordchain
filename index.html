@@ -261,7 +261,18 @@
                 <label>必須文字<input id="lobbyRequiredLetters" maxlength="26" placeholder="例：aei"></label>
                 <label>必須文字の判定<select id="lobbyRequiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></label>
               </div>
-              <label class="lobby-special-toggle"><input id="lobbySpecialChallenge" type="checkbox"><span>参加型の制限決定を有効にする</span></label>
+              <div class="unified-rule-section unified-special-section lobby-special-section">
+                <label class="unified-special-toggle" for="lobbySpecialChallenge">
+                  <input id="lobbySpecialChallenge" type="checkbox">
+                  <span><strong>みんなで決める追加ルール</strong><small>回答者以外のプレイヤーが、毎ターン制限を1つ提案します。</small></span>
+                </label>
+                <div class="unified-special-explainer">
+                  <div><b>1</b><span><strong>回答者以外が提案</strong><small>7秒以内にアルファベット・品詞・文字数から1つ選択。</small></span></div>
+                  <div><b>2</b><span><strong>制限を抽選</strong><small>集まった提案から1つをランダムに選びます。</small></span></div>
+                  <div><b>3</b><span><strong>全員に公開して回答</strong><small>違反しても脱落せず、答え直せます。</small></span></div>
+                </div>
+                <p class="unified-special-description">2人対戦では回答者以外の1人、3人以上では最大2人が提案します。</p>
+              </div>
               <button class="secondary-button full-button" id="saveLobbyRules" type="button">設定を全員に反映</button>
               <p class="muted-copy" id="lobbyRulesNotice">ホストが設定を変更できます。</p>
             </div>
