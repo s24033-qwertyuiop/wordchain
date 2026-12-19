@@ -468,9 +468,17 @@ function initNumericDials() {
       update();
     }
     let touchY = null;
+    let wheelDelta = 0;
+    let lastWheelMove = 0;
     dial.addEventListener("wheel", event => {
       event.preventDefault();
-      move(event.deltaY > 0 ? 1 : -1);
+      wheelDelta += event.deltaY;
+      const now = performance.now();
+      if (Math.abs(wheelDelta) >= 85 && now - lastWheelMove >= 135) {
+        move(wheelDelta > 0 ? 1 : -1);
+        wheelDelta = 0;
+        lastWheelMove = now;
+      }
     }, { passive: false });
     dial.addEventListener("touchstart", event => {
       touchY = event.touches[0]?.clientY ?? null;
@@ -478,7 +486,7 @@ function initNumericDials() {
     dial.addEventListener("touchend", event => {
       if (touchY === null) return;
       const delta = event.changedTouches[0].clientY - touchY;
-      if (Math.abs(delta) > 12) move(delta < 0 ? 1 : -1);
+      if (Math.abs(delta) > 24) move(delta < 0 ? 1 : -1);
       touchY = null;
     }, { passive: true });
     dial.addEventListener("keydown", event => {
