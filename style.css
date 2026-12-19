@@ -2296,43 +2296,35 @@ input,select,button{max-width:100%}
 @media(max-width:560px){#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 
-/* Numeric settings: compact rotary-style controls */
-.number-dial-source{
-  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
-  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
-  white-space:nowrap!important;border:0!important
+/* Numeric settings: vertical alarm-style number wheels */
+.number-dial-source{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+.number-wheel{
+  display:grid;grid-template-rows:34px 48px 34px;align-items:center;
+  width:min(190px,100%);padding:4px 12px;margin:5px 0;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface2);
+  box-shadow:inset 0 1px 4px #0000000a;touch-action:pan-y;user-select:none
 }
-.number-dial{
-  display:flex;align-items:center;justify-content:center;gap:13px;
-  width:max-content;max-width:100%;min-height:58px;padding:5px 9px;
-  border:1px solid var(--line);border-radius:999px;
-  background:var(--surface2);box-shadow:inset 0 1px 3px #0000000a
+.number-wheel-slot{
+  display:block;width:100%;min-width:0;padding:0 5px;border:0;background:transparent;
+  color:var(--muted);font-size:14px;font-weight:650;line-height:1.2;
+  text-align:center;cursor:pointer;opacity:.55
 }
-.number-dial-face{
-  position:relative;display:flex;align-items:baseline;justify-content:center;gap:3px;
-  min-width:66px;padding:8px 10px;border-radius:999px;
-  background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));
-  box-shadow:0 2px 7px #0000000b
+.number-wheel-slot.is-current{
+  min-height:42px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  border-radius:8px;background:var(--surface);color:var(--text);
+  font-size:21px;font-weight:850;opacity:1;cursor:ns-resize;
+  font-variant-numeric:tabular-nums
 }
-.number-dial-value{font-size:18px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;color:var(--text)}
-.number-dial-unit{font-size:10px;font-weight:700;color:var(--muted)}
-.number-dial-step{
-  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
-  border:1px solid var(--line);border-radius:50%;background:var(--surface);
-  color:var(--accent);font-size:20px;font-weight:650;line-height:1;cursor:pointer;
-  transition:background .15s,border-color .15s,transform .15s
-}
-.number-dial-step:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:var(--accent);transform:scale(1.06)}
-.number-dial-step:disabled{opacity:.28;cursor:not-allowed}
-.number-dial-step:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-#challengeSetupScreen .number-dial{margin:12px 0 18px}
-#customRulesCard .unified-rule-fields>div .number-dial{margin-top:2px}
+.number-wheel-slot:disabled{opacity:.2;cursor:default}
+.number-wheel-slot:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.number-wheel-slot.is-empty{visibility:hidden}
+#challengeSetupScreen .number-wheel{margin:10px 0 16px}
+#customRulesCard .unified-rule-fields>div .number-wheel{margin-top:3px}
 @media(max-width:560px){
-  .number-dial{min-height:52px;gap:10px;padding:4px 7px}
-  .number-dial-step{width:31px;height:31px;flex-basis:31px}
-  .number-dial-face{min-width:58px;padding:7px 8px}
+ .number-wheel{grid-template-rows:30px 44px 30px;width:min(170px,100%);padding:3px 9px}
+ .number-wheel-slot{font-size:12px}
+ .number-wheel-slot.is-current{font-size:19px}
 }
-
 
 /* Compact play-style settings area */
 #customRulesCard{
