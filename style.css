@@ -2226,3 +2226,11 @@ input,select,button{max-width:100%}
 #profileEditScreen .profile-edit-actions .muted-copy{font-size:10px;line-height:1.5}
 #profileEditScreen .profile-edit-actions button{flex:0 0 auto;min-height:44px;padding:10px 18px}
 @media(max-width:560px){#profileEditScreen .profile-editor-card{padding:18px 15px;border-radius:17px}#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#profileEditScreen .profile-avatar-option{border-radius:11px}#profileEditScreen .profile-edit-actions{align-items:stretch;flex-direction:column}#profileEditScreen .profile-edit-actions button{width:100%}#profileScreen .profile-toolbar{align-items:center}}
+
+
+/* Header profile shortcut shows the player chosen avatar */
+.topbar .account-toggle{display:grid;place-items:center;overflow:hidden}
+.topbar .account-toggle .account-toggle-avatar{display:grid;place-items:center;width:100%;height:100%;font-size:23px;line-height:1}
+#profileEditScreen .profile-edit-action-buttons{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+#profileEditScreen .profile-edit-action-buttons button{min-height:44px;padding:10px 15px}
+@media(max-width:560px){#profileEditScreen .profile-edit-action-buttons{width:100%}#profileEditScreen .profile-edit-action-buttons button{flex:1}}
