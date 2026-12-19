@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=ux-polish-8">
+  <link rel="stylesheet" href="style.css?v=unified-rules-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script type="module" src="app.js?v=ux-polish-8"></script>
 </head>
@@ -105,44 +105,26 @@
         </section>
 
         <section class="surface custom-rules-card" id="customRulesCard">
-          <div class="section-kicker">CUSTOM MATCH</div>
           <h2>プレイスタイル</h2>
-          <p class="custom-rules-intro">ホストが設定したルールは、ルーム参加者全員に適用されます。</p>
-          <div class="style-picker-view" id="stylePickerView">
-            <div class="style-picker-intro"><span>CHOOSE YOUR STYLE</span><p>6つのルールから選択。選んだスタイルを次の画面で細かく調整できます。</p></div>
-            <div class="style-choice-grid" role="group" aria-label="プレイスタイル">
-            <label class="style-choice" data-style="classic"><input type="radio" name="playStyle" value="classic" checked><span class="style-choice-icon" aria-hidden="true">◈</span><span class="style-choice-copy"><b>CLASSIC</b><small>標準ルールで純粋勝負</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
-            <label class="style-choice" data-style="speed"><input type="radio" name="playStyle" value="speed"><span class="style-choice-icon" aria-hidden="true">⚡</span><span class="style-choice-copy"><b>SPEED</b><small>瞬発力で勝負する</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
-            <label class="style-choice" data-style="long_word"><input type="radio" name="playStyle" value="long_word"><span class="style-choice-icon" aria-hidden="true">↗</span><span class="style-choice-copy"><b>LONG WORD</b><small>長さを武器に高得点</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
-            <label class="style-choice" data-style="restriction"><input type="radio" name="playStyle" value="restriction"><span class="style-choice-icon" aria-hidden="true">⊘</span><span class="style-choice-copy"><b>RESTRICTION</b><small>禁止文字を避けてつなぐ</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
-            <label class="style-choice" data-style="alphabet"><input type="radio" name="playStyle" value="alphabet"><span class="style-choice-icon" aria-hidden="true">A·Z</span><span class="style-choice-copy"><b>ALPHABET</b><small>指定された文字を使いこなす</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
-            <label class="style-choice style-choice-special" data-style="special_challenge"><input type="radio" name="playStyle" value="special_challenge"><span class="style-choice-icon" aria-hidden="true">✦</span><span class="style-choice-copy"><b>SPECIAL CHALLENGE</b><small>回答者以外が制限を決める参加型モード</small></span><span class="style-choice-state" aria-hidden="true"></span></label>
+          <p class="custom-rules-intro">必要なルールを自由に組み合わせて、自分だけの対戦を設定できます。</p>
+          <div class="unified-rule-section">
+            <div class="unified-rule-heading"><strong>単語の条件</strong><span>すべて任意設定</span></div>
+            <div class="custom-rule-fields unified-rule-fields">
+              <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
+              <div><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+              <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
+              <div><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>指定した文字を含む単語が有効です。</small></div>
+              <div><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
             </div>
           </div>
-          <div class="style-detail-view" id="styleDetailView" hidden>
-            <button class="style-detail-back" id="styleDetailBack" type="button"><span aria-hidden="true">←</span> スタイル一覧に戻る</button>
-            <div class="style-detail-heading">
-              <span class="style-detail-kicker">STYLE CUSTOMIZATION</span>
-              <h3 id="styleDetailTitle">CLASSIC</h3>
-              <p id="styleDetailDescription">標準ルールで純粋勝負。</p>
-            </div>
+          <div class="unified-rule-section unified-special-section">
+            <label class="unified-special-toggle" for="specialChallengeEnabled">
+              <input id="specialChallengeEnabled" type="checkbox">
+              <span><strong>参加型の制限決定</strong><small>回答者以外のプレイヤーが、毎ターン制限を提案します。</small></span>
+            </label>
+            <p class="unified-special-description">各ターン5秒以内に提案し、最大2人の提案から抽選。制限は全員に公開され、違反しても再入力できます。</p>
           </div>
-          <section class="custom-rule-panel" id="styleRulePanel" aria-label="選択したスタイルのカスタマイズ">
-            <div class="custom-rule-panel-head"><div class="custom-rule-panel-label"><span class="custom-rule-panel-kicker">CUSTOMIZE</span><strong>このスタイルのルール調整</strong></div><span>必要な項目だけ設定</span></div><div class="custom-rule-panel-head-original" hidden></div>
-            <div class="style-rule-group" data-style-fields="speed" hidden><div class="style-rule-group-title">SPEED SETTINGS</div><p class="style-rule-explain">回答時間は上の「制限時間」で調整します。10〜15秒がおすすめです。</p></div>
-            <div class="style-rule-group" data-style-fields="long_word" hidden><div class="style-rule-group-title">WORD LENGTH</div><p class="style-rule-explain">最低6文字以上の単語が必要です。最高文字数も設定できます。</p></div>
-            <div class="style-rule-group" data-style-fields="restriction" hidden><div class="style-rule-group-title">RESTRICTION RULES</div><p class="style-rule-explain">使用禁止文字と必須文字を組み合わせて難易度を調整します。</p></div>
-            <div class="style-rule-group" data-style-fields="alphabet" hidden><div class="style-rule-group-title">ALPHABET RULES</div><p class="style-rule-explain">指定したアルファベットを含む単語だけが有効になります。</p></div>
-            <div class="style-rule-group" data-style-fields="special_challenge" hidden><div class="style-rule-group-title">PARTICIPATION RULES</div><p class="style-rule-explain">回答者以外のプレイヤーが各ターン5秒以内に制限を提案。最大2人の提案から抽選し、全員に公開してから回答開始。違反時は再入力できます。</p><div class="style-rule-tags"><span>5秒以内に提案</span><span>最大2人が参加</span><span>違反時は再入力</span></div></div>
-            <div class="custom-rule-fields">
-              <div data-style-fields="long_word,restriction"><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">2文字</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
-              <div data-style-fields="long_word,restriction"><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
-              <div data-style-fields="restriction"><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
-              <div data-style-fields="restriction,alphabet"><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>ALPHABETでは1文字だけ指定します。</small></div>
-              <div data-style-fields="restriction"><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
-            </div>
-            <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">CLASSIC：通常のルールで対戦します。</p>
-          </section>
+          <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">追加条件なし</p>
         </section>
 
         <div class="room-actions-grid">
@@ -225,14 +207,14 @@
         <section class="surface room-card"><div class="section-kicker">ROOM CODE</div><div class="room-code-line"><strong class="code" id="lobbyCode">------</strong><button class="copy-button" id="copyCode" type="button" aria-label="ルームコードをコピー">コードをコピー</button></div><p class="muted-copy">このコードを対戦相手に共有してください。</p><div class="room-meta"><span id="lobbyInfo">SURVIVAL MODE</span><span id="playerCount">0/10 PLAYERS</span></div><div class="lobby-rules-summary" id="lobbyRulesSummary"></div>
           <details class="lobby-rule-editor" id="lobbyRuleEditor"><summary>対戦ルールを変更する</summary>
             <div class="lobby-rule-editor-body">
-              <label>プレイスタイル<select id="lobbyPlayStyle"><option value="classic">CLASSIC</option><option value="speed">SPEED</option><option value="long_word">LONG WORD</option><option value="restriction">RESTRICTION</option><option value="alphabet">ALPHABET</option><option value="special_challenge">SPECIAL CHALLENGE</option></select></label>
               <div class="lobby-rule-grid">
-                <label>最低文字数<select id="lobbyMinLength"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
-                <label>最高文字数<select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></label>
-                <label>禁止文字<input id="lobbyForbidden" maxlength="10" placeholder="例：xyz"></label>
-                <label>必須文字（複数可）<input id="lobbyRequiredLetters" maxlength="26" placeholder="例：aei"></label>
+                <label>最低文字数<select id="lobbyMinLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></label>
+                <label>最高文字数<select id="lobbyMaxLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></label>
+                <label>使用禁止文字<input id="lobbyForbidden" maxlength="10" placeholder="例：xyz"></label>
+                <label>必須文字<input id="lobbyRequiredLetters" maxlength="26" placeholder="例：aei"></label>
                 <label>必須文字の判定<select id="lobbyRequiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></label>
               </div>
+              <label class="lobby-special-toggle"><input id="lobbySpecialChallenge" type="checkbox"><span>参加型の制限決定を有効にする</span></label>
               <button class="secondary-button full-button" id="saveLobbyRules" type="button">設定を全員に反映</button>
               <p class="muted-copy" id="lobbyRulesNotice">ホストが設定を変更できます。</p>
             </div>
