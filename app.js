@@ -1883,6 +1883,7 @@ function bindEvents() {
   });
 
   // ホームのモード選択
+  $("openChallenge")?.addEventListener("click", () => showScreen("challengeSetupScreen"));
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
   document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode, #wordDifficulty')
