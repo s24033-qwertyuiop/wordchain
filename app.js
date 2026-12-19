@@ -1813,6 +1813,7 @@ async function openProfile(options = {}) {
   if ($("profileEditName")) $("profileEditName").value = getPlayerName();
   if ($("profileBio")) $("profileBio").value = String(metadata.wc_bio || "").slice(0, 80);
   setProfileAvatarChoice(metadata.wc_avatar || "🙂");
+  updateProfileEditorPreview();
   if ($("profileEditNotice")) $("profileEditNotice").textContent = state.accountUser?.is_anonymous
     ? "ゲストプロフィールはこの端末のゲストアカウントに保存されます。"
     : "変更内容はアカウントに保存され、別端末にも反映されます。";
@@ -1856,12 +1857,24 @@ async function openProfile(options = {}) {
   }
 }
 
+function updateProfileEditorPreview() {
+  const name = String($("profileEditName")?.value || "").trim();
+  const bio = String($("profileBio")?.value || "").trim();
+  const avatar = document.querySelector("#profileAvatarGrid .profile-avatar-option[aria-pressed='true']")?.dataset.avatar || "🙂";
+  if ($("profilePreviewAvatar")) $("profilePreviewAvatar").textContent = avatar;
+  if ($("profilePreviewName")) $("profilePreviewName").textContent = name || "プレイヤー名";
+  if ($("profilePreviewBio")) $("profilePreviewBio").textContent = bio || "自己紹介はまだありません";
+  if ($("profileNameCount")) $("profileNameCount").textContent = `${String($("profileEditName")?.value || "").length} / 16`;
+  if ($("profileBioCount")) $("profileBioCount").textContent = `${String($("profileBio")?.value || "").length} / 80`;
+}
+
 function setProfileAvatarChoice(avatar) {
   const options = document.querySelectorAll("#profileAvatarGrid .profile-avatar-option");
   options.forEach(option => {
     const selected = option.dataset.avatar === avatar;
     option.setAttribute("aria-pressed", String(selected));
   });
+  updateProfileEditorPreview();
 }
 
 async function saveEditableProfile() {
@@ -2081,6 +2094,8 @@ function bindEvents() {
   $("rankingCategory")?.addEventListener("change", openRankings);
   $("rankingsRefresh")?.addEventListener("click", openRankings);
   $("profileSave")?.addEventListener("click", saveEditableProfile);
+  $("profileEditName")?.addEventListener("input", updateProfileEditorPreview);
+  $("profileBio")?.addEventListener("input", updateProfileEditorPreview);
   $("profileEditBack")?.addEventListener("click", () => showScreen("profileScreen"));
   $("profileAvatarGrid")?.addEventListener("click", event => {
     const option = event.target.closest(".profile-avatar-option");
