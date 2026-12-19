@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=overall-polish-2">
+  <link rel="stylesheet" href="style.css?v=wheel-range-polish-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=overall-polish-1"></script>
+  <script type="module" src="app.js?v=wheel-range-polish-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -111,8 +111,13 @@
           <div class="unified-rule-section">
             <div class="unified-rule-heading"><strong>単語の条件</strong><span>すべて任意設定</span></div>
             <div class="custom-rule-fields unified-rule-fields">
-              <div><label for="minWordLength">最低文字数</label><select id="minWordLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
-              <div><label for="maxWordLength">最高文字数</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+              <div class="word-length-range">
+                <div class="word-length-range-title">文字数の範囲</div>
+                <div class="word-length-range-controls">
+                  <div><label for="minWordLength">最低</label><select id="minWordLength"><option value="2">指定なし（2文字）</option><option value="3">3文字</option><option value="4">4文字</option><option value="5">5文字</option><option value="6">6文字</option></select></div>
+                  <div><label for="maxWordLength">最高</label><select id="maxWordLength"><option value="0">制限なし</option><option value="8">8文字</option><option value="10">10文字</option><option value="12">12文字</option><option value="15">15文字</option></select></div>
+                </div>
+              </div>
               <div><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
               <div><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>指定した文字を含む単語が有効です。</small></div>
               <div><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
