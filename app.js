@@ -187,83 +187,48 @@ async function submitSpecialChallenge() {
 }
 
 function getCustomRulesDraft() {
-  const style = document.querySelector('input[name="playStyle"]:checked')?.value || "classic";
+  const style = $("specialChallengeEnabled")?.checked ? "special_challenge" : "restriction";
   const minLength = Number($("minWordLength")?.value || 2);
   const maxLength = Number($("maxWordLength")?.value || 0);
   const forbiddenLetters = [...new Set(String($("forbiddenLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
   const requiredLetters = [...new Set(String($("requiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
   const requiredMode = $("requiredMode")?.value || "any";
   return {
-    version: 2, style, min_length: style === "long_word" ? Math.max(6, minLength) : minLength,
+    version: 2, style, min_length: minLength,
     max_length: maxLength, forbidden_letters: forbiddenLetters,
     required_letters: requiredLetters, required_mode: requiredMode,
     required_letter: requiredLetters.length === 1 ? requiredLetters : ""
   };
 }
 
-function showPlayStyleDetail(style) {
-  const picker = $("stylePickerView");
-  const detail = $("styleDetailView");
-  const panel = $("styleRulePanel");
-  const selected = style || document.querySelector('input[name="playStyle"]:checked')?.value || "classic";
-  const info = {
-    classic: ["CLASSIC", "余計な特殊ルールなし。英単語の知識と判断力で勝負する標準スタイル。"],
-    speed: ["SPEED", "短い制限時間でテンポよく回答。判断の速さが勝負を分けるスタイル。"],
-    long_word: ["LONG WORD", "長い英単語を狙って高得点を目指すスタイル。最低文字数は6文字以上に設定されます。"],
-    restriction: ["RESTRICTION", "使用できない文字などの制約を意識しながら単語をつなぐスタイル。"],
-    alphabet: ["ALPHABET", "指定されたアルファベットを意識して単語をつなぐスタイル。"],
-    special_challenge: ["SPECIAL CHALLENGE", "回答者以外のプレイヤーが制限を決める参加型スタイル。"]
-  };
-  const [title, description] = info[selected] || info.classic;
-  if ($("styleDetailTitle")) $("styleDetailTitle").textContent = title;
-  if ($("styleDetailDescription")) $("styleDetailDescription").textContent = description;
-  if (picker) picker.hidden = true;
-  if (detail) detail.hidden = false;
-  if (panel) panel.hidden = false;
-  document.querySelectorAll("[data-style-fields]").forEach(node => {
-    const styles = (node.dataset.styleFields || "").split(",").map(value => value.trim());
-    node.hidden = !styles.includes(selected);
-  });
-  if (selected === "long_word" && $("minWordLength") && Number($("minWordLength").value) < 6) {
-    $("minWordLength").value = "6";
-  }
-  if ($("requiredLetters")) $("requiredLetters").maxLength = selected === "alphabet" ? 1 : 26;
-  const card = document.querySelector('.style-choice[data-style="' + selected + '"]');
-  document.querySelectorAll(".style-choice").forEach(node => node.classList.toggle("style-choice-active", node === card));
-}
-
 function renderCustomRulesHint() {
   const rules = getCustomRulesDraft();
-  if (rules.style === "special_challenge") {
-    const hint = $("customRulesHint");
-    if (hint) hint.textContent = "SPECIAL CHALLENGE：回答者以外の担当者が5秒以内に制限を決定。抽選後に回答スタート！";
-    return;
-  }
   const parts = [];
   if (rules.min_length > 2) parts.push(`最低${rules.min_length}文字`);
   if (rules.max_length > 0) parts.push(`最高${rules.max_length}文字`);
   if (rules.forbidden_letters) parts.push(`禁止文字：${rules.forbidden_letters.toUpperCase()}`);
   if (rules.required_letters) parts.push(`必須文字：${rules.required_letters.toUpperCase()}（${rules.required_mode === "all" ? "すべて" : "いずれか"}）`);
+  if (rules.style === "special_challenge") parts.push("参加型の制限決定");
   const hint = $("customRulesHint");
-  if (hint) hint.textContent = parts.length ? parts.join(" ／ ") : "制限なし。プレイスタイルのプリセットも組み合わせて設定できます。";
+  if (hint) hint.textContent = parts.length ? parts.join(" ／ ") : "追加条件なし。標準ルールで対戦します。";
 }
 
 function getLobbyRulesDraft() {
-  const style = $("lobbyPlayStyle")?.value || "classic";
+  const style = $("lobbySpecialChallenge")?.checked ? "special_challenge" : "restriction";
+  const required = [...new Set(String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
   return {
-    version: 1,
-    style,
-    min_length: style === "long_word" ? Math.max(6, Number($("lobbyMinLength")?.value || 2)) : Number($("lobbyMinLength")?.value || 2),
+    version: 2, style,
+    min_length: Number($("lobbyMinLength")?.value || 2),
     max_length: Number($("lobbyMaxLength")?.value || 0),
     forbidden_letters: [...new Set(String($("lobbyForbidden")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join(""),
-    required_letters: [...new Set(String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join(""),
+    required_letters: required,
     required_mode: $("lobbyRequiredMode")?.value || "any",
-    required_letter: String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, "").length === 1 ? String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, "") : ""
+    required_letter: required.length === 1 ? required : ""
   };
 }
 
 function fillLobbyRules(rules = {}) {
-  $("lobbyPlayStyle").value = rules.style || "classic";
+  $("lobbySpecialChallenge").checked = rules.style === "special_challenge";
   $("lobbyMinLength").value = String(rules.min_length || 2);
   $("lobbyMaxLength").value = String(rules.max_length || 0);
   $("lobbyForbidden").value = rules.forbidden_letters || "";
@@ -294,8 +259,7 @@ async function saveLobbyRules() {
 }
 
 function describeRoomRules(rules = {}) {
-  const styleNames = { classic: "CLASSIC", speed: "SPEED", long_word: "LONG WORD", restriction: "RESTRICTION", alphabet: "ALPHABET", special_challenge: "SPECIAL CHALLENGE" };
-  const parts = [styleNames[rules.style] || "CLASSIC", `最低${Number(rules.min_length || 2)}文字`];
+  const parts = [rules.style === "special_challenge" ? "参加型の制限決定あり" : "標準ルール", `最低${Number(rules.min_length || 2)}文字`];
   if (Number(rules.max_length || 0) > 0) parts.push(`最高${rules.max_length}文字`);
   if (rules.forbidden_letters) parts.push(`禁止：${String(rules.forbidden_letters).toUpperCase()}`);
   if (rules.required_letters || rules.required_letter) parts.push(`必須：${String(rules.required_letters || rules.required_letter).toUpperCase()}（${rules.required_mode === "all" ? "すべて" : "いずれか"}）`);
@@ -1961,28 +1925,10 @@ function bindEvents() {
   $("openChallenge")?.addEventListener("click", () => showScreen("challengeSetupScreen"));
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
-  document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode')
+  document.querySelectorAll('#minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode')
     .forEach(node => node.addEventListener("input", renderCustomRulesHint));
-  document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", event => {
-    renderCustomRulesHint();
-    showPlayStyleDetail(event.target.value);
-  }));
-  document.querySelectorAll(".style-choice").forEach(card => card.addEventListener("click", () => {
-    const radio = card.querySelector('input[name="playStyle"]');
-    if (!radio) return;
-    radio.checked = true;
-    renderCustomRulesHint();
-    showPlayStyleDetail(radio.value);
-  }));
-  $("styleDetailBack")?.addEventListener("click", () => {
-    $("stylePickerView").hidden = false;
-    $("styleDetailView").hidden = true;
-    $("styleRulePanel").hidden = true;
-  });
+  $("specialChallengeEnabled")?.addEventListener("change", renderCustomRulesHint);
   renderCustomRulesHint();
-  $("stylePickerView").hidden = false;
-  $("styleDetailView").hidden = true;
-  $("styleRulePanel").hidden = true;
   $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
   $("specialChallengeChooseLetter")?.addEventListener("click", () => { state.specialChallengeType = "letter"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
   $("specialChallengeChoosePos")?.addEventListener("click", () => { state.specialChallengeType = "pos"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
