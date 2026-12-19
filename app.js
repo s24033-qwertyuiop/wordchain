@@ -420,65 +420,74 @@ function initNumericDials() {
     const select = $(id);
     if (!select || select.dataset.dialReady === "true") return;
     const options = [...select.options];
-    if (options.length < 2 || !options.every(option => /^\d+$/.test(option.value))) return;
+    if (options.length < 2 || !options.every(option => /^\\d+$/.test(option.value))) return;
     select.dataset.dialReady = "true";
     const label = document.querySelector(`label[for="${id}"]`)?.textContent.trim()
       || select.getAttribute("aria-label") || "数値設定";
     const dial = document.createElement("div");
-    dial.className = "number-dial";
+    dial.className = "number-wheel";
     dial.setAttribute("role", "group");
-    dial.setAttribute("aria-label", label);
-    const minus = document.createElement("button");
-    minus.type = "button";
-    minus.className = "number-dial-step";
-    minus.textContent = "−";
-    minus.setAttribute("aria-label", label + "を小さくする");
-    const face = document.createElement("div");
-    face.className = "number-dial-face";
-    face.setAttribute("aria-live", "polite");
-    const value = document.createElement("strong");
-    value.className = "number-dial-value";
-    const unit = document.createElement("span");
-    unit.className = "number-dial-unit";
-    face.append(value, unit);
-    const plus = document.createElement("button");
-    plus.type = "button";
-    plus.className = "number-dial-step";
-    plus.textContent = "+";
-    plus.setAttribute("aria-label", label + "を大きくする");
-    const update = () => {
-      const selected = select.options[select.selectedIndex];
-      const raw = selected?.textContent.trim() || select.value;
+    dial.setAttribute("aria-label", label + "ダイヤル");
+    const slots = [-1, 0, 1].map(offset => {
+      const slot = document.createElement("button");
+      slot.type = "button";
+      slot.className = "number-wheel-slot";
+      slot.addEventListener("click", () => move(offset));
+      dial.append(slot);
+      return slot;
+    });
+    slots[1].tabIndex = 0;
+    slots[1].setAttribute("aria-live", "polite");
+    const format = option => {
+      if (!option) return "";
+      const n = option.value;
       const isTime = id === "limit" || id === "challengeSeconds";
       const isMinimum = id === "minWordLength" || id === "lobbyMinLength";
-      if (select.value === "0") {
-        value.textContent = "制限なし";
-        unit.textContent = "";
-      } else if (isMinimum && select.value === "2") {
-        value.textContent = "指定なし";
-        unit.textContent = "";
-      } else {
-        value.textContent = select.value;
-        unit.textContent = isTime ? "秒" : "文字";
-      }
-      minus.disabled = select.selectedIndex <= 0;
-      plus.disabled = select.selectedIndex >= select.options.length - 1;
+      if (n === "0") return "制限なし";
+      if (isMinimum && n === "2") return "指定なし";
+      return n + (isTime ? " 秒" : " 文字");
+    };
+    const update = () => {
+      const index = select.selectedIndex;
+      slots.forEach((slot, i) => {
+        const option = options[index + i - 1];
+        slot.textContent = format(option);
+        slot.disabled = !option || i === 1;
+        slot.classList.toggle("is-current", i === 1);
+        slot.classList.toggle("is-empty", !option);
+        slot.setAttribute("aria-label", option ? format(option) : "選択できません");
+      });
       dial.dataset.value = select.value;
     };
-    const move = direction => {
+    function move(direction) {
       const next = Math.max(0, Math.min(options.length - 1, select.selectedIndex + direction));
       if (next === select.selectedIndex) return;
       select.selectedIndex = next;
       select.dispatchEvent(new Event("change", { bubbles: true }));
       update();
-    };
-    minus.addEventListener("click", () => move(-1));
-    plus.addEventListener("click", () => move(1));
+    }
+    let touchY = null;
+    dial.addEventListener("wheel", event => {
+      event.preventDefault();
+      move(event.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+    dial.addEventListener("touchstart", event => {
+      touchY = event.touches[0]?.clientY ?? null;
+    }, { passive: true });
+    dial.addEventListener("touchend", event => {
+      if (touchY === null) return;
+      const delta = event.changedTouches[0].clientY - touchY;
+      if (Math.abs(delta) > 12) move(delta < 0 ? 1 : -1);
+      touchY = null;
+    }, { passive: true });
+    dial.addEventListener("keydown", event => {
+      if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); move(1); }
+    });
     select.addEventListener("change", update);
     select.classList.add("number-dial-source");
     select.tabIndex = -1;
     select.insertAdjacentElement("afterend", dial);
-    dial.append(minus, face, plus);
     update();
   });
 }
