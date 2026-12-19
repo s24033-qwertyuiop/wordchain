@@ -2096,6 +2096,7 @@ function bindEvents() {
   $("leave")?.addEventListener("click", handleLeaveRoom);
   $("backHome")?.addEventListener("click", handleLeaveRoom);
   $("resultHome")?.addEventListener("click", handleLeaveRoom);
+  $("rematchPanel")?.addEventListener("click", event => { const button = event.target.closest("[data-rematch-vote]"); if (button) submitRematchVote(button.dataset.rematchVote === "true"); });
 
   // ルームコードコピー
   $("copyCode")?.addEventListener("click", async () => {
