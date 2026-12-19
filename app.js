@@ -646,7 +646,20 @@ async function pollRoomState() {
   state.pollInFlight = true;
   try {
     let latest = await rpc("wc2_get", { p_id: roomCode });
-    if (latest.status === "finished") { try { latest.game_state = { ...(latest.game_state || {}), rematchStatus: await rpc("wc2_rematch_status", { p_id: roomCode }) }; } catch (voteError) { console.warn("Rematch vote sync warning:", voteError.message); } }
+    if (latest.status === "finished") {
+      try {
+        latest.game_state = { ...(latest.game_state || {}), rematchStatus: await rpc("wc2_rematch_status", { p_id: roomCode }) };
+      } catch (voteError) { console.warn("Rematch vote sync warning:", voteError.message); }
+      const myVote = latest.game_state?.rematchStatus?.votes?.find(v => (v.player_id || v.playerId) === playerId);
+      const nextCode = latest.game_state?.rematch?.newRoomCode;
+      if (myVote?.wants_rematch === true && nextCode) {
+        const nextRoom = await rpc("wc2_get", { p_id: nextCode });
+        if (nextRoom?.status === "playing" && state.room?.id === roomCode && state.socialEpoch === pollEpoch) {
+          enterRoom(nextRoom);
+          return;
+        }
+      }
+    }
     // 同じルームコードへ再接続した場合も、前の通信応答を採用しない。
     if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
 
@@ -949,16 +962,15 @@ function renderRematchPanel() {
   const players = getPlayers();
   const votes = Array.isArray(state.room.game_state?.rematchStatus?.votes) ? state.room.game_state.rematchStatus.votes : [];
   const byId = new Map(votes.map(v => [v.player_id || v.playerId, v]));
-  const answered = players.length > 0 && players.every(p => byId.has(p.id));
-  const allWant = answered && players.every(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === true);
+  const yesCount = players.filter(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === true).length;
+  const allWant = players.length > 0 && yesCount === players.length;
   const anyNo = players.some(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === false);
   const mine = byId.get(playerId);
   const choice = mine ? (mine.wants_rematch ?? mine.wantsRematch) : null;
   const isHost = state.room.host_id === playerId;
-  const statusText = allWant
-    ? (isHost ? "全員が再戦を希望しています。ホストは再戦を開始できます。" : "全員が再戦を希望しています。ホストが再戦ルームを準備しています。")
-    : anyNo && answered ? "今回は全員での再戦は行いません。"
-    : "全員の回答がそろうと再戦できるか確定します。";
+  const statusText = yesCount >= 2
+    ? (isHost ? yesCount + "人が再戦を希望しています。ホストは再戦を開始できます。" : yesCount + "人が再戦を希望しています。")
+    : "再戦には希望者が2人以上必要です。";
   panel.innerHTML =
     '<div class="rematch-head"><div><span class="section-kicker">REMATCH VOTE</span><h2>もう一度このメンバーで対戦する？</h2></div><span class="rematch-progress">' + players.filter(p => byId.has(p.id)).length + '/' + players.length + ' 回答</span></div>' +
     '<p class="rematch-caption">全員の回答が表示されます。回答はあとから変更できます。</p>' +
