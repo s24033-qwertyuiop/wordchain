@@ -386,5 +386,44 @@
     <div class="reaction-floats" id="reactionFloats" aria-live="polite"></div>
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
+  <script>
+    // Emergency navigation fallback: app.js の読み込みに失敗してもホームの2ボタンは動作させる。
+    (() => {
+      const destinations = {
+        openChallenge: "challengeSetupScreen",
+        openOnline: "onlineSetupScreen"
+      };
+      const navigate = (screenId) => {
+        document.querySelectorAll(".screen").forEach(screen => {
+          screen.classList.toggle("active", screen.id === screenId);
+        });
+        const route = screenId === "onlineSetupScreen" ? "online" : "challenge";
+        try {
+          history.pushState({ wcScreen: screenId }, "", location.pathname + location.search + "#" + route);
+        } catch (_) {}
+        window.scrollTo(0, 0);
+      };
+      Object.entries(destinations).forEach(([buttonId, screenId]) => {
+        document.getElementById(buttonId)?.addEventListener("click", () => navigate(screenId), true);
+      });
+      const showBootError = (message) => {
+        const status = document.getElementById("connectionState");
+        if (status) {
+          status.textContent = "アプリ読込エラー";
+          status.title = String(message || "JavaScriptの読み込みに失敗しました");
+          status.classList.add("error");
+        }
+        console.error("[WORD CHAIN boot]", message);
+      };
+      window.addEventListener("error", event => {
+        if (event.message || event.target?.tagName === "SCRIPT") {
+          showBootError(event.message || "スクリプトの読み込みに失敗しました");
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", event => {
+        showBootError(event.reason?.message || event.reason || "初期化中にエラーが発生しました");
+      });
+    })();
+  </script>
 </body>
 </html>
