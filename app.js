@@ -414,6 +414,66 @@ async function handleNetworkOnline() {
 // ==========================================
 // 4. 起動・Supabase接続
 // ==========================================
+function initNumericDials() {
+  const ids = ["limit", "minWordLength", "maxWordLength", "lobbyMinLength", "lobbyMaxLength", "challengeSeconds"];
+  ids.forEach(id => {
+    const select = $(id);
+    if (!select || select.dataset.dialReady === "true") return;
+    const options = [...select.options];
+    if (options.length < 2 || !options.every(option => /^\\d+$/.test(option.value))) return;
+    select.dataset.dialReady = "true";
+    const label = document.querySelector(`label[for="${id}"]`)?.textContent.trim()
+      || select.getAttribute("aria-label") || "数値設定";
+    const dial = document.createElement("div");
+    dial.className = "number-dial";
+    dial.setAttribute("role", "group");
+    dial.setAttribute("aria-label", label);
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "number-dial-step";
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", label + "を小さくする");
+    const face = document.createElement("div");
+    face.className = "number-dial-face";
+    face.setAttribute("aria-live", "polite");
+    const value = document.createElement("strong");
+    value.className = "number-dial-value";
+    const unit = document.createElement("span");
+    unit.className = "number-dial-unit";
+    face.append(value, unit);
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "number-dial-step";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", label + "を大きくする");
+    const update = () => {
+      const selected = select.options[select.selectedIndex];
+      const raw = selected?.textContent.trim() || select.value;
+      const match = raw.match(/^(.*?)(秒|文字)$/);
+      value.textContent = match ? match[1] : raw;
+      unit.textContent = match ? match[2] : (select.value === "0" ? "" : "");
+      minus.disabled = select.selectedIndex <= 0;
+      plus.disabled = select.selectedIndex >= select.options.length - 1;
+      dial.dataset.value = select.value;
+    };
+    const move = direction => {
+      const next = Math.max(0, Math.min(options.length - 1, select.selectedIndex + direction));
+      if (next === select.selectedIndex) return;
+      select.selectedIndex = next;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      update();
+    };
+    minus.addEventListener("click", () => move(-1));
+    plus.addEventListener("click", () => move(1));
+    select.addEventListener("change", update);
+    select.classList.add("number-dial-source");
+    select.tabIndex = -1;
+    select.insertAdjacentElement("afterend", dial);
+    dial.append(minus, face, plus);
+    update();
+  });
+}
+
 async function initApp() {
   applyTheme(localStorage.getItem("wc_theme") || "light");
 
@@ -422,6 +482,7 @@ async function initApp() {
     $("player").value = savedName;
   }
 
+  initNumericDials();
   bindEvents();
 
   try {
