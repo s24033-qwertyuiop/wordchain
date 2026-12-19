@@ -951,17 +951,55 @@ function renderRematchPanel() {
   const byId = new Map(votes.map(v => [v.player_id || v.playerId, v]));
   const answered = players.length > 0 && players.every(p => byId.has(p.id));
   const allWant = answered && players.every(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === true);
+  const anyNo = players.some(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === false);
   const mine = byId.get(playerId);
   const choice = mine ? (mine.wants_rematch ?? mine.wantsRematch) : null;
-  panel.innerHTML = '<div class="rematch-head"><div><span class="section-kicker">REMATCH VOTE</span><h2>もう一度このメンバーで対戦する？</h2></div><span class="rematch-progress">' + votes.length + '/' + players.length + ' 回答</span></div><p class="rematch-caption">全員の回答が表示されます。回答はあとから変更できます。</p><div class="rematch-vote-list">' + players.map(p => { const v=byId.get(p.id); const c=v?(v.wants_rematch ?? v.wantsRematch):null; const label=c===true?"再戦したい":c===false?"今回はやめる":"未回答"; const cls=c===true?"yes":c===false?"no":"pending"; return '<div class="rematch-vote-row"><span>'+escapeHtml(p.name)+(p.id===playerId?"（あなた）":"")+'</span><strong class="'+cls+'">'+label+'</strong></div>'; }).join("") + '</div><div class="rematch-actions"><button type="button" class="primary-button rematch-yes" data-rematch-vote="true" '+(choice===true?"disabled":"")+ '>再戦したい</button><button type="button" class="secondary-button rematch-no" data-rematch-vote="false" '+(choice===false?"disabled":"")+ '>今回はやめる</button></div><p class="rematch-result-note">' + (allWant?"全員が再戦を希望しています！":answered?"全員の回答がそろいました。今回は再戦しません。":"全員の回答がそろうと結果が確定します。") + '</p>';
+  const isHost = state.room.host_id === playerId;
+  const statusText = allWant
+    ? (isHost ? "全員が再戦を希望しています。ホストは再戦を開始できます。" : "全員が再戦を希望しています。ホストが再戦ルームを準備しています。")
+    : anyNo && answered ? "今回は全員での再戦は行いません。"
+    : "全員の回答がそろうと再戦できるか確定します。";
+  panel.innerHTML =
+    '<div class="rematch-head"><div><span class="section-kicker">REMATCH VOTE</span><h2>もう一度このメンバーで対戦する？</h2></div><span class="rematch-progress">' + players.filter(p => byId.has(p.id)).length + '/' + players.length + ' 回答</span></div>' +
+    '<p class="rematch-caption">全員の回答が表示されます。回答はあとから変更できます。</p>' +
+    '<div class="rematch-vote-list">' + players.map(p => {
+      const v = byId.get(p.id);
+      const c = v ? (v.wants_rematch ?? v.wantsRematch) : null;
+      const label = c === true ? "再戦したい" : c === false ? "今回はやめる" : "未回答";
+      const cls = c === true ? "yes" : c === false ? "no" : "pending";
+      return '<div class="rematch-vote-row"><span>' + escapeHtml(p.name) + (p.id === playerId ? "（あなた）" : "") + '</span><strong class="' + cls + '">' + label + '</strong></div>';
+    }).join("") + '</div>' +
+    '<div class="rematch-actions"><button type="button" class="primary-button rematch-yes" data-rematch-vote="true" ' + (choice === true ? "disabled" : "") + '>再戦したい</button><button type="button" class="secondary-button rematch-no" data-rematch-vote="false" ' + (choice === false ? "disabled" : "") + '>今回はやめる</button></div>' +
+    (allWant && isHost ? '<button type="button" class="primary-button full-button rematch-start" data-rematch-start>同じメンバーで再戦を開始</button>' : '') +
+    '<p class="rematch-result-note">' + statusText + '</p>';
 }
 async function submitRematchVote(wantsRematch) {
   if (!state.room || state.room.status !== "finished") return;
-  const roomCode=state.room.id, epoch=state.socialEpoch;
-  const button=$("rematchPanel")?.querySelector('[data-rematch-vote="' + String(wantsRematch) + '"]');
-  if(button) button.disabled=true;
-  try { await rpc("wc2_rematch_vote",{p_id:roomCode,p_pid:playerId,p_name:getPlayerName(),p_wants_rematch:wantsRematch}); if(state.room?.id===roomCode && state.socialEpoch===epoch) await pollRoomState(); }
-  catch(error) { setNotice("rematchNotice",error.message||"回答を送信できませんでした。","bad"); if(button) button.disabled=false; }
+  const roomCode = state.room.id, epoch = state.socialEpoch;
+  const button = $("rematchPanel")?.querySelector('[data-rematch-vote="' + String(wantsRematch) + '"]');
+  if (button) button.disabled = true;
+  try {
+    await rpc("wc2_rematch_vote", { p_id: roomCode, p_pid: playerId, p_name: getPlayerName(), p_wants_rematch: wantsRematch });
+    if (state.room?.id === roomCode && state.socialEpoch === epoch) await pollRoomState();
+  } catch (error) {
+    setNotice("rematchNotice", error.message || "回答を送信できませんでした。", "bad");
+    if (button) button.disabled = false;
+  }
+}
+async function startRematch() {
+  if (!state.room || state.room.status !== "finished" || state.room.host_id !== playerId) return;
+  const roomCode = state.room.id, epoch = state.socialEpoch;
+  const button = $("rematchPanel")?.querySelector("[data-rematch-start]");
+  if (button) { button.disabled = true; button.textContent = "再戦ルームを準備中…"; }
+  try {
+    const nextRoom = await rpc("wc2_rematch_start", { p_id: roomCode, p_pid: playerId });
+    if (!state.room || state.room.id !== roomCode || state.socialEpoch !== epoch) return;
+    if (!nextRoom?.id || nextRoom.status !== "playing") throw new Error("再戦ルームの開始結果を確認できませんでした。");
+    enterRoom(nextRoom);
+  } catch (error) {
+    setNotice("rematchNotice", error.message || "再戦を開始できませんでした。", "bad");
+    if (button) { button.disabled = false; button.textContent = "同じメンバーで再戦を開始"; }
+  }
 }
 function renderResultScreen(list) {
   const isSurvival = state.room.mode === "survival";
@@ -2096,7 +2134,7 @@ function bindEvents() {
   $("leave")?.addEventListener("click", handleLeaveRoom);
   $("backHome")?.addEventListener("click", handleLeaveRoom);
   $("resultHome")?.addEventListener("click", handleLeaveRoom);
-  $("rematchPanel")?.addEventListener("click", event => { const button = event.target.closest("[data-rematch-vote]"); if (button) submitRematchVote(button.dataset.rematchVote === "true"); });
+  $("rematchPanel")?.addEventListener("click", event => { const startButton = event.target.closest("[data-rematch-start]"); if (startButton) { startRematch(); return; } const button = event.target.closest("[data-rematch-vote]"); if (button) submitRematchVote(button.dataset.rematchVote === "true"); });
 
   // ルームコードコピー
   $("copyCode")?.addEventListener("click", async () => {
