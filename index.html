@@ -7,7 +7,7 @@
   <title>WORD CHAIN — Online English Word Game</title>
   <link rel="stylesheet" href="style.css?v=chromebook-split-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=profile-edit-2"></script>
+  <script type="module" src="app.js?v=profile-header-avatar-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -19,7 +19,7 @@
       </a>
       <div class="top-actions">
         <span class="connection-state" id="connectionState"><i></i> 接続中...</span>
-        <button class="icon-button account-toggle" id="accountToggle" type="button" aria-label="プロフィール・アカウント" aria-expanded="false" title="プロフィール・アカウント"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.5-3.5 3.2-5.5 7.2-5.5s6.7 2 7.2 5.5"></path></svg></button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
+        <button class="icon-button account-toggle" id="accountToggle" type="button" aria-label="プロフィールを編集" title="プロフィールを編集"><span class="account-toggle-avatar" id="accountToggleAvatar" aria-hidden="true">🙂</span></button><button class="icon-button" id="settingsToggle" type="button" aria-label="設定" aria-expanded="false">⚙</button>
       </div>
     </header>
 
@@ -204,7 +204,7 @@
           </div>
         </div>
         <label class="profile-edit-bio-field">自己紹介<textarea id="profileBio" maxlength="80" rows="3" placeholder="ひとこと（80文字以内）"></textarea><span>80文字以内</span></label>
-        <div class="profile-edit-actions"><span id="profileEditNotice" class="muted-copy">変更内容はアカウントに保存されます。</span><button class="primary-button" id="profileSave" type="button">変更を保存</button></div>
+        <div class="profile-edit-actions"><span id="profileEditNotice" class="muted-copy">変更内容はアカウントに保存されます。</span><div class="profile-edit-action-buttons"><button class="secondary-button" id="profileAccountManage" type="button">アカウント管理</button><button class="primary-button" id="profileSave" type="button">変更を保存</button></div></div>
       </section>
     </section>
 
