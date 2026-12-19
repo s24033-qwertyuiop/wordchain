@@ -452,7 +452,8 @@ function initNumericDials() {
       slots.forEach((slot, i) => {
         const option = options[index + i - 1];
         slot.textContent = format(option);
-        slot.disabled = !option || i === 1;
+        slot.disabled = !option;
+        slot.tabIndex = i === 1 ? 0 : -1;
         slot.classList.toggle("is-current", i === 1);
         slot.classList.toggle("is-empty", !option);
         slot.setAttribute("aria-label", option ? format(option) : "選択できません");
