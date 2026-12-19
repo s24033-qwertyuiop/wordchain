@@ -7,7 +7,7 @@
   <title>WORD CHAIN — Online English Word Game</title>
   <link rel="stylesheet" href="style.css?v=chromebook-split-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=ux-polish-11"></script>
+  <script type="module" src="app.js?v=profile-edit-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -170,6 +170,15 @@
       <section class="surface profile-card">
         <div class="section-kicker">MATCH SUMMARY</div>
         <p class="profile-display-name" id="profileDisplayName">Player</p>
+        <section class="profile-edit-section" aria-label="プロフィール編集">
+          <div class="profile-edit-heading"><strong>プロフィールを編集</strong><span>PUBLIC PROFILE</span></div>
+          <div class="profile-edit-grid">
+            <label>表示名<input id="profileEditName" type="text" maxlength="16" autocomplete="nickname" placeholder="16文字以内"></label>
+            <label>アイコン<select id="profileAvatarChoice" aria-label="プロフィールアイコン"><option value="🙂">🙂</option><option value="😎">😎</option><option value="🤓">🤓</option><option value="🦊">🦊</option><option value="🐼">🐼</option><option value="🐸">🐸</option><option value="🐱">🐱</option><option value="🐧">🐧</option><option value="🐉">🐉</option><option value="⭐">⭐</option><option value="🔥">🔥</option><option value="⚡">⚡</option><option value="🎯">🎯</option><option value="👑">👑</option></select></label>
+            <label class="profile-bio-field">自己紹介<textarea id="profileBio" maxlength="80" rows="2" placeholder="ひとこと（80文字以内）"></textarea></label>
+          </div>
+          <div class="profile-edit-actions"><span id="profileEditNotice" class="muted-copy">プロフィール情報を編集できます。</span><button class="primary-button" id="profileSave" type="button">変更を保存</button></div>
+        </section>
         <div class="profile-stats"><div><small>試合数</small><strong id="profileMatches">0</strong></div><div><small>勝利</small><strong id="profileWins">0</strong></div><div><small>勝率</small><strong id="profileWinRate">—</strong></div></div>
         <details class="compact-disclosure profile-history-disclosure"><summary><span>最近の対戦</span><span id="profileHistoryCount" class="muted-copy">0件</span></summary><div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div></details>
         <p id="profileMessage" class="form-message" aria-live="polite"></p>
