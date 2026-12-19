@@ -7,7 +7,7 @@
   <title>WORD CHAIN — Online English Word Game</title>
   <link rel="stylesheet" href="style.css?v=chromebook-split-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=profile-header-avatar-1"></script>
+  <script type="module" src="app.js?v=account-menu-profile-edit-2"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -42,6 +42,7 @@
         <div class="account-shortcuts">
           <button class="account-shortcut" id="accountProfileOpen" type="button"><span>戦績</span><b>→</b></button>
           <button class="account-shortcut" id="accountRankingsOpen" type="button"><span>ランキング</span><b>→</b></button>
+          <button class="account-shortcut" id="accountProfileEditOpen" type="button"><span>プロフィール編集</span><b>→</b></button>
         </div>
         <div class="account-form-heading">アカウント管理</div>
         <div id="accountFields" class="account-fields">
@@ -170,7 +171,6 @@
       <section class="surface profile-card">
         <div class="section-kicker">PLAYER PROFILE</div>
         <div class="profile-identity"><span class="profile-avatar-display" id="profileAvatarDisplay" aria-hidden="true">🙂</span><div><p class="profile-display-name" id="profileDisplayName">Player</p><p class="profile-bio-display" id="profileBioDisplay"></p></div></div>
-        <div class="profile-toolbar"><span class="muted-copy">プロフィール情報</span><button class="secondary-button" id="profileEditOpen" type="button">プロフィールを編集</button></div>
         <div class="section-kicker profile-record-kicker">MATCH SUMMARY</div>
         <div class="profile-stats"><div><small>試合数</small><strong id="profileMatches">0</strong></div><div><small>勝利</small><strong id="profileWins">0</strong></div><div><small>勝率</small><strong id="profileWinRate">—</strong></div></div>
         <details class="compact-disclosure profile-history-disclosure"><summary><span>最近の対戦</span><span id="profileHistoryCount" class="muted-copy">0件</span></summary><div id="profileHistory" class="profile-history"><p class="restriction-empty">読み込み中...</p></div></details>
