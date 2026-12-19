@@ -157,11 +157,11 @@ function renderSpecialChallengeController(room, currentPlayer) {
   const mine = (challenge.submissions || []).some(item => item.playerId === playerId);
   $("specialChallengePickArea").classList.toggle("hidden", !isCandidate || mine);
   $("specialChallengeWaitArea").classList.toggle("hidden", isCandidate && !mine);
-  $("specialChallengeWaitTitle").textContent = "提出しました。ほかの担当者を待っています";
+  $("specialChallengeWaitTitle").textContent = "制限を提出しました";
   $("specialChallengePreviousWord").textContent = room.game_state?.lastWord || "START";
   const left = Math.max(0, Math.ceil((Number(challenge.deadline || 0) - Date.now()) / 1000));
   $("specialChallengeSelectionTimer").textContent = left + "s";
-  $("specialChallengeCandidateCount").textContent = (challenge.submissions || []).length + "/" + candidates.length + " 提出";
+  $("specialChallengeCandidateCount").textContent = "提出 " + (challenge.submissions || []).length + "/" + candidates.length + "人";
   // 種類選択と詳細選択を同時に表示し、画面切り替えをなくす。
   $("specialChallengeTypeStep").classList.remove("hidden");
   $("specialChallengeDetailStep").classList.remove("hidden");
