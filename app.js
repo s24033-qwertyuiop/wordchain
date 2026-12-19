@@ -1797,8 +1797,10 @@ async function loginExistingAccount() {
 async function openProfile() {
   showScreen("profileScreen");
   const profileEpoch = ++state.profileEpoch;
-  if ($("profileDisplayName")) $("profileDisplayName").textContent = getPlayerName();
   const metadata = state.accountUser?.user_metadata || {};
+  if ($("profileDisplayName")) $("profileDisplayName").textContent = getPlayerName();
+  if ($("profileAvatarDisplay")) $("profileAvatarDisplay").textContent = metadata.wc_avatar || "🙂";
+  if ($("profileBioDisplay")) $("profileBioDisplay").textContent = String(metadata.wc_bio || "");
   if ($("profileEditName")) $("profileEditName").value = getPlayerName();
   if ($("profileAvatarChoice")) $("profileAvatarChoice").value = metadata.wc_avatar || "🙂";
   if ($("profileBio")) $("profileBio").value = String(metadata.wc_bio || "").slice(0, 80);
@@ -1876,6 +1878,8 @@ async function saveEditableProfile() {
     if ($("player")) $("player").value = name;
     localStorage.setItem("wc_player_name", name);
     if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+    if ($("profileAvatarDisplay")) $("profileAvatarDisplay").textContent = avatar;
+    if ($("profileBioDisplay")) $("profileBioDisplay").textContent = bio;
     if (message) message.textContent = "プロフィールを保存しました。";
   } catch (error) {
     if (message) message.textContent = "保存できませんでした：" + (error.message || "通信エラー");
