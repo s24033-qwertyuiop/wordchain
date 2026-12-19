@@ -158,9 +158,6 @@ function renderSpecialChallengeController(room, currentPlayer) {
   // 種類選択と詳細選択を同時に表示し、画面切り替えをなくす。
   $("specialChallengeTypeStep").classList.remove("hidden");
   $("specialChallengeDetailStep").classList.remove("hidden");
-  $("specialChallengeLetterPanel").classList.remove("hidden");
-  $("specialChallengePosPanel").classList.remove("hidden");
-  $("specialChallengeLengthPanel").classList.remove("hidden");
   $("specialChallengeSubmit").disabled = !state.specialChallengeValue || state.specialChallengeSending;
   $("specialChallengeSubmit").textContent = state.specialChallengeSending ? "送信中…" : "この制限を提出する";
   $("specialChallengeLetterGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.letter === state.specialChallengeValue));
