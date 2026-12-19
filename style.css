@@ -1756,3 +1756,57 @@ button{touch-action:manipulation}
  #gameScreen .word-input-row button{font-size:12px;padding:10px}
  #gameScreen .input-caption{font-size:9px}
 }
+
+
+/* Lobby + result refinement */
+#lobbyScreen .screen-heading{padding-bottom:18px}
+#lobbyScreen .lobby-grid{grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:16px;align-items:start}
+#lobbyScreen .room-card,#lobbyScreen .participants-card{padding:clamp(18px,2.5vw,27px);border-radius:20px}
+#lobbyScreen .room-card{position:relative;overflow:hidden}
+#lobbyScreen .room-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+#lobbyScreen .room-code-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 5px}
+#lobbyScreen .room-code-line .code{min-width:0;font-size:clamp(29px,4.2vw,43px);letter-spacing:.11em;overflow-wrap:anywhere;line-height:1.15}
+#lobbyScreen .room-code-line .copy-button{flex:0 0 auto;width:auto;min-width:112px;min-height:42px;padding:0 13px;border-radius:10px;font-size:11px;font-weight:800;color:var(--text);background:var(--surface2);border-color:var(--line)}
+#lobbyScreen .room-code-line .copy-button:hover{border-color:var(--blue);color:var(--cyan)}
+#lobbyScreen .room-card>.muted-copy{margin:7px 0 15px;line-height:1.5}
+#lobbyScreen .room-meta{margin:15px 0;padding:13px 0;font-weight:800}
+#lobbyScreen .lobby-rules-summary{padding:13px 14px;line-height:1.75;border-radius:12px}
+#lobbyScreen #lobbyMessage{min-height:46px;margin:14px 0 10px}
+#lobbyScreen #start{min-height:54px;font-size:14px}
+#lobbyScreen .participants-card{position:relative}
+#lobbyScreen .participants-card .card-title-row{margin-bottom:7px}
+#lobbyScreen .participants-card .card-title-row h2{margin:7px 0 14px}
+#lobbyScreen #lobbyPlayers{display:grid;gap:8px;max-height:min(58vh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:2px}
+#lobbyScreen #lobbyPlayers .player-row{min-height:52px;padding:12px 14px}
+#lobbyScreen .lobby-rule-editor{margin-top:14px}
+#lobbyScreen .lobby-rule-editor>summary{padding:5px 1px}
+#resultScreen .result-wrap{width:100%;max-width:1040px;margin:18px auto 0;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;text-align:left}
+#resultScreen .result-layout{grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:16px;align-items:start}
+#resultScreen .result-left,#resultScreen .result-right{border-radius:20px}
+#resultScreen .result-left{padding:clamp(20px,3vw,32px)}
+#resultScreen .result-right{padding:clamp(18px,2.5vw,26px);position:sticky;top:16px}
+#resultScreen .result-left .result-symbol{width:52px;height:52px}
+#resultScreen .result-left h1{font-size:clamp(36px,5vw,50px)}
+#resultScreen .result-insights{margin:18px 0}
+#resultScreen .result-list{max-height:min(46vh,390px)}
+#resultScreen .result-history-disclosure{margin-top:14px;text-align:left}
+#resultScreen .result-right .rematch-panel{padding:clamp(16px,2.3vw,23px);margin:0}
+#resultScreen .result-right #resultHome{min-height:48px}
+@media(max-width:760px){
+ #lobbyScreen .lobby-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ #lobbyScreen .room-card,#lobbyScreen .participants-card{padding:16px}
+ #lobbyScreen .room-code-line{gap:8px}
+ #lobbyScreen .room-code-line .code{font-size:clamp(27px,8vw,36px);letter-spacing:.08em}
+ #lobbyScreen .room-code-line .copy-button{min-width:102px;min-height:40px;padding:0 10px}
+ #lobbyScreen #lobbyPlayers{max-height:260px}
+ #resultScreen .result-wrap{width:100%;margin:8px auto 0;padding:0}
+ #resultScreen .result-layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ #resultScreen .result-left,#resultScreen .result-right{padding:18px 15px}
+ #resultScreen .result-right{position:static}
+ #resultScreen .result-left h1{font-size:clamp(34px,9vw,44px)}
+ #resultScreen .result-list{max-height:32vh}
+}
+@media(max-width:380px){
+ #lobbyScreen .room-code-line{align-items:stretch;flex-direction:column}
+ #lobbyScreen .room-code-line .copy-button{width:100%}
+}
