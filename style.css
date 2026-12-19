@@ -2271,3 +2271,26 @@ input,select,button{max-width:100%}
  #profileEditScreen .profile-live-preview-copy strong{font-size:15px}
  #profileEditScreen .profile-live-preview-tag{display:none}
 }
+
+
+/* PROFILE EDITOR — wider, two-column desktop layout */
+#profileEditScreen .profile-editor-card{
+  width:100%;max-width:1120px;margin:0 auto;padding:clamp(24px,3vw,40px);
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:clamp(24px,4vw,52px);row-gap:0;align-items:start
+}
+#profileEditScreen .profile-editor-card>.section-kicker,
+#profileEditScreen .profile-live-preview,
+#profileEditScreen .profile-edit-actions{grid-column:1/-1}
+#profileEditScreen .profile-edit-name-field{grid-column:1;grid-row:3}
+#profileEditScreen .profile-avatar-picker{grid-column:2;grid-row:3 / span 2;margin-top:22px}
+#profileEditScreen .profile-edit-bio-field{grid-column:1;grid-row:4}
+#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#profileEditScreen .profile-avatar-option{min-height:64px}
+#profileEditScreen .profile-edit-actions{grid-row:5}
+@media(max-width:760px){
+ #profileEditScreen .profile-editor-card{display:block;max-width:600px;padding:clamp(18px,4vw,28px)}
+ #profileEditScreen .profile-avatar-picker{margin-top:25px}
+ #profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #profileEditScreen .profile-edit-actions{display:flex}
+}
+@media(max-width:560px){#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
