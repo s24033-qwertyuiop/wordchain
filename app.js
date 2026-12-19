@@ -134,9 +134,9 @@ function renderSpecialChallengeController(room, currentPlayer) {
   const challenge = room.game_state?.specialChallenge || {};
   const selecting = room.status === "playing" && room.game_state?.customRules?.style === "special_challenge" && challenge.phase === "selecting";
   const candidates = Array.isArray(challenge.candidates) ? challenge.candidates : [];
+  // 制限選択画面は担当者だけに表示する。回答者は通常の回答画面のまま待機。
   const isCandidate = selecting && candidates.includes(playerId);
-  const isAnswerer = selecting && currentPlayer?.id === playerId;
-  const visible = isCandidate || isAnswerer;
+  const visible = isCandidate;
   controller.classList.toggle("hidden", !visible);
   $("gameScreen")?.classList.toggle("special-challenge-focus", visible);
   if (!visible) return;
@@ -150,7 +150,7 @@ function renderSpecialChallengeController(room, currentPlayer) {
   const mine = (challenge.submissions || []).some(item => item.playerId === playerId);
   $("specialChallengePickArea").classList.toggle("hidden", !isCandidate || mine);
   $("specialChallengeWaitArea").classList.toggle("hidden", isCandidate && !mine);
-  $("specialChallengeWaitTitle").textContent = isAnswerer ? "制限が決まるまで待機してください" : "提出しました。ほかの担当者を待っています";
+  $("specialChallengeWaitTitle").textContent = "提出しました。ほかの担当者を待っています";
   $("specialChallengePreviousWord").textContent = room.game_state?.lastWord || "START";
   const left = Math.max(0, Math.ceil((Number(challenge.deadline || 0) - Date.now()) / 1000));
   $("specialChallengeSelectionTimer").textContent = left + "s";
