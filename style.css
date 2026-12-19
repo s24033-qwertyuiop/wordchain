@@ -2238,3 +2238,36 @@ input,select,button{max-width:100%}
 
 /* Account menu: make the third shortcut a clear full-width action */
 #accountPanel .account-shortcuts #accountProfileEditOpen{grid-column:1/-1}
+
+
+/* Profile editor live preview and clearer field guidance */
+#profileEditScreen .profile-live-preview{
+  position:relative;display:flex;align-items:center;gap:16px;margin:18px 0 8px;padding:18px;
+  border:1px solid color-mix(in srgb,var(--blue) 32%,var(--line));border-radius:16px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--blue) 10%,var(--surface2)),var(--surface2));
+  min-width:0;overflow:hidden
+}
+#profileEditScreen .profile-live-preview:after{
+  content:"";position:absolute;width:150px;height:150px;right:-65px;top:-90px;border-radius:50%;
+  background:color-mix(in srgb,var(--cyan) 13%,transparent);pointer-events:none
+}
+#profileEditScreen .profile-live-preview-avatar{
+  display:grid;place-items:center;flex:0 0 66px;width:66px;height:66px;border-radius:20px;
+  border:1px solid var(--line);background:var(--surface);font-size:36px;box-shadow:0 5px 18px #0001
+}
+#profileEditScreen .profile-live-preview-copy{display:grid;gap:4px;min-width:0;z-index:1}
+#profileEditScreen .profile-live-preview-copy>span{font-size:8px;letter-spacing:.17em;font-weight:900;color:var(--cyan)}
+#profileEditScreen .profile-live-preview-copy strong{font-size:17px;overflow-wrap:anywhere}
+#profileEditScreen .profile-live-preview-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#profileEditScreen .profile-live-preview-tag{margin-left:auto;align-self:flex-start;padding:5px 7px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.1em;white-space:nowrap;z-index:1}
+#profileEditScreen .profile-field-counter{display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:500;color:var(--muted)}
+#profileEditScreen .profile-field-counter b{font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:800;white-space:nowrap}
+#profileEditScreen .profile-edit-name-field,#profileEditScreen .profile-edit-bio-field{gap:9px}
+#profileEditScreen .profile-avatar-option{min-height:54px}
+#profileEditScreen .profile-avatar-option:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:560px){
+ #profileEditScreen .profile-live-preview{gap:12px;padding:14px}
+ #profileEditScreen .profile-live-preview-avatar{flex-basis:56px;width:56px;height:56px;border-radius:16px;font-size:30px}
+ #profileEditScreen .profile-live-preview-copy strong{font-size:15px}
+ #profileEditScreen .profile-live-preview-tag{display:none}
+}
