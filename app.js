@@ -11,6 +11,7 @@ const SCREENS = [
   "homeScreen",
   "onlineSetupScreen",
   "profileScreen",
+  "profileEditScreen",
   "rankingsScreen",
   "lobbyScreen",
   "gameScreen",
