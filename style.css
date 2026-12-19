@@ -2234,3 +2234,7 @@ input,select,button{max-width:100%}
 #profileEditScreen .profile-edit-action-buttons{display:flex;align-items:center;gap:9px;flex:0 0 auto}
 #profileEditScreen .profile-edit-action-buttons button{min-height:44px;padding:10px 15px}
 @media(max-width:560px){#profileEditScreen .profile-edit-action-buttons{width:100%}#profileEditScreen .profile-edit-action-buttons button{flex:1}}
+
+
+/* Account menu: make the third shortcut a clear full-width action */
+#accountPanel .account-shortcuts #accountProfileEditOpen{grid-column:1/-1}
