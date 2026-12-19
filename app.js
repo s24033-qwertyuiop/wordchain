@@ -1802,8 +1802,8 @@ async function openProfile() {
   if ($("profileAvatarDisplay")) $("profileAvatarDisplay").textContent = metadata.wc_avatar || "🙂";
   if ($("profileBioDisplay")) $("profileBioDisplay").textContent = String(metadata.wc_bio || "");
   if ($("profileEditName")) $("profileEditName").value = getPlayerName();
-  if ($("profileAvatarChoice")) $("profileAvatarChoice").value = metadata.wc_avatar || "🙂";
   if ($("profileBio")) $("profileBio").value = String(metadata.wc_bio || "").slice(0, 80);
+  setProfileAvatarChoice(metadata.wc_avatar || "🙂");
   if ($("profileEditNotice")) $("profileEditNotice").textContent = state.accountUser?.is_anonymous
     ? "ゲストプロフィールはこの端末のゲストアカウントに保存されます。"
     : "変更内容はアカウントに保存され、別端末にも反映されます。";
@@ -1847,6 +1847,14 @@ async function openProfile() {
   }
 }
 
+function setProfileAvatarChoice(avatar) {
+  const options = document.querySelectorAll("#profileAvatarGrid .profile-avatar-option");
+  options.forEach(option => {
+    const selected = option.dataset.avatar === avatar;
+    option.setAttribute("aria-pressed", String(selected));
+  });
+}
+
 async function saveEditableProfile() {
   const button = $("profileSave");
   const message = $("profileEditNotice");
@@ -1855,7 +1863,7 @@ async function saveEditableProfile() {
     return;
   }
   const name = String($("profileEditName")?.value || "").trim().slice(0, 16);
-  const avatar = $("profileAvatarChoice")?.value || "🙂";
+  const avatar = document.querySelector("#profileAvatarGrid .profile-avatar-option[aria-pressed='true']")?.dataset.avatar || "🙂";
   const bio = String($("profileBio")?.value || "").trim().slice(0, 80);
   if (!name) {
     if (message) message.textContent = "表示名を入力してください。";
@@ -2058,6 +2066,12 @@ function bindEvents() {
   $("rankingCategory")?.addEventListener("change", openRankings);
   $("rankingsRefresh")?.addEventListener("click", openRankings);
   $("profileSave")?.addEventListener("click", saveEditableProfile);
+  $("profileEditOpen")?.addEventListener("click", () => showScreen("profileEditScreen"));
+  $("profileEditBack")?.addEventListener("click", () => showScreen("profileScreen"));
+  $("profileAvatarGrid")?.addEventListener("click", event => {
+    const option = event.target.closest(".profile-avatar-option");
+    if (option) setProfileAvatarChoice(option.dataset.avatar);
+  });
   $("profileBack")?.addEventListener("click", () => showScreen("homeScreen"));
   $("rankingsBack")?.addEventListener("click", () => showScreen("homeScreen"));
 
