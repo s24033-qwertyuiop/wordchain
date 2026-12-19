@@ -1886,6 +1886,13 @@ function bindEvents() {
     renderCustomRulesHint();
     showPlayStyleDetail(event.target.value);
   }));
+  document.querySelectorAll(".style-choice").forEach(card => card.addEventListener("click", () => {
+    const radio = card.querySelector('input[name="playStyle"]');
+    if (!radio) return;
+    radio.checked = true;
+    renderCustomRulesHint();
+    showPlayStyleDetail(radio.value);
+  }));
   $("styleDetailBack")?.addEventListener("click", () => {
     if ($("stylePickerView")) $("stylePickerView").hidden = false;
     if ($("styleDetailView")) $("styleDetailView").hidden = true;
