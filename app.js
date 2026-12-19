@@ -219,12 +219,13 @@ function showPlayStyleDetail(style) {
   const [title, description] = info[selected] || info.classic;
   if ($("styleDetailTitle")) $("styleDetailTitle").textContent = title;
   if ($("styleDetailDescription")) $("styleDetailDescription").textContent = description;
-  if (picker) picker.hidden = false;
-  if (detail) detail.hidden = true;
-  if (panel) panel.hidden = true;
-  if (picker) picker.hidden = false;
+  if (picker) picker.hidden = true;
   if (detail) detail.hidden = false;
   if (panel) panel.hidden = false;
+  document.querySelectorAll("[data-style-fields]").forEach(node => {
+    const styles = (node.dataset.styleFields || "").split(",").map(value => value.trim());
+    node.hidden = !styles.includes(selected);
+  });
   const card = document.querySelector('.style-choice[data-style="' + selected + '"]');
   document.querySelectorAll(".style-choice").forEach(node => node.classList.toggle("style-choice-active", node === card));
 }
@@ -1888,8 +1889,26 @@ function bindEvents() {
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
   document.querySelectorAll('input[name="playStyle"], #minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode, #wordDifficulty')
     .forEach(node => node.addEventListener("input", renderCustomRulesHint));
-  document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", renderCustomRulesHint));
+  document.querySelectorAll('input[name="playStyle"]').forEach(node => node.addEventListener("change", event => {
+    renderCustomRulesHint();
+    showPlayStyleDetail(event.target.value);
+  }));
+  document.querySelectorAll(".style-choice").forEach(card => card.addEventListener("click", () => {
+    const radio = card.querySelector('input[name="playStyle"]');
+    if (!radio) return;
+    radio.checked = true;
+    renderCustomRulesHint();
+    showPlayStyleDetail(radio.value);
+  }));
+  $("styleDetailBack")?.addEventListener("click", () => {
+    $("stylePickerView").hidden = false;
+    $("styleDetailView").hidden = true;
+    $("styleRulePanel").hidden = true;
+  });
   renderCustomRulesHint();
+  $("stylePickerView").hidden = false;
+  $("styleDetailView").hidden = true;
+  $("styleRulePanel").hidden = true;
   $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
   $("specialChallengeChooseLetter")?.addEventListener("click", () => { state.specialChallengeType = "letter"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
   $("specialChallengeChoosePos")?.addEventListener("click", () => { state.specialChallengeType = "pos"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
