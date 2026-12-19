@@ -1626,3 +1626,74 @@ button{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){
   html:focus-within{scroll-behavior:auto}
 }
+
+
+/* ==========================================
+   HOME + MATCH SETUP — visual hierarchy pass
+   ========================================== */
+.home-hero{padding-top:clamp(38px,6vw,68px);padding-bottom:clamp(25px,4vw,38px)}
+.home-hero .eyebrow{font-size:10px}
+.home-hero h1{max-width:760px;letter-spacing:-.065em}
+.home-hero>p{font-size:clamp(13px,1.5vw,16px);line-height:1.7}
+.home-mode-picker{gap:18px;margin-top:10px}
+.home-mode-card{min-height:270px;padding:clamp(22px,3vw,32px);border-radius:24px}
+.home-mode-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));opacity:.9}
+.home-mode-card:after{content:"";position:absolute;width:190px;height:190px;right:-95px;top:65px;border-radius:50%;border:1px solid color-mix(in srgb,var(--blue) 14%,transparent);pointer-events:none}
+.home-mode-card>*{position:relative;z-index:1}
+.home-mode-icon{width:52px;height:52px;margin:22px 0 16px;border:1px solid color-mix(in srgb,var(--blue) 13%,transparent)}
+.online-mode-card:before{background:linear-gradient(90deg,#8bc4ff,#72e3e8)}
+.online-mode-card:after{border-color:#ffffff24}
+.home-mode-card:active{transform:scale(.99)}
+.home-mode-action{font-size:13px}
+.online-setup-layout{gap:18px}
+.player-settings-card,.custom-rules-card{border-radius:21px}
+.player-settings-card{padding:clamp(20px,3vw,29px)}
+.player-settings-grid{gap:16px}
+.player-settings-grid>div{min-width:0}
+.player-settings-grid input,.player-settings-grid select{min-height:49px}
+.custom-rules-card{padding:clamp(20px,3vw,29px)}
+.custom-rules-intro{max-width:720px;line-height:1.7}
+.style-picker-intro{padding:13px 15px;margin:0 0 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+.style-picker-intro>span{font-size:10px;font-weight:850;letter-spacing:.14em;color:var(--cyan)}
+.style-picker-intro p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
+.style-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.style-choice{position:relative;min-height:78px;padding:13px 14px;border-radius:15px;transition:border-color .16s,background .16s,transform .16s}
+.style-choice:hover{border-color:color-mix(in srgb,var(--blue) 55%,var(--line));transform:translateY(-1px)}
+.style-choice:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 35%,transparent)}
+.style-choice input{width:16px;height:16px;min-height:16px;margin:0;accent-color:var(--blue)}
+.style-choice b{font-size:11px;letter-spacing:.055em}
+.style-choice small{font-size:11px;line-height:1.45}
+.style-choice-special{grid-column:auto}
+.style-detail-view{margin-top:16px}
+.style-detail-heading{padding:18px 20px;border:1px solid var(--line);border-radius:15px;background:var(--surface2)}
+.custom-rule-panel{margin-top:14px;border-radius:16px}
+.custom-rule-panel-head{align-items:center;flex-wrap:wrap;gap:8px}
+.custom-rule-fields{gap:14px}
+@media(max-width:900px){
+ .style-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .home-hero{padding-top:34px;padding-bottom:22px}
+ .home-mode-picker{gap:12px}
+ .home-mode-card{min-height:230px;border-radius:19px}
+ .online-setup-layout{gap:12px}
+ .player-settings-grid{grid-template-columns:1fr 1fr}
+ .player-settings-grid>div:first-child{grid-column:1/-1}
+ .style-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .style-choice{min-height:72px;padding:11px}
+}
+@media(max-width:480px){
+ .home-hero{padding-top:27px}
+ .home-hero h1{font-size:clamp(39px,12vw,52px)}
+ .home-mode-picker{grid-template-columns:1fr}
+ .home-mode-card{min-height:196px;padding:19px 20px}
+ .home-mode-icon{width:43px;height:43px;margin:13px 0 10px}
+ .home-mode-description{max-width:30em}
+ .player-settings-grid{grid-template-columns:1fr}
+ .player-settings-grid>div:first-child{grid-column:auto}
+ .custom-rules-card{padding:17px}
+ .style-choice-grid{grid-template-columns:1fr 1fr}
+ .style-choice{gap:7px;min-height:68px;padding:9px}
+ .style-choice small{font-size:10px}
+ .custom-rule-fields{grid-template-columns:1fr 1fr}
+}
