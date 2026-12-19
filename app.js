@@ -1798,6 +1798,13 @@ async function openProfile() {
   showScreen("profileScreen");
   const profileEpoch = ++state.profileEpoch;
   if ($("profileDisplayName")) $("profileDisplayName").textContent = getPlayerName();
+  const metadata = state.accountUser?.user_metadata || {};
+  if ($("profileEditName")) $("profileEditName").value = getPlayerName();
+  if ($("profileAvatarChoice")) $("profileAvatarChoice").value = metadata.wc_avatar || "🙂";
+  if ($("profileBio")) $("profileBio").value = String(metadata.wc_bio || "").slice(0, 80);
+  if ($("profileEditNotice")) $("profileEditNotice").textContent = state.accountUser?.is_anonymous
+    ? "ゲストプロフィールはこの端末のゲストアカウントに保存されます。"
+    : "変更内容はアカウントに保存され、別端末にも反映されます。";
   $("profileMessage").textContent = "";
   $("profileHistory").innerHTML = '<p class="restriction-empty">読み込み中...</p>';
   try {
@@ -1835,6 +1842,45 @@ async function openProfile() {
     if (profileEpoch !== state.profileEpoch) return;
     $("profileHistory").innerHTML = '<p class="restriction-empty">履歴を読み込めませんでした。</p>';
     $("profileMessage").textContent = `読み込みエラー：${error.message}`;
+  }
+}
+
+async function saveEditableProfile() {
+  const button = $("profileSave");
+  const message = $("profileEditNotice");
+  if (!state.connected || !state.accountUser) {
+    if (message) message.textContent = "サーバーに接続してから保存してください。";
+    return;
+  }
+  const name = String($("profileEditName")?.value || "").trim().slice(0, 16);
+  const avatar = $("profileAvatarChoice")?.value || "🙂";
+  const bio = String($("profileBio")?.value || "").trim().slice(0, 80);
+  if (!name) {
+    if (message) message.textContent = "表示名を入力してください。";
+    $("profileEditName")?.focus();
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = "保存中…"; }
+  if (message) message.textContent = "プロフィールを保存しています…";
+  try {
+    const client = getSupabaseClient();
+    const { error: profileError } = await client.from("wc_profiles").upsert(
+      { user_id: state.accountUser.id, display_name: name }, { onConflict: "user_id" }
+    );
+    if (profileError) throw profileError;
+    const { data, error: metadataError } = await client.auth.updateUser({
+      data: { wc_avatar: avatar, wc_bio: bio }
+    });
+    if (metadataError) throw metadataError;
+    if (data?.user) state.accountUser = data.user;
+    if ($("player")) $("player").value = name;
+    localStorage.setItem("wc_player_name", name);
+    if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
+    if (message) message.textContent = "プロフィールを保存しました。";
+  } catch (error) {
+    if (message) message.textContent = "保存できませんでした：" + (error.message || "通信エラー");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "変更を保存"; }
   }
 }
 
@@ -2007,6 +2053,7 @@ function bindEvents() {
   $("rankingsOpen")?.addEventListener("click", openRankings);
   $("rankingCategory")?.addEventListener("change", openRankings);
   $("rankingsRefresh")?.addEventListener("click", openRankings);
+  $("profileSave")?.addEventListener("click", saveEditableProfile);
   $("profileBack")?.addEventListener("click", () => showScreen("homeScreen"));
   $("rankingsBack")?.addEventListener("click", () => showScreen("homeScreen"));
 
