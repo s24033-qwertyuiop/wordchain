@@ -114,6 +114,12 @@ function specialChallengeIsSelecting() {
   return state.room?.game_state?.customRules?.style === "special_challenge"
     && state.room?.game_state?.specialChallenge?.phase === "selecting";
 }
+function specialChallengeIsMySelection() {
+  const challenge = state.room?.game_state?.specialChallenge;
+  return specialChallengeIsSelecting()
+    && Array.isArray(challenge?.candidates)
+    && challenge.candidates.includes(playerId);
+}
 function specialChallengeDescription(challenge) {
   if (!challenge) return "";
   if (challenge.type === "letter") return "アルファベット「" + String(challenge.value).toUpperCase() + "」を使わずに答えてください。";
@@ -2177,7 +2183,7 @@ function bindEvents() {
       e.preventDefault();
       $("chatDrawer").classList.contains("open") ? closeChatDrawer() : openChatDrawer();
     }
-    if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn() && !specialChallengeIsSelecting()) {
+    if (!isTyping && e.code === "Space" && $("gameScreen").classList.contains("active") && isMyTurn() && !specialChallengeIsMySelection()) {
       e.preventDefault();
       $("wordInput")?.focus({ preventScroll: true });
     }
