@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=wheel-range-polish-1">
+  <link rel="stylesheet" href="style.css?v=participation-clarity-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=wheel-range-polish-1"></script>
+  <script type="module" src="app.js?v=participation-clarity-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -126,9 +126,14 @@
           <div class="unified-rule-section unified-special-section">
             <label class="unified-special-toggle" for="specialChallengeEnabled">
               <input id="specialChallengeEnabled" type="checkbox">
-              <span><strong>参加型の制限決定</strong><small>回答者以外のプレイヤーが、毎ターン制限を提案します。</small></span>
+              <span><strong>みんなで決める追加ルール</strong><small>回答者以外のプレイヤーが、毎ターン1つずつ制限を考えます。</small></span>
             </label>
-            <p class="unified-special-description">各ターン7秒以内に提案し、最大2人の提案から抽選。制限は全員に公開され、違反しても再入力できます。</p>
+            <div class="unified-special-explainer">
+              <div><b>1</b><span><strong>回答者以外が提案</strong><small>7秒以内に、アルファベット・品詞・文字数から1つ選びます。</small></span></div>
+              <div><b>2</b><span><strong>制限を抽選</strong><small>集まった提案から1つをランダムに選びます。</small></span></div>
+              <div><b>3</b><span><strong>その制限で回答</strong><small>全員に公開。違反しても脱落せず、答え直せます。</small></span></div>
+            </div>
+            <p class="unified-special-description">2人対戦では回答者以外の1人、3人以上では最大2人が提案します。</p>
           </div>
           <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">追加条件なし</p>
         </section>
@@ -270,12 +275,13 @@
     <section class="screen" id="gameScreen">
       <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
       <section class="special-challenge-controller hidden" id="specialChallengeController" aria-live="polite">
-        <div class="special-challenge-controller-head"><span class="section-kicker">SPECIAL CHALLENGE / TURN SETUP</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">7s</span></div>
-        <div class="special-challenge-previous"><small>PREVIOUS WORD</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">0/0 提出</span></div>
+        <div class="special-challenge-controller-head"><span class="section-kicker">みんなで決める追加ルール</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">7s</span></div>
+        <div class="special-challenge-previous"><small>直前の単語</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">提出 0/0人</span></div>
+        <div class="special-challenge-role-note"><strong>あなたは今回の制限を決める担当です。</strong><span>下から1つ選んで提出してください。回答する人には、抽選後に制限が表示されます。</span></div>
         <div id="specialChallengePickArea">
           <div id="specialChallengeTypeStep">
-            <h2>今回の制限を選択</h2>
-            <p>種類と内容を同じ画面で選べます。1つ選んでそのまま提出してください。</p>
+            <h2>どんな制限にする？</h2>
+            <p>3種類の中から1つだけ選び、下のボタンで提出します。</p>
             <div class="special-challenge-options">
               <section class="special-challenge-option">
                 <h3>アルファベット禁止</h3>
@@ -295,10 +301,11 @@
             </div>
           </div>
           <div id="specialChallengeDetailStep">
-            <button type="button" class="primary-button special-challenge-submit" id="specialChallengeSubmit" disabled>この制限を提出する</button>
+            <p class="special-challenge-submit-help">選択した内容は、提出後に変更できません。</p>
+            <button type="button" class="primary-button special-challenge-submit" id="specialChallengeSubmit" disabled>制限を提出する</button>
           </div>
         </div>
-        <div id="specialChallengeWaitArea" class="special-challenge-wait hidden"><div class="special-challenge-wait-icon">⌛</div><h2 id="specialChallengeWaitTitle">制限が決まるまで待機してください</h2><p>全員の提出が終わるか、7秒経過すると抽選結果が公開されます。</p></div>
+        <div id="specialChallengeWaitArea" class="special-challenge-wait hidden"><div class="special-challenge-wait-icon">⌛</div><h2 id="specialChallengeWaitTitle">制限を提出しました</h2><p>ほかの担当者の提出を待っています。全員が提出するか、7秒経過すると抽選結果が公開されます。</p></div>
         <p class="notice" id="specialChallengeNotice"></p>
       </section>
       <div class="turn-status-banner" id="turnStatus" role="status" aria-live="polite"><span class="turn-status-indicator"></span><div><strong id="turnStatusTitle">対戦準備中</strong><small id="turnStatusDetail">プレイヤーのターンを表示します。</small></div></div>
