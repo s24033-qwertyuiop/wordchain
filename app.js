@@ -155,11 +155,12 @@ function renderSpecialChallengeController(room, currentPlayer) {
   const left = Math.max(0, Math.ceil((Number(challenge.deadline || 0) - Date.now()) / 1000));
   $("specialChallengeSelectionTimer").textContent = left + "s";
   $("specialChallengeCandidateCount").textContent = (challenge.submissions || []).length + "/" + candidates.length + " 提出";
-  $("specialChallengeTypeStep").classList.toggle("hidden", state.specialChallengeStep !== "type");
-  $("specialChallengeDetailStep").classList.toggle("hidden", state.specialChallengeStep !== "detail");
-  $("specialChallengeLetterPanel").classList.toggle("hidden", state.specialChallengeType !== "letter");
-  $("specialChallengePosPanel").classList.toggle("hidden", state.specialChallengeType !== "pos");
-  $("specialChallengeLengthPanel").classList.toggle("hidden", state.specialChallengeType !== "length");
+  // 種類選択と詳細選択を同時に表示し、画面切り替えをなくす。
+  $("specialChallengeTypeStep").classList.remove("hidden");
+  $("specialChallengeDetailStep").classList.remove("hidden");
+  $("specialChallengeLetterPanel").classList.remove("hidden");
+  $("specialChallengePosPanel").classList.remove("hidden");
+  $("specialChallengeLengthPanel").classList.remove("hidden");
   $("specialChallengeSubmit").disabled = !state.specialChallengeValue || state.specialChallengeSending;
   $("specialChallengeSubmit").textContent = state.specialChallengeSending ? "送信中…" : "この制限を提出する";
   $("specialChallengeLetterGrid")?.querySelectorAll("button").forEach(node => node.classList.toggle("selected", node.dataset.letter === state.specialChallengeValue));
@@ -1930,22 +1931,22 @@ function bindEvents() {
   $("specialChallengeEnabled")?.addEventListener("change", renderCustomRulesHint);
   renderCustomRulesHint();
   $("saveLobbyRules")?.addEventListener("click", saveLobbyRules);
-  $("specialChallengeChooseLetter")?.addEventListener("click", () => { state.specialChallengeType = "letter"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
-  $("specialChallengeChoosePos")?.addEventListener("click", () => { state.specialChallengeType = "pos"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
-  $("specialChallengeChooseLength")?.addEventListener("click", () => { state.specialChallengeType = "length"; state.specialChallengeValue = ""; state.specialChallengeStep = "detail"; renderAll(); });
-  $("specialChallengeBack")?.addEventListener("click", () => { state.specialChallengeStep = "type"; state.specialChallengeType = ""; state.specialChallengeValue = ""; renderAll(); });
+  // 各候補を直接選択。種類選択のための中間操作は不要。
   $("specialChallengeLetterGrid")?.addEventListener("click", event => {
     const button = event.target.closest("button[data-letter]"); if (!button) return;
+    state.specialChallengeType = "letter";
     state.specialChallengeValue = button.dataset.letter;
     renderSpecialChallengeController(state.room, getCurrentPlayer());
   });
   $("specialChallengePosGrid")?.addEventListener("click", event => {
     const button = event.target.closest("button[data-pos]"); if (!button) return;
+    state.specialChallengeType = "pos";
     state.specialChallengeValue = button.dataset.pos;
     renderSpecialChallengeController(state.room, getCurrentPlayer());
   });
   $("specialChallengeLengthGrid")?.addEventListener("click", event => {
     const button = event.target.closest("button[data-length]"); if (!button) return;
+    state.specialChallengeType = "length";
     state.specialChallengeValue = button.dataset.length;
     renderSpecialChallengeController(state.room, getCurrentPlayer());
   });
