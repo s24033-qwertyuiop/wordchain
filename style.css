@@ -1571,3 +1571,58 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .result-left,.result-right{padding:19px 16px}
 }
 
+
+
+/* ==========================================
+   GLOBAL UX POLISH — accessibility, touch, focus
+   ========================================== */
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid color-mix(in srgb,var(--cyan) 82%,white);
+  outline-offset:3px;
+}
+:where(button,a,input,select,textarea,summary){-webkit-tap-highlight-color:transparent}
+button,summary{-webkit-user-select:none;user-select:none}
+button:disabled{filter:saturate(.55);box-shadow:none!important;transform:none!important}
+.primary-button,.secondary-button,.home-return-button,.home-mode-card,.style-detail-back{
+  min-height:46px;
+}
+input,select,textarea{min-height:46px;scroll-margin-block:100px}
+.screen{scroll-margin-top:16px}
+.surface{min-width:0}
+.screen-heading>*{min-width:0}
+button{touch-action:manipulation}
+::selection{background:color-mix(in srgb,var(--blue) 32%,transparent);color:var(--text)}
+@media(max-width:760px){
+  .app-shell{width:min(100% - 24px,620px);padding-top:12px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .topbar{padding-bottom:14px;gap:10px}
+  .top-actions{gap:8px}
+  .icon-button{width:42px;height:42px}
+  .screen-heading{gap:16px}
+  .screen-heading .home-return-button{width:100%;justify-content:center}
+  .surface{backdrop-filter:blur(8px)}
+  .chat-fab{right:14px;bottom:max(14px,env(safe-area-inset-bottom))}
+  .chat-drawer{padding:18px 16px max(18px,env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){
+  html{scroll-padding-top:12px}
+  body{font-size:14px}
+  .app-shell{width:calc(100% - 20px)}
+  .brand{gap:8px}
+  .brand-mark{width:35px;height:35px;border-radius:10px}
+  .top-actions .connection-state{max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  input,select,textarea{font-size:16px}
+  .primary-button,.secondary-button{min-height:48px;padding:13px 14px}
+  .home-mode-card{min-height:190px}
+  .room-actions-grid{grid-template-columns:1fr}
+  .player-settings-grid{grid-template-columns:1fr}
+  .result-layout{gap:10px}
+  .result-left,.result-right{border-radius:17px}
+  .chat-fab{min-height:46px;padding:12px 16px}
+}
+@media(hover:none){
+  .primary-button:hover:not(:disabled){transform:none;filter:none}
+  .home-mode-card:hover,.style-choice:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+}
