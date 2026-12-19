@@ -485,10 +485,21 @@ async function handleCreateRoom() {
       p_max: 10,
       p_name: name
     });
-    const customRules = getCustomRulesDraft();
-    await rpc("wc2_set_rules", { p_id: code, p_pid: playerId, p_rules: customRules });
-    const configuredRoom = await rpc("wc2_get", { p_id: code });
+
+    // ルーム作成後の設定保存に失敗しても、作成済みルームへ入れる。
+    // ホームに取り残されて同じコードで再作成できなくなる状態を防ぐ。
+    let configuredRoom = roomData;
+    let rulesSaveWarning = "";
+    try {
+      const customRules = getCustomRulesDraft();
+      await rpc("wc2_set_rules", { p_id: code, p_pid: playerId, p_rules: customRules });
+      configuredRoom = await rpc("wc2_get", { p_id: code });
+    } catch (rulesError) {
+      console.warn("Room created, but custom rules could not be saved:", rulesError.message);
+      rulesSaveWarning = "ルームは作成されましたが、追加ルールの保存に失敗しました。ロビーで設定を確認してください。";
+    }
     enterRoom(configuredRoom);
+    if (rulesSaveWarning) setNotice("lobbyMessage", rulesSaveWarning, "bad");
   } catch (error) {
     setEntryError(`ルーム作成エラー：${error.message}`);
   } finally {
