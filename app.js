@@ -310,6 +310,7 @@ const SCREEN_ROUTES = {
   homeScreen: "home",
   onlineSetupScreen: "online",
   profileScreen: "profile",
+  profileEditScreen: "profile-edit",
   rankingsScreen: "rankings",
   lobbyScreen: "lobby",
   gameScreen: "game",
@@ -1676,8 +1677,15 @@ async function saveProfileName() {
     console.warn("Profile name save failed:", error.message);
   }
 }
+function updateHeaderAvatar() {
+  const avatar = String(state.accountUser?.user_metadata?.wc_avatar || "🙂");
+  const target = $("accountToggleAvatar");
+  if (target) target.textContent = avatar;
+}
+
 function updateAccountStatus(message = "") {
   const user = state.accountUser;
+  updateHeaderAvatar();
   const label = $("accountStatus");
   if (label) {
     const isGuest = Boolean(user?.is_anonymous);
@@ -1794,10 +1802,11 @@ async function loginExistingAccount() {
 // ==========================================
 // Profile / official match history
 // ==========================================
-async function openProfile() {
-  showScreen("profileScreen");
+async function openProfile(options = {}) {
+  showScreen(options.edit ? "profileEditScreen" : "profileScreen");
   const profileEpoch = ++state.profileEpoch;
   const metadata = state.accountUser?.user_metadata || {};
+  updateHeaderAvatar();
   if ($("profileDisplayName")) $("profileDisplayName").textContent = getPlayerName();
   if ($("profileAvatarDisplay")) $("profileAvatarDisplay").textContent = metadata.wc_avatar || "🙂";
   if ($("profileBioDisplay")) $("profileBioDisplay").textContent = String(metadata.wc_bio || "");
@@ -1883,6 +1892,7 @@ async function saveEditableProfile() {
     });
     if (metadataError) throw metadataError;
     if (data?.user) state.accountUser = data.user;
+    updateHeaderAvatar();
     if ($("player")) $("player").value = name;
     localStorage.setItem("wc_player_name", name);
     if ($("profileDisplayName")) $("profileDisplayName").textContent = name;
@@ -2077,13 +2087,13 @@ function bindEvents() {
 
   // アカウントパネル
   $("accountToggle")?.addEventListener("click", () => {
-    const panel = $("accountPanel");
-    const isOpen = panel.classList.toggle("hidden") === false;
-    $("accountToggle").setAttribute("aria-expanded", String(isOpen));
-    if (isOpen) {
-      $("settingsPanel")?.classList.add("hidden");
-      $("settingsToggle")?.setAttribute("aria-expanded", "false");
-    }
+    $("accountPanel")?.classList.add("hidden");
+    $("settingsPanel")?.classList.add("hidden");
+    $("settingsToggle")?.setAttribute("aria-expanded", "false");
+    void openProfile({ edit: true });
+  });
+  $("profileAccountManage")?.addEventListener("click", () => {
+    $("accountPanel")?.classList.remove("hidden");
   });
 
   // 設定・テーマ
