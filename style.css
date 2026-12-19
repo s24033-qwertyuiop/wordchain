@@ -1810,3 +1810,77 @@ button{touch-action:manipulation}
  #lobbyScreen .room-code-line{align-items:stretch;flex-direction:column}
  #lobbyScreen .room-code-line .copy-button{width:100%}
 }
+
+
+/* Profile, rankings and account hub refinement */
+#profileScreen .screen-heading,#rankingsScreen .screen-heading{padding-bottom:18px}
+#profileScreen .profile-card{width:100%;max-width:900px;margin:0 auto;padding:clamp(22px,3.5vw,36px);border-radius:21px}
+#profileScreen .profile-display-name{display:flex;align-items:center;gap:11px;margin:12px 0 0;font-size:clamp(20px,3vw,26px);letter-spacing:-.02em}
+#profileScreen .profile-display-name:before{content:"";display:block;width:7px;height:27px;border-radius:9px;background:linear-gradient(var(--blue),var(--cyan))}
+#profileScreen .profile-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 25px}
+#profileScreen .profile-stats>div{position:relative;overflow:hidden;min-height:104px;padding:17px 18px;border-radius:15px;background:linear-gradient(145deg,var(--surface2),var(--surface))}
+#profileScreen .profile-stats>div:after{content:"";position:absolute;right:-20px;bottom:-27px;width:76px;height:76px;border-radius:50%;background:color-mix(in srgb,var(--cyan) 8%,transparent)}
+#profileScreen .profile-stats small{font-size:11px;letter-spacing:.04em}
+#profileScreen .profile-stats strong{font-size:clamp(25px,4vw,34px);line-height:1.1;margin-top:10px;font-variant-numeric:tabular-nums}
+#profileScreen .profile-history-disclosure{padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+#profileScreen .profile-history-disclosure>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:13px;font-weight:800}
+#profileScreen .profile-history-disclosure>summary::-webkit-details-marker{display:none}
+#profileScreen .profile-history-disclosure>summary:after{content:"＋";color:var(--cyan);font-size:17px}
+#profileScreen .profile-history-disclosure[open]>summary:after{content:"−"}
+#profileScreen .profile-history{margin-top:14px}
+#profileScreen .profile-match-card{border-radius:13px}
+#profileScreen .profile-match-row{min-height:58px;padding:13px 15px}
+#profileScreen .profile-match-score{font-size:14px}
+#profileScreen #profileMessage{margin-top:14px}
+#rankingsScreen .rankings-card{width:100%;max-width:900px;margin:0 auto;padding:clamp(20px,3vw,32px);border-radius:21px}
+#rankingsScreen .rankings-toolbar{align-items:end;margin-bottom:18px}
+#rankingsScreen .ranking-select{min-width:min(270px,42vw);min-height:46px;margin-top:9px;font-size:13px}
+#rankingsScreen #rankingsRefresh{min-height:46px;padding-inline:17px}
+#rankingsScreen .ranking-list-heading{padding:0 15px 11px;font-size:10px}
+#rankingsScreen .rankings-list{gap:8px;margin-top:12px;max-height:min(62vh,650px);padding:2px 4px 3px 0}
+#rankingsScreen .ranking-row{grid-template-columns:44px minmax(0,1fr) minmax(72px,auto);min-height:62px;padding:12px 15px;border-radius:13px;transition:border-color .15s,transform .15s}
+#rankingsScreen .ranking-row:hover{border-color:color-mix(in srgb,var(--blue) 55%,var(--line));transform:translateY(-1px)}
+#rankingsScreen .ranking-place{width:34px;height:34px;border-radius:11px;font-size:13px}
+#rankingsScreen .ranking-row:nth-child(1) .ranking-place{background:color-mix(in srgb,#e8b84d 22%,var(--surface));color:#c28b19}
+#rankingsScreen .ranking-row:nth-child(2) .ranking-place{background:color-mix(in srgb,#9aa8b8 22%,var(--surface));color:#8190a2}
+#rankingsScreen .ranking-row:nth-child(3) .ranking-place{background:color-mix(in srgb,#c78a60 20%,var(--surface));color:#b4774e}
+#rankingsScreen .ranking-player strong{font-size:13px}
+#rankingsScreen .ranking-value{font-size:14px}
+#rankingsScreen .ranking-me{box-shadow:inset 3px 0 0 var(--blue)}
+#rankingsScreen .ranking-footnote{padding:12px 14px;margin-top:15px;border-radius:11px;background:var(--surface2)}
+#rankingsScreen #rankingsMessage{margin-top:12px}
+#accountPanel .account-card{border-radius:18px;box-shadow:0 18px 55px #0002}
+#accountPanel .account-shortcut{min-height:46px;transition:background .15s,border-color .15s,transform .15s}
+#accountPanel .account-shortcut:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--blue) 7%,var(--surface2))}
+#accountPanel .account-form-heading{display:flex;align-items:center;gap:9px}
+#accountPanel .account-form-heading:after{content:"";height:1px;flex:1;background:var(--line)}
+#accountPanel .account-actions button{min-height:45px}
+#accountPanel #accountLogout{border-color:color-mix(in srgb,var(--bad) 28%,var(--line));color:var(--bad)}
+@media(max-width:760px){
+ #profileScreen .profile-card,#rankingsScreen .rankings-card{padding:17px 15px;border-radius:17px}
+ #profileScreen .profile-stats{gap:8px;margin:16px 0 18px}
+ #profileScreen .profile-stats>div{min-height:88px;padding:13px 10px}
+ #profileScreen .profile-stats small{font-size:10px}
+ #profileScreen .profile-stats strong{font-size:clamp(21px,6.5vw,27px)}
+ #profileScreen .profile-history-disclosure{padding:13px}
+ #profileScreen .profile-match-row{align-items:center;gap:8px;padding:11px}
+ #profileScreen .profile-match-main strong{font-size:11px}
+ #rankingsScreen .rankings-toolbar{align-items:stretch;gap:8px}
+ #rankingsScreen .ranking-select{min-width:0;width:100%;font-size:12px}
+ #rankingsScreen .rankings-toolbar>div{min-width:0;flex:1}
+ #rankingsScreen #rankingsRefresh{min-height:44px}
+ #rankingsScreen .ranking-row{grid-template-columns:36px minmax(0,1fr) auto;gap:8px;min-height:56px;padding:10px}
+ #rankingsScreen .ranking-place{width:30px;height:30px}
+ #rankingsScreen .ranking-player strong{font-size:11px}
+ #rankingsScreen .ranking-player small{font-size:9px}
+ #rankingsScreen .ranking-value{font-size:11px}
+ #rankingsScreen .ranking-footnote{font-size:9px;line-height:1.6}
+}
+@media(max-width:380px){
+ #profileScreen .profile-stats{gap:5px}
+ #profileScreen .profile-stats>div{padding:11px 7px}
+ #profileScreen .profile-stats small{font-size:9px}
+ #profileScreen .profile-stats strong{font-size:20px}
+ #rankingsScreen .ranking-row{grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:9px}
+ #rankingsScreen .ranking-place{width:27px;height:27px;font-size:11px}
+}
