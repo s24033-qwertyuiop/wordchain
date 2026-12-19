@@ -2490,3 +2490,11 @@ button:active:not(:disabled){filter:brightness(.97)}
 .special-challenge-option>p{min-height:32px;line-height:1.45}
 .special-challenge-submit{width:100%;min-height:46px}
 @media(max-width:760px){.unified-special-explainer{margin-left:0}.unified-special-description{margin-left:0!important}.special-challenge-option>p{min-height:0}}
+
+
+/* Lobby participation rule uses the same visual language as setup restrictions */
+.lobby-special-section{margin:2px 0 4px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lobby-special-section .unified-special-toggle{padding:2px 0}
+.lobby-special-section .unified-special-explainer{margin-top:13px}
+.lobby-special-section .unified-special-description{margin-top:10px}
+.lobby-special-section .unified-special-toggle small{max-width:620px}
