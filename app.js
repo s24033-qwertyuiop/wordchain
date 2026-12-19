@@ -2109,7 +2109,7 @@ function bindEvents() {
 
   // パネル外をクリックしたら閉じる
   document.addEventListener("click", event => {
-    if (!event.target.closest("#accountPanel, #accountToggle")) {
+    if (!event.target.closest("#accountPanel, #accountToggle, #profileAccountManage")) {
       $("accountPanel")?.classList.add("hidden");
       $("accountToggle")?.setAttribute("aria-expanded", "false");
     }
