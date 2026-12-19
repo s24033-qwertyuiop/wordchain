@@ -458,16 +458,21 @@ async function initApp() {
     await connectSupabase();
     state.accountUser = await getAuthUser();
     state.connected = true;
-    try {
-      await syncProfileName(state.accountUser);
-    } catch (profileError) {
-      console.warn("Profile sync skipped:", profileError.message);
-    }
+    // 認証が完了した時点で接続表示を更新し、プロフィールDBの応答待ちで
+    // ホーム画面全体が「接続中」のまま固まらないようにする。
     $("create").disabled = false;
     $("join").disabled = false;
     document.body.classList.remove("network-offline");
     setConnectionStatus("オンライン");
     updateAccountStatus();
+    try {
+      await Promise.race([
+        syncProfileName(state.accountUser),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("プロフィール同期タイムアウト")), 5000))
+      ]);
+    } catch (profileError) {
+      console.warn("Profile sync skipped:", profileError.message);
+    }
     await restoreRoomSession();
   } catch (error) {
     state.connected = false;
@@ -2394,16 +2399,21 @@ async function initApp() {
     await connectSupabase();
     state.accountUser = await getAuthUser();
     state.connected = true;
-    try {
-      await syncProfileName(state.accountUser);
-    } catch (profileError) {
-      console.warn("Profile sync skipped:", profileError.message);
-    }
+    // 認証が完了した時点で接続表示を更新し、プロフィールDBの応答待ちで
+    // ホーム画面全体が「接続中」のまま固まらないようにする。
     $("create").disabled = false;
     $("join").disabled = false;
     document.body.classList.remove("network-offline");
     setConnectionStatus("オンライン");
     updateAccountStatus();
+    try {
+      await Promise.race([
+        syncProfileName(state.accountUser),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("プロフィール同期タイムアウト")), 5000))
+      ]);
+    } catch (profileError) {
+      console.warn("Profile sync skipped:", profileError.message);
+    }
     await restoreRoomSession();
   } catch (error) {
     state.connected = false;
