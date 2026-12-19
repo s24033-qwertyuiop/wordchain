@@ -617,9 +617,9 @@ function enterRoom(roomData) {
   renderAll();
   syncScreenWithRoomStatus();
 
+  state.timers.roomPoller = setInterval(pollRoomState, roomData.status === "finished" ? 1600 : NORMAL_ROOM_POLL_INTERVAL_MS);
   if (roomData.status !== "finished") {
     startRoomPresence();
-    state.timers.roomPoller = setInterval(pollRoomState, NORMAL_ROOM_POLL_INTERVAL_MS);
     state.timers.timerTicker = setInterval(renderCountdownTimer, TIMER_TICK_INTERVAL_MS);
     startSocialPolling();
   }
@@ -646,6 +646,7 @@ async function pollRoomState() {
   state.pollInFlight = true;
   try {
     let latest = await rpc("wc2_get", { p_id: roomCode });
+    if (latest.status === "finished") { try { latest.game_state = { ...(latest.game_state || {}), rematchStatus: await rpc("wc2_rematch_status", { p_id: roomCode }) }; } catch (voteError) { console.warn("Rematch vote sync warning:", voteError.message); } }
     // 同じルームコードへ再接続した場合も、前の通信応答を採用しない。
     if (!state.room || state.room.id !== roomCode || state.socialEpoch !== pollEpoch) return;
 
@@ -695,8 +696,12 @@ async function pollRoomState() {
       }
     }
     if (state.room.status === "finished") {
-      stopAllTimers();
+      stopRoomPresence();
+      if (state.timers.timerTicker) clearInterval(state.timers.timerTicker);
+      if (state.timers.chatPoller) clearInterval(state.timers.chatPoller);
+      state.timers.timerTicker = null; state.timers.chatPoller = null;
       $("chatToggle")?.classList.add("hidden");
+      if (!state.timers.roomPoller) { state.timers.roomPollMode = "rematch"; state.timers.roomPoller = setInterval(pollRoomState, 1600); }
     }
   } catch (error) {
     if (state.room?.id === roomCode && state.socialEpoch === pollEpoch) {
@@ -938,6 +943,26 @@ function renderMultiHistory() {
   }).join("");
 }
 
+function renderRematchPanel() {
+  const panel = $("rematchPanel");
+  if (!panel || !state.room) return;
+  const players = getPlayers();
+  const votes = Array.isArray(state.room.game_state?.rematchStatus?.votes) ? state.room.game_state.rematchStatus.votes : [];
+  const byId = new Map(votes.map(v => [v.player_id || v.playerId, v]));
+  const answered = players.length > 0 && players.every(p => byId.has(p.id));
+  const allWant = answered && players.every(p => (byId.get(p.id)?.wants_rematch ?? byId.get(p.id)?.wantsRematch) === true);
+  const mine = byId.get(playerId);
+  const choice = mine ? (mine.wants_rematch ?? mine.wantsRematch) : null;
+  panel.innerHTML = '<div class="rematch-head"><div><span class="section-kicker">REMATCH VOTE</span><h2>もう一度このメンバーで対戦する？</h2></div><span class="rematch-progress">' + votes.length + '/' + players.length + ' 回答</span></div><p class="rematch-caption">全員の回答が表示されます。回答はあとから変更できます。</p><div class="rematch-vote-list">' + players.map(p => { const v=byId.get(p.id); const c=v?(v.wants_rematch ?? v.wantsRematch):null; const label=c===true?"再戦したい":c===false?"今回はやめる":"未回答"; const cls=c===true?"yes":c===false?"no":"pending"; return '<div class="rematch-vote-row"><span>'+escapeHtml(p.name)+(p.id===playerId?"（あなた）":"")+'</span><strong class="'+cls+'">'+label+'</strong></div>'; }).join("") + '</div><div class="rematch-actions"><button type="button" class="primary-button rematch-yes" data-rematch-vote="true" '+(choice===true?"disabled":"")+ '>再戦したい</button><button type="button" class="secondary-button rematch-no" data-rematch-vote="false" '+(choice===false?"disabled":"")+ '>今回はやめる</button></div><p class="rematch-result-note">' + (allWant?"全員が再戦を希望しています！":answered?"全員の回答がそろいました。今回は再戦しません。":"全員の回答がそろうと結果が確定します。") + '</p>';
+}
+async function submitRematchVote(wantsRematch) {
+  if (!state.room || state.room.status !== "finished") return;
+  const roomCode=state.room.id, epoch=state.socialEpoch;
+  const button=$("rematchPanel")?.querySelector('[data-rematch-vote="' + String(wantsRematch) + '"]');
+  if(button) button.disabled=true;
+  try { await rpc("wc2_rematch_vote",{p_id:roomCode,p_pid:playerId,p_name:getPlayerName(),p_wants_rematch:wantsRematch}); if(state.room?.id===roomCode && state.socialEpoch===epoch) await pollRoomState(); }
+  catch(error) { setNotice("rematchNotice",error.message||"回答を送信できませんでした。","bad"); if(button) button.disabled=false; }
+}
 function renderResultScreen(list) {
   const isSurvival = state.room.mode === "survival";
   const sorted = isSurvival
@@ -981,6 +1006,7 @@ function renderResultScreen(list) {
     `;
   }).join("");
 
+  renderRematchPanel();
   const wordHistory = state.room.game_state?.wordHistory || [];
   const uniquePlayers = new Set(wordHistory.map(item => item.playerId || item.player_id || item.playerName).filter(Boolean));
   const longest = wordHistory.reduce((best, item) => String(item.word || "").length > String(best?.word || "").length ? item : best, null);
