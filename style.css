@@ -2420,3 +2420,10 @@ button:active:not(:disabled){filter:brightness(.97)}
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Theme aliases used by the unified rules and status surfaces */
+:root{
+  --accent:var(--cyan);
+  --soft:color-mix(in srgb,var(--surface2) 82%,var(--bg));
+}
