@@ -2294,3 +2294,41 @@ input,select,button{max-width:100%}
  #profileEditScreen .profile-edit-actions{display:flex}
 }
 @media(max-width:560px){#profileEditScreen .profile-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Numeric settings: compact rotary-style controls */
+.number-dial-source{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+  margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;border:0!important
+}
+.number-dial{
+  display:flex;align-items:center;justify-content:center;gap:13px;
+  width:max-content;max-width:100%;min-height:58px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--surface2);box-shadow:inset 0 1px 3px #0000000a
+}
+.number-dial-face{
+  position:relative;display:flex;align-items:baseline;justify-content:center;gap:3px;
+  min-width:66px;padding:8px 10px;border-radius:999px;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));
+  box-shadow:0 2px 7px #0000000b
+}
+.number-dial-value{font-size:18px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;color:var(--text)}
+.number-dial-unit{font-size:10px;font-weight:700;color:var(--muted)}
+.number-dial-step{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border:1px solid var(--line);border-radius:50%;background:var(--surface);
+  color:var(--accent);font-size:20px;font-weight:650;line-height:1;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s
+}
+.number-dial-step:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:var(--accent);transform:scale(1.06)}
+.number-dial-step:disabled{opacity:.28;cursor:not-allowed}
+.number-dial-step:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#challengeSetupScreen .number-dial{margin:12px 0 18px}
+#customRulesCard .unified-rule-fields>div .number-dial{margin-top:2px}
+@media(max-width:560px){
+  .number-dial{min-height:52px;gap:10px;padding:4px 7px}
+  .number-dial-step{width:31px;height:31px;flex-basis:31px}
+  .number-dial-face{min-width:58px;padding:7px 8px}
+}
