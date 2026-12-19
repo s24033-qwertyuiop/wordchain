@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=ux-polish-6">
+  <link rel="stylesheet" href="style.css?v=ux-polish-7">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=ux-polish-6"></script>
+  <script type="module" src="app.js?v=ux-polish-7"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -140,7 +140,6 @@
               <div data-style-fields="restriction"><label for="forbiddenLetters">使用禁止文字</label><input id="forbiddenLetters" maxlength="10" placeholder="例：xyz" autocapitalize="none" autocomplete="off"><small>含まれる単語は使用できません。</small></div>
               <div data-style-fields="restriction,alphabet"><label for="requiredLetters">必須文字</label><input id="requiredLetters" maxlength="26" placeholder="例：aei" autocapitalize="none" autocomplete="off"><small>ALPHABETでは1文字だけ指定します。</small></div>
               <div data-style-fields="restriction"><label for="requiredMode">必須文字の判定</label><select id="requiredMode"><option value="any">いずれかを含む</option><option value="all">すべてを含む</option></select></div>
-              <div data-style-fields="classic,speed,long_word,restriction,alphabet"><label for="wordDifficulty">単語の難易度</label><select id="wordDifficulty"><option value="any">すべての難易度</option><option value="common">一般的な単語のみ</option></select></div>
             </div>
             <p class="custom-rules-hint" id="customRulesHint" aria-live="polite">CLASSIC：通常のルールで対戦します。</p>
           </section>
