@@ -1697,3 +1697,62 @@ button{touch-action:manipulation}
  .style-choice small{font-size:10px}
  .custom-rule-fields{grid-template-columns:1fr 1fr}
 }
+
+
+/* ==========================================
+   LIVE MATCH — clarity and input ergonomics
+   ========================================== */
+#gameScreen .game-heading{padding-top:24px;padding-bottom:16px}
+#gameScreen .game-layout{gap:16px}
+#gameScreen .play-card{position:relative;overflow:hidden;border-radius:23px;padding:clamp(22px,4vw,40px)}
+#gameScreen .play-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));opacity:.9}
+#gameScreen .word-caption{margin-top:3px;font-size:10px;letter-spacing:.22em}
+#gameScreen .word-display-row{min-height:100px;margin:20px 0 12px}
+#gameScreen .word-display{max-width:100%;font-size:clamp(42px,7.5vw,76px);line-height:1.08;overflow-wrap:anywhere}
+#gameScreen .next-hint{min-height:24px;font-size:13px;font-weight:700;line-height:1.6}
+#gameScreen .word-entry{margin-top:30px;padding-top:22px}
+#gameScreen .word-entry label{display:block;margin-bottom:9px;font-size:10px;letter-spacing:.15em}
+#gameScreen .word-input-row{align-items:stretch;gap:10px}
+#gameScreen .word-input-row input{min-height:58px;padding:15px 17px;font-size:18px;font-weight:650;border-radius:14px}
+#gameScreen .word-input-row button{min-width:116px;border-radius:14px;font-size:14px}
+#gameScreen #wordMessage{min-height:42px;margin-top:11px}
+#gameScreen .input-caption{line-height:1.6}
+#gameScreen .game-players-card{border-radius:20px}
+#gameScreen .game-players-card .player-row{padding:13px 14px}
+#gameScreen .turn-status-banner{margin-bottom:12px}
+#gameScreen .turn-queue{margin-bottom:14px}
+#gameScreen .timer-cluster .timer-box{min-width:108px;border-radius:14px}
+#gameScreen .timer-cluster .timer{font-size:36px}
+#gameScreen .players-toggle{min-height:42px}
+#gameScreen .multi-history-wrap{margin-top:22px}
+#gameScreen .game-home-button{margin:14px 0 8px}
+#gameScreen .special-challenge-controller{border-radius:20px}
+#gameScreen .special-challenge-live{border-radius:15px}
+@media(max-width:760px){
+ #gameScreen .game-heading{padding-top:20px;align-items:flex-start}
+ #gameScreen .game-layout{grid-template-columns:1fr;gap:11px}
+ #gameScreen .game-players-card{order:2}
+ #gameScreen .play-card{padding:22px 18px;border-radius:19px}
+ #gameScreen .word-display-row{min-height:78px;margin:15px 0 9px}
+ #gameScreen .word-entry{margin-top:24px;padding-top:18px}
+ #gameScreen .word-input-row{display:grid;grid-template-columns:minmax(0,1fr) 108px}
+ #gameScreen .word-input-row input{min-width:0;min-height:54px;font-size:17px}
+ #gameScreen .word-input-row button{width:100%;min-width:0;min-height:54px}
+ #gameScreen .timer-cluster{max-width:65%;gap:6px}
+ #gameScreen .timer-cluster .timer-box{min-width:88px;padding:7px 9px}
+ #gameScreen .timer-cluster .timer{font-size:31px}
+ #gameScreen .players-toggle{width:auto;order:0}
+}
+@media(max-width:480px){
+ #gameScreen .game-heading{gap:8px}
+ #gameScreen .game-heading>.timer-cluster{max-width:68%}
+ #gameScreen .timer-cluster .timer-box{min-width:76px}
+ #gameScreen .timer-cluster .timer{font-size:28px}
+ #gameScreen .timer-cluster .timer-box span{font-size:8px}
+ #gameScreen .players-toggle{font-size:9px;padding:8px}
+ #gameScreen .word-display{font-size:clamp(38px,11vw,58px)}
+ #gameScreen .word-input-row{grid-template-columns:minmax(0,1fr) 94px;gap:7px}
+ #gameScreen .word-input-row input{padding:12px;font-size:16px}
+ #gameScreen .word-input-row button{font-size:12px;padding:10px}
+ #gameScreen .input-caption{font-size:9px}
+}
