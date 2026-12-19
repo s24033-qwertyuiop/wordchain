@@ -420,7 +420,7 @@ function initNumericDials() {
     const select = $(id);
     if (!select || select.dataset.dialReady === "true") return;
     const options = [...select.options];
-    if (options.length < 2 || !options.every(option => /^\\d+$/.test(option.value))) return;
+    if (options.length < 2 || !options.every(option => /^\d+$/.test(option.value))) return;
     select.dataset.dialReady = "true";
     const label = document.querySelector(`label[for="${id}"]`)?.textContent.trim()
       || select.getAttribute("aria-label") || "数値設定";
