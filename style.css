@@ -2849,3 +2849,7 @@ button{min-height:40px}
 
 /* Keep every inactive screen hidden, even when screen-specific layout rules set display. */
 .app-shell > .screen:not(.active){display:none!important}
+
+/* Recovery guard: header popovers are closed unless explicitly opened. */
+#accountPanel.hidden,
+#settingsPanel.hidden{display:none!important}
