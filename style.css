@@ -2752,3 +2752,17 @@ button{min-height:40px}
   .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .profile-edit-action-buttons{grid-template-columns:1fr}
 }
+
+
+/* MOBILE NUMBER WHEEL GESTURE FIX */
+.number-wheel{
+  touch-action:none;
+  overscroll-behavior:contain;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.number-wheel-slot{
+  -webkit-user-select:none;
+  user-select:none;
+}
