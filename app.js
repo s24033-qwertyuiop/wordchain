@@ -517,20 +517,43 @@ async
 function initMovableTimer() {
   const panel = $("movableTimer");
   const handle = $("timerDragHandle");
-  if (!panel || !handle || handle.dataset.dragReady === "true") return;
+  const screen = $("gameScreen");
+  if (!panel || !handle || !screen || handle.dataset.dragReady === "true") return;
   handle.dataset.dragReady = "true";
   let activePointer = null;
   let offsetX = 0;
   let offsetY = 0;
 
+  const getLocalRect = () => {
+    const panelRect = panel.getBoundingClientRect();
+    const screenRect = screen.getBoundingClientRect();
+    return {
+      left: panelRect.left - screenRect.left + screen.scrollLeft,
+      top: panelRect.top - screenRect.top + screen.scrollTop
+    };
+  };
+
+  const clampPosition = () => {
+    const pos = getLocalRect();
+    const maxLeft = Math.max(8, screen.clientWidth - panel.offsetWidth - 8);
+    const maxTop = Math.max(8, screen.scrollHeight - panel.offsetHeight - 8);
+    panel.style.left = Math.min(maxLeft, Math.max(8, pos.left)) + "px";
+    panel.style.top = Math.min(maxTop, Math.max(8, pos.top)) + "px";
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+  };
+
   handle.addEventListener("pointerdown", event => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
-    const rect = panel.getBoundingClientRect();
+    const pos = getLocalRect();
+    const screenRect = screen.getBoundingClientRect();
+    const pointerX = event.clientX - screenRect.left + screen.scrollLeft;
+    const pointerY = event.clientY - screenRect.top + screen.scrollTop;
     activePointer = event.pointerId;
-    offsetX = event.clientX - rect.left;
-    offsetY = event.clientY - rect.top;
-    panel.style.left = rect.left + "px";
-    panel.style.top = rect.top + "px";
+    offsetX = pointerX - pos.left;
+    offsetY = pointerY - pos.top;
+    panel.style.left = pos.left + "px";
+    panel.style.top = pos.top + "px";
     panel.style.right = "auto";
     panel.style.bottom = "auto";
     handle.setPointerCapture(event.pointerId);
@@ -539,12 +562,13 @@ function initMovableTimer() {
 
   handle.addEventListener("pointermove", event => {
     if (activePointer !== event.pointerId) return;
-    const maxLeft = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
-    const maxTop = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
-    const left = Math.min(maxLeft, Math.max(8, event.clientX - offsetX));
-    const top = Math.min(maxTop, Math.max(8, event.clientY - offsetY));
-    panel.style.left = left + "px";
-    panel.style.top = top + "px";
+    const screenRect = screen.getBoundingClientRect();
+    const pointerX = event.clientX - screenRect.left + screen.scrollLeft;
+    const pointerY = event.clientY - screenRect.top + screen.scrollTop;
+    const maxLeft = Math.max(8, screen.clientWidth - panel.offsetWidth - 8);
+    const maxTop = Math.max(8, screen.scrollHeight - panel.offsetHeight - 8);
+    panel.style.left = Math.min(maxLeft, Math.max(8, pointerX - offsetX)) + "px";
+    panel.style.top = Math.min(maxTop, Math.max(8, pointerY - offsetY)) + "px";
   });
 
   const stopDragging = event => {
@@ -553,14 +577,8 @@ function initMovableTimer() {
   };
   handle.addEventListener("pointerup", stopDragging);
   handle.addEventListener("pointercancel", stopDragging);
-  window.addEventListener("resize", () => {
-    if (!panel.isConnected || !panel.style.left) return;
-    const rect = panel.getBoundingClientRect();
-    panel.style.left = Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8) + "px";
-    panel.style.top = Math.min(rect.top, window.innerHeight - panel.offsetHeight - 8) + "px";
-  });
+  window.addEventListener("resize", clampPosition);
 }
-
 function initApp() {
   applyTheme(localStorage.getItem("wc_theme") || "light");
 
