@@ -2883,3 +2883,36 @@ button{min-height:40px}
  #gameScreen .timer-dock .match-timer{font-size:22px}
  #gameScreen .timer-dock .timer-box span{font-size:7px;letter-spacing:.08em}
 }
+
+
+/* Compact horizontal number wheels */
+.number-wheel{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);
+  grid-template-rows:48px;
+  align-items:center;
+  width:min(210px,100%);
+  min-height:54px;
+  padding:3px 6px;
+  margin:5px 0;
+  gap:2px;
+  border-radius:13px;
+  touch-action:pan-x;
+}
+.number-wheel-slot{
+  min-height:38px;
+  padding:0 2px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.number-wheel-slot.is-current{
+  min-height:42px;
+  border:1px solid var(--line);
+  font-size:19px;
+  cursor:ew-resize;
+}
+@media(max-width:560px){
+ .number-wheel{width:min(190px,100%);grid-template-rows:44px;min-height:49px;padding:2px 4px}
+ .number-wheel-slot{font-size:10px}
+ .number-wheel-slot.is-current{min-height:38px;font-size:17px}
+}
