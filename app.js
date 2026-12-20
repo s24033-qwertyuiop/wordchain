@@ -514,6 +514,12 @@ function initNumericDials() {
 }
 
 async function initApp() {
+  // Header popovers must always start closed after a page load/recovery.
+  $("accountPanel")?.classList.add("hidden");
+  $("settingsPanel")?.classList.add("hidden");
+  $("accountToggle")?.setAttribute("aria-expanded", "false");
+  $("settingsToggle")?.setAttribute("aria-expanded", "false");
+
   applyTheme(localStorage.getItem("wc_theme") || "light");
 
   const savedName = localStorage.getItem("wc_player_name");
