@@ -457,26 +457,46 @@
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
   <script>
-    // 起動エラーを画面に表示する。画面遷移は app.js / challenge.js に一本化する。
+    // 起動エラーを画面に表示し、詳細をクリックで確認できるようにする。
     (() => {
       const showBootError = (message) => {
         const status = document.getElementById("connectionState");
-        if (status) {
-          status.textContent = "アプリ読込エラー";
-          status.title = String(message || "JavaScriptの読み込みに失敗しました");
-          status.classList.add("error");
-        }
+        if (!status) return;
+        status.textContent = "アプリ読込エラー（詳細をクリック）";
+        status.title = "";
+        status.classList.add("error");
+        status.style.cursor = "pointer";
+        status.onclick = () => {
+          let panel = document.getElementById("bootErrorDetails");
+          if (!panel) {
+            panel = document.createElement("pre");
+            panel.id = "bootErrorDetails";
+            Object.assign(panel.style, {
+              position: "fixed", zIndex: "99999", top: "64px", right: "16px",
+              maxWidth: "min(680px, calc(100vw - 32px))", maxHeight: "55vh",
+              overflow: "auto", padding: "16px", borderRadius: "12px",
+              background: "#1b2435", color: "#fff", border: "1px solid #ff6b6b",
+              whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "13px/1.5 monospace"
+            });
+            document.body.appendChild(panel);
+          }
+          panel.textContent = String(message || "原因不明の起動エラー");
+          panel.hidden = false;
+        };
+        status.setAttribute("aria-label", "アプリ読込エラー。クリックすると詳細を表示します。");
         console.error("[WORD CHAIN boot]", message);
+        window.__wcBootError = String(message || "原因不明の起動エラー");
       };
       window.addEventListener("error", event => {
         if (event.message || event.target?.tagName === "SCRIPT") {
-          showBootError(event.message || "スクリプトの読み込みに失敗しました");
+          const detail = event.message || ("スクリプト読み込み失敗: " + (event.target?.src || "URL不明"));
+          showBootError(detail + (event.filename ? "\\n" + event.filename + ":" + event.lineno + ":" + event.colno : ""));
         }
       }, true);
       window.addEventListener("unhandledrejection", event => {
-        showBootError(event.reason?.message || event.reason || "初期化中にエラーが発生しました");
+        const reason = event.reason;
+        showBootError(reason?.stack || reason?.message || String(reason || "初期化中にエラーが発生しました"));
       });
     })();
-  </script>
-</body>
+  </script></body>
 </html>
