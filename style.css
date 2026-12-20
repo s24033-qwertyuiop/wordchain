@@ -2857,7 +2857,7 @@ button{min-height:40px}
 
 /* Floating, draggable match timer — scoped to the active game screen only */
 #gameScreen{position:relative}
-#gameScreen .game-heading{position:relative;align-items:flex-start;min-height:116px;padding:24px 0 18px}
+#gameScreen .game-heading{position:static;align-items:flex-start;min-height:116px;padding:24px 0 18px}
 #gameScreen .game-heading-main{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:48%}
 #gameScreen .game-heading-main .turn-line{margin-top:0}
 #gameScreen .game-heading-main .players-toggle{margin-top:5px}
