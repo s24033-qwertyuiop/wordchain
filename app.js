@@ -633,6 +633,18 @@ function syncScreenWithRoomStatus() {
   }
 }
 
+// ==========================================
+// 8. ルーム内オンライン状態（Supabase Realtime Presence）
+// ==========================================
+// オンライン状態（Realtime Presence）を独立モジュールへ委譲。
+const { stopRoomPresence, startRoomPresence } = createPresenceController({
+  state,
+  getSupabaseClient,
+  playerId,
+  getPlayerName,
+  renderAll
+});
+
 // ルーム状態の取得・期限判定・再同期を独立モジュールへ委譲。
 const { pollRoomState } = createRoomSyncController({
   state,
@@ -1216,18 +1228,6 @@ function handleLeaveRoom() {
   setEntryError("");
   showScreen("homeScreen");
 }
-
-// ==========================================
-// 8. ルーム内オンライン状態（Supabase Realtime Presence）
-// ==========================================
-// オンライン状態（Realtime Presence）を独立モジュールへ委譲。
-const { stopRoomPresence, startRoomPresence } = createPresenceController({
-  state,
-  getSupabaseClient,
-  playerId,
-  getPlayerName,
-  renderAll
-});
 
 // チャット・リアクション機能を独立モジュールへ委譲。
 const {
