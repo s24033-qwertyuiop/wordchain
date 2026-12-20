@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=online-setup-design-1">
+  <link rel="stylesheet" href="style.css?v=movable-timer-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
   <script type="module" src="app.js?v=full-audit-fix-1"></script>
 </head>
@@ -299,7 +299,7 @@
 
     <!-- GAME -->
     <section class="screen" id="gameScreen">
-      <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster"><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+      <div class="game-heading"><div><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div></div><div class="timer-cluster" id="movableTimer"><div class="timer-drag-handle" id="timerDragHandle" aria-label="タイマーをドラッグして移動"><span>⠿</span> TIMER</div><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
       <section class="special-challenge-controller hidden" id="specialChallengeController" aria-live="polite">
         <div class="special-challenge-controller-head"><span class="section-kicker">みんなで決める追加ルール</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">7s</span></div>
         <div class="special-challenge-previous"><small>直前の単語</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">提出 0/0人</span></div>
