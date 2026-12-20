@@ -18,6 +18,8 @@ function withConnectionTimeout(promise, stage, timeoutMs = 15000) {
 }
 
 export async function connectSupabase() {
+  // HTML側のCDNフォールバック完了を待ってからクライアントを初期化する。
+  if (window.__wcSupabaseReady) await window.__wcSupabaseReady;
   if (!window.supabase?.createClient) {
     throw new Error("Supabaseライブラリを読み込めませんでした。ページを再読み込みしてください。");
   }
