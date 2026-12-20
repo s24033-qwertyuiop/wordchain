@@ -190,14 +190,26 @@ async function submitSpecialChallenge() {
 }
 
 
-function getCustomRulesDraft() {
+// 画面ごとに異なる入力IDだけを渡し、ルール取得の重複をなくす。
+function readRulesDraft(ids) {
   return buildRulesDraft({
-    style: $("specialChallengeEnabled")?.checked ? "special_challenge" : "restriction",
-    minLength: $("minWordLength")?.value,
-    maxLength: $("maxWordLength")?.value,
-    forbiddenLetters: $("forbiddenLetters")?.value,
-    requiredLetters: $("requiredLetters")?.value,
-    requiredMode: $("requiredMode")?.value
+    style: $(ids.specialChallenge)?.checked ? "special_challenge" : "restriction",
+    minLength: $(ids.minLength)?.value,
+    maxLength: $(ids.maxLength)?.value,
+    forbiddenLetters: $(ids.forbiddenLetters)?.value,
+    requiredLetters: $(ids.requiredLetters)?.value,
+    requiredMode: $(ids.requiredMode)?.value
+  });
+}
+
+function getCustomRulesDraft() {
+  return readRulesDraft({
+    specialChallenge: "specialChallengeEnabled",
+    minLength: "minWordLength",
+    maxLength: "maxWordLength",
+    forbiddenLetters: "forbiddenLetters",
+    requiredLetters: "requiredLetters",
+    requiredMode: "requiredMode"
   });
 }
 
@@ -216,13 +228,13 @@ function renderCustomRulesHint() {
 }
 
 function getLobbyRulesDraft() {
-  return buildRulesDraft({
-    style: $("lobbySpecialChallenge")?.checked ? "special_challenge" : "restriction",
-    minLength: $("lobbyMinLength")?.value,
-    maxLength: $("lobbyMaxLength")?.value,
-    forbiddenLetters: $("lobbyForbidden")?.value,
-    requiredLetters: $("lobbyRequiredLetters")?.value,
-    requiredMode: $("lobbyRequiredMode")?.value
+  return readRulesDraft({
+    specialChallenge: "lobbySpecialChallenge",
+    minLength: "lobbyMinLength",
+    maxLength: "lobbyMaxLength",
+    forbiddenLetters: "lobbyForbidden",
+    requiredLetters: "lobbyRequiredLetters",
+    requiredMode: "lobbyRequiredMode"
   });
 }
 
