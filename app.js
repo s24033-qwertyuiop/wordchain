@@ -1466,6 +1466,64 @@ function bindEvents() {
     }
   });
   $("lastWord")?.addEventListener("click", toggleLastWordMeaning);
+  // タイマーパネルはゲーム画面内だけでドラッグ移動できる（Pointer Eventsでマウス・タッチ両対応）。
+  const timerDock = $("timerDock");
+  const timerDockHandle = $("timerDockHandle");
+  if (timerDock && timerDockHandle) {
+    let dragState = null;
+    const clampTimerDock = () => {
+      if (!timerDock.isConnected) return;
+      const parent = $("gameScreen");
+      if (!parent || !timerDock.style.left) return;
+      const bounds = parent.getBoundingClientRect();
+      const panel = timerDock.getBoundingClientRect();
+      const left = Math.max(8, Math.min(panel.left - bounds.left, bounds.width - panel.width - 8));
+      const top = Math.max(8, Math.min(panel.top - bounds.top, bounds.height - panel.height - 8));
+      timerDock.style.left = left + "px";
+      timerDock.style.top = top + "px";
+    };
+    timerDockHandle.addEventListener("pointerdown", event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const parent = $("gameScreen");
+      if (!parent) return;
+      const bounds = parent.getBoundingClientRect();
+      const panel = timerDock.getBoundingClientRect();
+      timerDock.style.right = "auto";
+      timerDock.style.left = (panel.left - bounds.left) + "px";
+      timerDock.style.top = (panel.top - bounds.top) + "px";
+      dragState = { pointerId:event.pointerId, offsetX:event.clientX-panel.left, offsetY:event.clientY-panel.top };
+      timerDock.classList.add("is-dragging");
+      timerDockHandle.setPointerCapture?.(event.pointerId);
+      event.preventDefault();
+    });
+    timerDockHandle.addEventListener("pointermove", event => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const parent = $("gameScreen");
+      if (!parent) return;
+      const bounds = parent.getBoundingClientRect();
+      const panel = timerDock.getBoundingClientRect();
+      const left = Math.max(8, Math.min(event.clientX - bounds.left - dragState.offsetX, bounds.width-panel.width-8));
+      const top = Math.max(8, Math.min(event.clientY - bounds.top - dragState.offsetY, bounds.height-panel.height-8));
+      timerDock.style.left = left + "px";
+      timerDock.style.top = top + "px";
+    });
+    const endTimerDockDrag = event => {
+      if (!dragState || (event.pointerId !== undefined && event.pointerId !== dragState.pointerId)) return;
+      dragState = null;
+      timerDock.classList.remove("is-dragging");
+    };
+    timerDockHandle.addEventListener("pointerup", endTimerDockDrag);
+    timerDockHandle.addEventListener("pointercancel", endTimerDockDrag);
+    timerDockHandle.addEventListener("keydown", event => {
+      if (event.key === "Home") {
+        timerDock.style.left = "auto";
+        timerDock.style.right = "0";
+        timerDock.style.top = "12px";
+      }
+    });
+    window.addEventListener("resize", clampTimerDock);
+  }
+
   $("togglePlayers")?.addEventListener("click", () => {
     const panel = $("gamePlayersCard");
     if (!panel) return;
