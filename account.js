@@ -1,5 +1,3 @@
-import { } from "./common.js";
-
 export function createAccountController(dependencies) {
   const { state, $, getSupabaseClient, getPlayerName, upgradeGuestAccount, signOutToGuest, signInWithEmail, showScreen, escapeHtml } = dependencies;
 
