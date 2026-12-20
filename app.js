@@ -191,19 +191,33 @@ async function submitSpecialChallenge() {
   }
 }
 
-function getCustomRulesDraft() {
-  const style = $("specialChallengeEnabled")?.checked ? "special_challenge" : "restriction";
-  const minLength = Number($("minWordLength")?.value || 2);
-  const maxLength = Number($("maxWordLength")?.value || 0);
-  const forbiddenLetters = [...new Set(String($("forbiddenLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
-  const requiredLetters = [...new Set(String($("requiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
-  const requiredMode = $("requiredMode")?.value || "any";
+function normalizeRuleLetters(value) {
+  return [...new Set(String(value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
+}
+
+function buildRulesDraft({ style, minLength, maxLength, forbiddenLetters, requiredLetters, requiredMode }) {
+  const required = normalizeRuleLetters(requiredLetters);
   return {
-    version: 2, style, min_length: minLength,
-    max_length: maxLength, forbidden_letters: forbiddenLetters,
-    required_letters: requiredLetters, required_mode: requiredMode,
-    required_letter: requiredLetters.length === 1 ? requiredLetters : ""
+    version: 2,
+    style,
+    min_length: Number(minLength || 2),
+    max_length: Number(maxLength || 0),
+    forbidden_letters: normalizeRuleLetters(forbiddenLetters),
+    required_letters: required,
+    required_mode: requiredMode || "any",
+    required_letter: required.length === 1 ? required : ""
   };
+}
+
+function getCustomRulesDraft() {
+  return buildRulesDraft({
+    style: $("specialChallengeEnabled")?.checked ? "special_challenge" : "restriction",
+    minLength: $("minWordLength")?.value,
+    maxLength: $("maxWordLength")?.value,
+    forbiddenLetters: $("forbiddenLetters")?.value,
+    requiredLetters: $("requiredLetters")?.value,
+    requiredMode: $("requiredMode")?.value
+  });
 }
 
 function renderCustomRulesHint() {
@@ -221,17 +235,14 @@ function renderCustomRulesHint() {
 }
 
 function getLobbyRulesDraft() {
-  const style = $("lobbySpecialChallenge")?.checked ? "special_challenge" : "restriction";
-  const required = [...new Set(String($("lobbyRequiredLetters")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
-  return {
-    version: 2, style,
-    min_length: Number($("lobbyMinLength")?.value || 2),
-    max_length: Number($("lobbyMaxLength")?.value || 0),
-    forbidden_letters: [...new Set(String($("lobbyForbidden")?.value || "").toLowerCase().replace(/[^a-z]/g, ""))].join(""),
-    required_letters: required,
-    required_mode: $("lobbyRequiredMode")?.value || "any",
-    required_letter: required.length === 1 ? required : ""
-  };
+  return buildRulesDraft({
+    style: $("lobbySpecialChallenge")?.checked ? "special_challenge" : "restriction",
+    minLength: $("lobbyMinLength")?.value,
+    maxLength: $("lobbyMaxLength")?.value,
+    forbiddenLetters: $("lobbyForbidden")?.value,
+    requiredLetters: $("lobbyRequiredLetters")?.value,
+    requiredMode: $("lobbyRequiredMode")?.value
+  });
 }
 
 function fillLobbyRules(rules = {}) {
@@ -551,11 +562,6 @@ async function initApp() {
 // ==========================================
 // 5. ルーム作成・参加・同期
 // ==========================================
-function generateRoomCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-}
-
 function normalizeRoomCode(value) {
   return Array.from(String(value || "").normalize("NFC").toUpperCase()
     .replace(/[^A-Z0-9０-９\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー々〆ヵヶ]/gu, ""))
@@ -2117,7 +2123,6 @@ function bindEvents() {
   });
 
   // ホームのモード選択
-  $("openChallenge")?.addEventListener("click", () => showScreen("challengeSetupScreen"));
   $("openOnline")?.addEventListener("click", () => showScreen("onlineSetupScreen"));
   $("closeOnline")?.addEventListener("click", () => showScreen("homeScreen"));
   document.querySelectorAll('#minWordLength, #maxWordLength, #forbiddenLetters, #requiredLetters, #requiredMode')
