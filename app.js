@@ -1,5 +1,6 @@
 import { connectSupabase, getSupabaseClient, getAuthUser, upgradeGuestAccount, signInWithEmail, signOutToGuest, rpc } from "./supabase.js";
 import { lookupDictionaryWord, lookupJapaneseMeaning } from "./dictionary.js";
+import { escapeHtml, normalizeRuleLetters, buildRulesDraft } from "./common.js";
 import "./challenge.js";
 
 // ==========================================
@@ -82,15 +83,7 @@ const playerId = (() => {
 // ==========================================
 // 2. ユーティリティ関数
 // ==========================================
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
-}
+
 
 function getPlayerName() {
   const input = $("player")?.value.trim() || "";
@@ -191,23 +184,6 @@ async function submitSpecialChallenge() {
   }
 }
 
-function normalizeRuleLetters(value) {
-  return [...new Set(String(value || "").toLowerCase().replace(/[^a-z]/g, ""))].join("");
-}
-
-function buildRulesDraft({ style, minLength, maxLength, forbiddenLetters, requiredLetters, requiredMode }) {
-  const required = normalizeRuleLetters(requiredLetters);
-  return {
-    version: 2,
-    style,
-    min_length: Number(minLength || 2),
-    max_length: Number(maxLength || 0),
-    forbidden_letters: normalizeRuleLetters(forbiddenLetters),
-    required_letters: required,
-    required_mode: requiredMode || "any",
-    required_letter: required.length === 1 ? required : ""
-  };
-}
 
 function getCustomRulesDraft() {
   return buildRulesDraft({
