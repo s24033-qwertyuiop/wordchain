@@ -1482,7 +1482,7 @@ function bindEvents() {
       timerDock.style.left = left + "px";
       timerDock.style.top = top + "px";
     };
-    timerDockHandle.addEventListener("pointerdown", event => {
+    timerDock.addEventListener("pointerdown", event => {
       if (event.button !== undefined && event.button !== 0) return;
       const parent = $("gameScreen");
       if (!parent) return;
@@ -1493,7 +1493,7 @@ function bindEvents() {
       timerDock.style.top = (panel.top - bounds.top) + "px";
       dragState = { pointerId:event.pointerId, offsetX:event.clientX-panel.left, offsetY:event.clientY-panel.top };
       timerDock.classList.add("is-dragging");
-      timerDockHandle.setPointerCapture?.(event.pointerId);
+      timerDock.setPointerCapture?.(event.pointerId);
       event.preventDefault();
     });
     // ドラッグ中のイベントはwindowで受け取り、ハンドル外へ動かしても追従させる。
