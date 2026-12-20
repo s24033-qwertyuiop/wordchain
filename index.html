@@ -7,7 +7,7 @@
   <title>WORD CHAIN — Online English Word Game</title>
   <link rel="stylesheet" href="style.css?v=finish-pass-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=finish-pass-1"></script>
+  <script type="module" src="app.js?v=code-cleanup-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -457,25 +457,8 @@
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
   <script>
-    // Emergency navigation fallback: app.js の読み込みに失敗してもホームの2ボタンは動作させる。
+    // 起動エラーを画面に表示する。画面遷移は app.js / challenge.js に一本化する。
     (() => {
-      const destinations = {
-        openChallenge: "challengeSetupScreen",
-        openOnline: "onlineSetupScreen"
-      };
-      const navigate = (screenId) => {
-        document.querySelectorAll(".screen").forEach(screen => {
-          screen.classList.toggle("active", screen.id === screenId);
-        });
-        const route = screenId === "onlineSetupScreen" ? "online" : "challenge";
-        try {
-          history.pushState({ wcScreen: screenId }, "", location.pathname + location.search + "#" + route);
-        } catch (_) {}
-        window.scrollTo(0, 0);
-      };
-      Object.entries(destinations).forEach(([buttonId, screenId]) => {
-        document.getElementById(buttonId)?.addEventListener("click", () => navigate(screenId), true);
-      });
       const showBootError = (message) => {
         const status = document.getElementById("connectionState");
         if (status) {
