@@ -1496,7 +1496,8 @@ function bindEvents() {
       timerDockHandle.setPointerCapture?.(event.pointerId);
       event.preventDefault();
     });
-    timerDockHandle.addEventListener("pointermove", event => {
+    // ドラッグ中のイベントはwindowで受け取り、ハンドル外へ動かしても追従させる。
+    window.addEventListener("pointermove", event => {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
       const parent = $("gameScreen");
       if (!parent) return;
@@ -1506,14 +1507,15 @@ function bindEvents() {
       const top = Math.max(8, Math.min(event.clientY - bounds.top - dragState.offsetY, bounds.height-panel.height-8));
       timerDock.style.left = left + "px";
       timerDock.style.top = top + "px";
-    });
+      event.preventDefault();
+    }, {passive:false});
     const endTimerDockDrag = event => {
       if (!dragState || (event.pointerId !== undefined && event.pointerId !== dragState.pointerId)) return;
       dragState = null;
       timerDock.classList.remove("is-dragging");
     };
-    timerDockHandle.addEventListener("pointerup", endTimerDockDrag);
-    timerDockHandle.addEventListener("pointercancel", endTimerDockDrag);
+    window.addEventListener("pointerup", endTimerDockDrag);
+    window.addEventListener("pointercancel", endTimerDockDrag);
     timerDockHandle.addEventListener("keydown", event => {
       if (event.key === "Home") {
         timerDock.style.left = "auto";
