@@ -2890,3 +2890,7 @@ button{min-height:40px}
   #gameScreen .game-heading{min-height:132px}
   #gameScreen .game-heading .timer-cluster{top:0;right:0}
 }
+
+
+/* Screen navigation invariant: inactive app screens must never leak into view. */
+.app-shell > .screen:not(.active){display:none!important}
