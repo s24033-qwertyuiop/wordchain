@@ -708,8 +708,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .brand strong { font-size:11px; letter-spacing:.11em; white-space:nowrap; }
   .top-actions { flex:0 0 auto; display:flex; align-items:center; justify-content:flex-end; gap:7px; margin-left:auto; }
   .top-actions .icon-button { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; padding:0; line-height:1; }
-  .top-actions .account-toggle svg { width:21px; height:21px; }
-  .account-popover,.settings-popover {
+  .top-actions   .account-popover,.settings-popover {
     position:absolute;
     top:calc(100% + 9px);
     right:0;
