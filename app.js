@@ -471,12 +471,12 @@ function initNumericDials() {
       select.dispatchEvent(new Event("change", { bubbles: true }));
       update();
     }
-    let touchY = null;
+    let touchX = null;
     let wheelDelta = 0;
     let lastWheelMove = 0;
     dial.addEventListener("wheel", event => {
       event.preventDefault();
-      wheelDelta += event.deltaY;
+      wheelDelta += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       const now = performance.now();
       if (Math.abs(wheelDelta) >= 85 && now - lastWheelMove >= 135) {
         move(wheelDelta > 0 ? 1 : -1);
@@ -485,22 +485,22 @@ function initNumericDials() {
       }
     }, { passive: false });
     dial.addEventListener("touchstart", event => {
-      touchY = event.touches[0]?.clientY ?? null;
+      touchX = event.touches[0]?.clientX ?? null;
     }, { passive: true });
     // ダイヤル上の縦スワイプをページスクロールに渡さず、値の変更に専有する。
     dial.addEventListener("touchmove", event => {
-      if (touchY !== null) event.preventDefault();
+      if (touchX !== null) event.preventDefault();
     }, { passive: false });
     dial.addEventListener("touchend", event => {
-      if (touchY === null) return;
-      const endY = event.changedTouches[0]?.clientY;
-      if (typeof endY === "number") {
-        const delta = endY - touchY;
+      if (touchX === null) return;
+      const endX = event.changedTouches[0]?.clientX;
+      if (typeof endX === "number") {
+        const delta = endX - touchX;
         if (Math.abs(delta) > 24) move(delta < 0 ? 1 : -1);
       }
-      touchY = null;
+      touchX = null;
     }, { passive: true });
-    dial.addEventListener("touchcancel", () => { touchY = null; }, { passive: true });
+    dial.addEventListener("touchcancel", () => { touchX = null; }, { passive: true });
     dial.addEventListener("keydown", event => {
       if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
       if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); move(1); }
