@@ -513,73 +513,7 @@ function initNumericDials() {
   });
 }
 
-async 
-function initMovableTimer() {
-  const panel = $("movableTimer");
-  const handle = $("timerDragHandle");
-  const screen = $("gameScreen");
-  if (!panel || !handle || !screen || handle.dataset.dragReady === "true") return;
-  handle.dataset.dragReady = "true";
-  let activePointer = null;
-  let offsetX = 0;
-  let offsetY = 0;
-
-  const getLocalRect = () => {
-    const panelRect = panel.getBoundingClientRect();
-    const screenRect = screen.getBoundingClientRect();
-    return {
-      left: panelRect.left - screenRect.left + screen.scrollLeft,
-      top: panelRect.top - screenRect.top + screen.scrollTop
-    };
-  };
-
-  const clampPosition = () => {
-    const pos = getLocalRect();
-    const maxLeft = Math.max(8, screen.clientWidth - panel.offsetWidth - 8);
-    const maxTop = Math.max(8, screen.scrollHeight - panel.offsetHeight - 8);
-    panel.style.left = Math.min(maxLeft, Math.max(8, pos.left)) + "px";
-    panel.style.top = Math.min(maxTop, Math.max(8, pos.top)) + "px";
-    panel.style.right = "auto";
-    panel.style.bottom = "auto";
-  };
-
-  handle.addEventListener("pointerdown", event => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
-    const pos = getLocalRect();
-    const screenRect = screen.getBoundingClientRect();
-    const pointerX = event.clientX - screenRect.left + screen.scrollLeft;
-    const pointerY = event.clientY - screenRect.top + screen.scrollTop;
-    activePointer = event.pointerId;
-    offsetX = pointerX - pos.left;
-    offsetY = pointerY - pos.top;
-    panel.style.left = pos.left + "px";
-    panel.style.top = pos.top + "px";
-    panel.style.right = "auto";
-    panel.style.bottom = "auto";
-    handle.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  });
-
-  handle.addEventListener("pointermove", event => {
-    if (activePointer !== event.pointerId) return;
-    const screenRect = screen.getBoundingClientRect();
-    const pointerX = event.clientX - screenRect.left + screen.scrollLeft;
-    const pointerY = event.clientY - screenRect.top + screen.scrollTop;
-    const maxLeft = Math.max(8, screen.clientWidth - panel.offsetWidth - 8);
-    const maxTop = Math.max(8, screen.scrollHeight - panel.offsetHeight - 8);
-    panel.style.left = Math.min(maxLeft, Math.max(8, pointerX - offsetX)) + "px";
-    panel.style.top = Math.min(maxTop, Math.max(8, pointerY - offsetY)) + "px";
-  });
-
-  const stopDragging = event => {
-    if (activePointer !== event.pointerId) return;
-    activePointer = null;
-  };
-  handle.addEventListener("pointerup", stopDragging);
-  handle.addEventListener("pointercancel", stopDragging);
-  window.addEventListener("resize", clampPosition);
-}
-function initApp() {
+async function initApp() {
   applyTheme(localStorage.getItem("wc_theme") || "light");
 
   const savedName = localStorage.getItem("wc_player_name");
@@ -588,7 +522,6 @@ function initApp() {
   }
 
   initNumericDials();
-  initMovableTimer();
   bindEvents();
 
   try {
