@@ -2188,8 +2188,6 @@ function bindEvents() {
   });
 
   // プロフィール
-  $("profileOpen")?.addEventListener("click", openProfile);
-  $("rankingsOpen")?.addEventListener("click", openRankings);
   $("rankingCategory")?.addEventListener("change", openRankings);
   $("rankingsRefresh")?.addEventListener("click", openRankings);
   $("profileSave")?.addEventListener("click", saveEditableProfile);
