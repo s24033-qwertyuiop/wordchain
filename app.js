@@ -483,12 +483,20 @@ function initNumericDials() {
     dial.addEventListener("touchstart", event => {
       touchY = event.touches[0]?.clientY ?? null;
     }, { passive: true });
+    // ダイヤル上の縦スワイプをページスクロールに渡さず、値の変更に専有する。
+    dial.addEventListener("touchmove", event => {
+      if (touchY !== null) event.preventDefault();
+    }, { passive: false });
     dial.addEventListener("touchend", event => {
       if (touchY === null) return;
-      const delta = event.changedTouches[0].clientY - touchY;
-      if (Math.abs(delta) > 24) move(delta < 0 ? 1 : -1);
+      const endY = event.changedTouches[0]?.clientY;
+      if (typeof endY === "number") {
+        const delta = endY - touchY;
+        if (Math.abs(delta) > 24) move(delta < 0 ? 1 : -1);
+      }
       touchY = null;
     }, { passive: true });
+    dial.addEventListener("touchcancel", () => { touchY = null; }, { passive: true });
     dial.addEventListener("keydown", event => {
       if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
       if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); move(1); }
