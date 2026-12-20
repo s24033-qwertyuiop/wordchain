@@ -570,7 +570,8 @@ const {
   rpc,
   playerId,
   getCustomRulesDraft,
-  enterRoom
+  enterRoom,
+  setNotice
 });
 
 function enterRoom(roomData) {
