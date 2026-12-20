@@ -1,4 +1,5 @@
 import { lookupDictionaryWord, lookupJapaneseMeaning } from "./dictionary.js";
+import { escapeHtml } from "./common.js";
 
 const $ = id => document.getElementById(id);
 const POS_JA = { noun: "名詞", verb: "動詞", adjective: "形容詞", adverb: "副詞" };
@@ -304,9 +305,7 @@ function renderRecentWords() {
   if (count) count.textContent = `${state.recentWords.length}語`;
   $("challengeHistory").innerHTML = state.recentWords.map(item => `<div class="history-row"><strong>${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")}</span><b>+${item.points}</b></div>`).join("") || '<span class="restriction-empty">まだありません</span>';
 }
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-}
+
 function renderChallengeResultHistory(run) {
   const history = run?.allWords || [];
   $("challengeResultHistory").innerHTML = history.map((item, index) => `<div class="history-row"><strong>${history.length - index}. ${escapeHtml(item.word)}</strong><span>${escapeHtml(item.japanese || "訳なし")} · ${escapeHtml(item.rarity)}</span><b>+${item.points} pt</b></div>`).join("") || '<p class="restriction-empty">単語履歴はありません。</p>';
