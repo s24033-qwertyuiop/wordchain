@@ -4,6 +4,7 @@ import { escapeHtml, normalizeRuleLetters, buildRulesDraft } from "./common.js";
 import { createSocialController } from "./social.js";
 import { createAccountController } from "./account.js";
 import { createRoomEntryController } from "./room-entry.js";
+import { createPresenceController } from "./presence.js";
 import "./challenge.js";
 
 // ==========================================
@@ -1279,67 +1280,14 @@ function handleLeaveRoom() {
 // ==========================================
 // 8. ルーム内オンライン状態（Supabase Realtime Presence）
 // ==========================================
-function stopRoomPresence() {
-  const channel = state.presenceChannel;
-  state.presenceChannel = null;
-  state.onlinePlayerIds = new Set();
-  state.presenceStatus = "unknown";
-  if (channel) {
-    try {
-      getSupabaseClient()?.removeChannel(channel);
-    } catch (error) {
-      console.warn("Presence cleanup warning:", error.message);
-    }
-  }
-}
-
-function startRoomPresence() {
-  stopRoomPresence();
-  const client = getSupabaseClient();
-  const roomCode = state.room?.id;
-  const epoch = state.socialEpoch;
-  if (!client || !roomCode || state.room?.status === "finished") return;
-
-  const channel = client.channel(`wc-presence:${roomCode}`, {
-    config: { presence: { key: playerId } }
-  });
-  state.presenceChannel = channel;
-
-  channel.on("presence", { event: "sync" }, () => {
-    if (state.presenceChannel !== channel || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
-    const presence = channel.presenceState();
-    const online = new Set();
-    for (const entries of Object.values(presence)) {
-      for (const entry of entries) {
-        if (entry?.playerId) online.add(entry.playerId);
-      }
-    }
-    state.onlinePlayerIds = online;
-    state.presenceStatus = "connected";
-    state.lastPresenceSyncAt = Date.now();
-    renderAll();
-  });
-
-  channel.subscribe(async status => {
-    if (state.presenceChannel !== channel || state.room?.id !== roomCode || state.socialEpoch !== epoch) return;
-    if (status === "SUBSCRIBED") {
-      try {
-        await channel.track({
-          playerId,
-          playerName: getPlayerName(),
-          onlineAt: new Date().toISOString()
-        });
-      } catch (error) {
-        console.warn("Presence tracking warning:", error.message);
-      }
-    } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-      state.lastPresenceSyncAt = 0;
-      state.presenceStatus = "unknown";
-      state.onlinePlayerIds = new Set();
-      renderAll();
-    }
-  });
-}
+// オンライン状態（Realtime Presence）を独立モジュールへ委譲。
+const { stopRoomPresence, startRoomPresence } = createPresenceController({
+  state,
+  getSupabaseClient,
+  playerId,
+  getPlayerName,
+  renderAll
+});
 
 // チャット・リアクション機能を独立モジュールへ委譲。
 const {
