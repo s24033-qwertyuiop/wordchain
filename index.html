@@ -5,26 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=restore-original-design-2">
-  <script>
-    // Supabase UMDライブラリはCDN障害に備えて2か所から順番に読み込む。
-    window.__wcSupabaseReady = new Promise(resolve => {
-      const sources = [
-        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
-        "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
-      ];
-      const load = index => {
-        const script = document.createElement("script");
-        script.src = sources[index];
-        script.async = true;
-        script.onload = () => resolve(true);
-        script.onerror = () => index + 1 < sources.length ? load(index + 1) : resolve(false);
-        document.head.appendChild(script);
-      };
-      load(0);
-    });
-  </script>
-  <script type="module" src="app.js?v=restore-original-design-2"></script>
+  <link rel="stylesheet" href="style.css?v=stable-recovery-20261220-1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script type="module" src="app.js?v=stable-recovery-20261220-1"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -486,11 +469,8 @@
         console.error("[WORD CHAIN boot]", message);
       };
       window.addEventListener("error", event => {
-        // 外部CDNの失敗はSupabase接続エラーとして扱い、アプリ本体の読込失敗と混同しない。
-        const target = event.target;
-        const isAppModule = target?.tagName === "SCRIPT" && /(?:^|\/)app\.js(?:\?|$)/.test(target.src || "");
-        if (event.message || isAppModule) {
-          showBootError(event.message || "アプリ本体のJavaScriptを読み込めませんでした");
+        if (event.message || event.target?.tagName === "SCRIPT") {
+          showBootError(event.message || "スクリプトの読み込みに失敗しました");
         }
       }, true);
       window.addEventListener("unhandledrejection", event => {
