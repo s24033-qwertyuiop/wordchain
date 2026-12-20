@@ -513,7 +513,55 @@ function initNumericDials() {
   });
 }
 
-async function initApp() {
+async 
+function initMovableTimer() {
+  const panel = $("movableTimer");
+  const handle = $("timerDragHandle");
+  if (!panel || !handle || handle.dataset.dragReady === "true") return;
+  handle.dataset.dragReady = "true";
+  let activePointer = null;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  handle.addEventListener("pointerdown", event => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    const rect = panel.getBoundingClientRect();
+    activePointer = event.pointerId;
+    offsetX = event.clientX - rect.left;
+    offsetY = event.clientY - rect.top;
+    panel.style.left = rect.left + "px";
+    panel.style.top = rect.top + "px";
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  handle.addEventListener("pointermove", event => {
+    if (activePointer !== event.pointerId) return;
+    const maxLeft = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
+    const left = Math.min(maxLeft, Math.max(8, event.clientX - offsetX));
+    const top = Math.min(maxTop, Math.max(8, event.clientY - offsetY));
+    panel.style.left = left + "px";
+    panel.style.top = top + "px";
+  });
+
+  const stopDragging = event => {
+    if (activePointer !== event.pointerId) return;
+    activePointer = null;
+  };
+  handle.addEventListener("pointerup", stopDragging);
+  handle.addEventListener("pointercancel", stopDragging);
+  window.addEventListener("resize", () => {
+    if (!panel.isConnected || !panel.style.left) return;
+    const rect = panel.getBoundingClientRect();
+    panel.style.left = Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8) + "px";
+    panel.style.top = Math.min(rect.top, window.innerHeight - panel.offsetHeight - 8) + "px";
+  });
+}
+
+function initApp() {
   applyTheme(localStorage.getItem("wc_theme") || "light");
 
   const savedName = localStorage.getItem("wc_player_name");
@@ -522,6 +570,7 @@ async function initApp() {
   }
 
   initNumericDials();
+  initMovableTimer();
   bindEvents();
 
   try {
