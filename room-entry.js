@@ -1,5 +1,5 @@
 export function createRoomEntryController(dependencies) {
-  const { state, $, getPlayerName, setEntryError, rpc, playerId, getCustomRulesDraft, enterRoom } = dependencies;
+  const { state, $, getPlayerName, setEntryError, rpc, playerId, getCustomRulesDraft, enterRoom, setNotice } = dependencies;
 
 function normalizeRoomCode(value) {
   return Array.from(String(value || "").normalize("NFC").toUpperCase()
