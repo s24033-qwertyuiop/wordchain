@@ -2853,3 +2853,33 @@ button{min-height:40px}
 /* Recovery guard: header popovers are closed unless explicitly opened. */
 #accountPanel.hidden,
 #settingsPanel.hidden{display:none!important}
+
+
+/* Floating, draggable match timer — scoped to the active game screen only */
+#gameScreen{position:relative}
+#gameScreen .game-heading{position:relative;align-items:flex-start;min-height:116px;padding:24px 0 18px}
+#gameScreen .game-heading-main{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:48%}
+#gameScreen .game-heading-main .turn-line{margin-top:0}
+#gameScreen .game-heading-main .players-toggle{margin-top:5px}
+#gameScreen .timer-dock{position:absolute;z-index:8;top:12px;right:0;width:max-content;max-width:min(330px,58%);padding:8px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px);touch-action:pan-y}
+#gameScreen .timer-dock-handle{display:flex;align-items:center;gap:7px;padding:2px 5px 8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+#gameScreen .timer-dock-handle:active{cursor:grabbing}
+#gameScreen .timer-dock-handle>span{font-size:15px;color:var(--cyan);line-height:1}
+#gameScreen .timer-dock-handle small{margin-left:auto;font-size:8px;color:var(--faint);letter-spacing:.12em}
+#gameScreen .timer-dock .timer-cluster{display:flex;align-items:stretch;gap:7px}
+#gameScreen .timer-dock .timer-box{min-width:104px;padding:8px 12px;border-radius:11px}
+#gameScreen .timer-dock .timer{font-size:32px}
+#gameScreen .timer-dock .match-timer{font-size:27px}
+#gameScreen .timer-dock.is-dragging{opacity:.94;box-shadow:0 18px 42px rgba(0,0,0,.3)}
+@media(max-width:560px){
+ #gameScreen .game-heading{min-height:108px;padding-top:18px}
+ #gameScreen .game-heading-main{max-width:40%;gap:6px}
+ #gameScreen .game-heading-main .eyebrow{font-size:8px;letter-spacing:.12em}
+ #gameScreen .game-heading-main .players-toggle{white-space:normal;font-size:10px;padding:8px 9px;max-width:100%}
+ #gameScreen .timer-dock{top:10px;max-width:58%;padding:6px}
+ #gameScreen .timer-dock .timer-cluster{gap:5px}
+ #gameScreen .timer-dock .timer-box{min-width:0;width:86px;padding:7px 6px}
+ #gameScreen .timer-dock .timer{font-size:26px}
+ #gameScreen .timer-dock .match-timer{font-size:22px}
+ #gameScreen .timer-dock .timer-box span{font-size:7px;letter-spacing:.08em}
+}
