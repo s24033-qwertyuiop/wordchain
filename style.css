@@ -2878,3 +2878,15 @@ button{min-height:40px}
   .game-heading .timer-cluster .match-timer{font-size:23px}
   .game-heading .timer-cluster .players-toggle{min-height:34px}
 }
+
+
+/* FIX: keep the draggable timer inside the game screen, never over the lobby */
+#gameScreen{position:relative}
+#gameScreen .game-heading{position:relative;min-height:142px}
+#gameScreen .game-heading .timer-cluster{
+  position:absolute;top:0;right:0;left:auto;bottom:auto;
+}
+@media(max-width:760px){
+  #gameScreen .game-heading{min-height:132px}
+  #gameScreen .game-heading .timer-cluster{top:0;right:0}
+}
