@@ -2843,3 +2843,7 @@ button{min-height:40px}
   .room-action-card h2{font-size:21px}
   .online-entry-message{padding:9px 11px}
 }
+
+
+/* Keep every inactive screen hidden, even when screen-specific layout rules set display. */
+.app-shell > .screen:not(.active){display:none!important}
