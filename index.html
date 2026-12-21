@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=timer-floating-overlay-20261221-2">
+  <link rel="stylesheet" href="style.css?v=timer-overlay-polish-20261221-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=timer-floating-overlay-20261221-2"></script>
+  <script type="module" src="app.js?v=timer-overlay-polish-20261221-3"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -355,7 +355,7 @@
       <button class="secondary-button game-home-button home-return-button" id="backHome" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
     </section>
 
-<div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
@@ -430,13 +430,7 @@
         <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-handle" id="challengeTimerHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動">⠿ TIMER <small>DRAG</small></div>
           <span>TIME LEFT</span>
           <strong class="timer" id="challengeTimer">--</strong>
-          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
-        </div>
-
-    <!-- CHALLENGE RESULT -->
-    <section class="screen" id="challengeResultScreen">
-      <div class="result-wrap surface challenge-result-wrap"><div class="result-symbol">✦</div><span class="eyebrow">CHALLENGE COMPLETE</span><h1>Time's up<span class="heading-period">.</span></h1>
-        <div class="challenge-result-grid"><div><small>TOTAL SCORE</small><strong id="challengeResultScore">0 pt</strong></div><div><small>WORDS</small><strong id="challengeResultWords">0</strong></div><div><small>PLAY TIME</small><strong id="challengeResultDuration">0分0秒</strong></div><div><small>RESTRICTIONS</small><strong id="challengeResultRestrictions">0</strong></div></div>
+          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"LAY TIME</small><strong id="challengeResultDuration">0分0秒</strong></div><div><small>RESTRICTIONS</small><strong id="challengeResultRestrictions">0</strong></div></div>
         <div class="challenge-result-extra"><div><small>BEST STREAK</small><strong id="challengeResultStreak">0</strong></div><div><small>LONGEST WORD</small><strong id="challengeResultLongest">—</strong></div><div><small>PERSONAL BEST</small><strong id="challengeResultBest">—</strong></div></div>
         <div class="section-kicker result-kicker">FINAL RESTRICTIONS</div><ul id="challengeResultList" class="challenge-result-list"></ul>
         <p class="result-summary" id="challengeResultRarity">レア度データ</p>
@@ -460,6 +454,15 @@
     <div class="reaction-floats" id="reactionFloats" aria-live="polite"></div>
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
+
+  <!-- Viewport-level floating timers: outside the app layout. -->
+  <div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+  <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-handle" id="challengeTimerHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動">⠿ TIMER <small>DRAG</small></div>
+          <span>TIME LEFT</span>
+          <strong class="timer" id="challengeTimer">--</strong>
+          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
+        </div>
+
   <script>
     // 起動エラーを画面に表示し、詳細をクリックで確認できるようにする。
     (() => {
