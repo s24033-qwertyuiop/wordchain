@@ -299,7 +299,7 @@
 
     <!-- GAME -->
     <section class="screen" id="gameScreen">
-      <div class="game-heading"><div class="game-heading-main"><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button></div></div>
+      <div class="game-heading"><div class="game-heading-main"><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button></div><div class="timer-dock" id="timerDock"><div class="timer-dock-label"><span aria-hidden="true">⏱</span> TURN TIMER</div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer" role="timer" aria-live="off">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div></div>
       <section class="special-challenge-controller hidden" id="specialChallengeController" aria-live="polite">
         <div class="special-challenge-controller-head"><span class="section-kicker">みんなで決める追加ルール</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">7s</span></div>
         <div class="special-challenge-previous"><small>直前の単語</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">提出 0/0人</span></div>
@@ -393,7 +393,7 @@
           <div class="challenge-stat"><span>RULES</span><strong id="challengeRestrictionCount">0</strong><small>個</small></div>
           <div class="challenge-stat challenge-combo-stat"><span>STREAK</span><strong id="challengeCombo">0</strong><small>連続</small></div><div class="challenge-stat challenge-best-stat"><span>PERSONAL BEST</span><strong id="challengeLiveBest">0</strong><small>PT</small></div>
         </div>
-
+        <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-label"><span aria-hidden="true">⏱</span> CHALLENGE TIMER</div><span>TIME LEFT</span><strong class="timer" id="challengeTimer" role="timer" aria-live="off">--</strong><div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div></div>
       </div>
       <section class="surface challenge-play-card">
         <div class="challenge-current">
@@ -465,13 +465,7 @@
     <footer class="global-footer"><span>© WORD CHAIN</span><span>BUILT FOR FRIENDS, BUILT FOR WORDS.</span><a href="https://freedictionaryapi.com/" target="_blank" rel="noopener">Dictionary data: FreeDictionaryAPI.com</a></footer>
   </main>
 
-  <!-- Viewport-level floating timers: outside the app layout. -->
-  <div class="timer-dock" id="timerDock"><div class="timer-dock-label"><span aria-hidden="true">⏱</span> TURN TIMER</div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer" role="timer" aria-live="off">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
-  <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-label"><span aria-hidden="true">⏱</span> CHALLENGE TIMER</div>
-          <span>TIME LEFT</span>
-          <strong class="timer" id="challengeTimer" role="timer" aria-live="off">--</strong>
-          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
-        </div>
+
 
   <script>
     // 起動エラーを画面に表示し、詳細をクリックで確認できるようにする。
