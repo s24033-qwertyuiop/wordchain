@@ -2954,3 +2954,23 @@ body:has(#challengeGameScreen.active)>#challengeFloatingTimer{display:flex}
 @media(max-width:560px){
  body>#timerDock,body>#challengeFloatingTimer{top:max(8px,env(safe-area-inset-top));right:8px;max-width:calc(100vw - 16px)}
 }
+
+
+/* Accessibility and small-screen finishing pass */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+  outline:3px solid color-mix(in srgb,var(--cyan) 78%,white);
+  outline-offset:3px;
+}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+#timerDock .timer,#challengeFloatingTimer .timer{font-variant-numeric:tabular-nums lining-nums}
+#timerDock .timer-dock-handle,#challengeFloatingTimer .challenge-timer-handle{min-height:32px}
+@media(max-width:380px){
+  body>#timerDock{max-width:calc(100vw - 16px);padding:6px}
+  #timerDock .timer-box{width:78px;padding:6px 5px}
+  #timerDock .timer{font-size:24px}
+  #timerDock .match-timer{font-size:20px}
+  body>#challengeFloatingTimer{width:136px}
+}
+@media(hover:none){
+  #timerDock .timer-dock-handle,#challengeFloatingTimer .challenge-timer-handle{min-height:38px}
+}
