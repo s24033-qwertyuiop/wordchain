@@ -3059,3 +3059,106 @@ body>#challengeFloatingTimer{top:max(76px,calc(env(safe-area-inset-top) + 68px))
  body>#challengeFloatingTimer{width:150px}
  #challengeFloatingTimer .timer{font-size:34px}
 }
+
+
+/* Timer layout correction: make the timer wide, not tall, and keep it clear of the global profile menu. */
+body>#timerDock,
+body>#challengeFloatingTimer{
+  top:112px!important;
+  right:18px!important;
+  left:auto!important;
+  z-index:10010!important;
+  box-sizing:border-box;
+}
+body>#timerDock{
+  width:min(430px,calc(100vw - 36px))!important;
+  min-width:0!important;
+  padding:12px 18px!important;
+}
+#timerDock .timer-dock-label{
+  display:inline-flex;
+  align-items:center;
+  margin:0 14px 0 0!important;
+  white-space:nowrap;
+}
+#timerDock .timer-cluster{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:stretch!important;
+  gap:10px!important;
+}
+#timerDock .timer-box{
+  flex:1 1 0!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+  padding:8px 13px!important;
+}
+#timerDock .timer-box span{margin:0!important;white-space:nowrap}
+#timerDock .timer{font-size:38px!important;line-height:1!important}
+#timerDock .match-timer{font-size:31px!important}
+body>#challengeFloatingTimer{
+  width:min(430px,calc(100vw - 36px))!important;
+  min-width:0!important;
+  padding:12px 18px!important;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:16px;
+}
+#challengeFloatingTimer .challenge-timer-label{
+  margin:0!important;
+  white-space:nowrap;
+}
+#challengeFloatingTimer>span{margin:0!important;white-space:nowrap}
+#challengeFloatingTimer .timer{
+  font-size:42px!important;
+  line-height:1!important;
+  margin-left:auto;
+}
+#challengeFloatingTimer .challenge-time-track{
+  position:absolute;
+  left:18px;
+  right:18px;
+  bottom:5px;
+  height:4px!important;
+  margin:0!important;
+}
+.challenge-game-screen .challenge-topbar{
+  max-width:calc(100% - 470px)!important;
+  justify-content:flex-start!important;
+}
+.challenge-game-screen .challenge-stats{
+  max-width:none!important;
+  width:100%!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  margin:0 auto 0 0!important;
+}
+@media(max-width:760px){
+  body>#timerDock,body>#challengeFloatingTimer{
+    top:112px!important;
+    right:10px!important;
+    width:min(340px,calc(100vw - 20px))!important;
+  }
+  #timerDock .timer-dock-label{display:none}
+  #timerDock .timer{font-size:32px!important}
+  #timerDock .match-timer{font-size:27px!important}
+  #challengeFloatingTimer{gap:9px!important;padding:10px 12px!important}
+  #challengeFloatingTimer .challenge-timer-label{font-size:9px!important}
+  #challengeFloatingTimer>span{font-size:9px!important}
+  #challengeFloatingTimer .timer{font-size:34px!important}
+  .challenge-game-screen .challenge-topbar{max-width:calc(100% - 360px)!important}
+  .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:480px){
+  body>#timerDock,body>#challengeFloatingTimer{
+    top:104px!important;
+    right:8px!important;
+    width:calc(100vw - 16px)!important;
+  }
+  .challenge-game-screen .challenge-topbar{max-width:100%!important;margin-top:76px!important}
+  .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
