@@ -3019,3 +3019,43 @@ body:has(#challengeGameScreen.active)>#challengeFloatingTimer{display:flex}
     max-width:calc(100vw - 20px);
   }
 }
+
+
+/* Larger, prominent timer; keep challenge stats grouped on the left. */
+body>#timerDock{top:max(76px,calc(env(safe-area-inset-top) + 68px));right:18px;padding:14px;border-width:2px;border-radius:20px;min-width:190px;background:var(--surface)}
+#timerDock .timer-dock-label{font-size:11px;letter-spacing:.16em;margin-bottom:7px}
+#timerDock .timer-cluster{gap:9px}
+#timerDock .timer-box{min-width:132px;padding:12px 15px;border-radius:14px}
+#timerDock .timer-box span{font-size:9px;letter-spacing:.1em}
+#timerDock .timer{font-size:48px;line-height:1.05}
+#timerDock .match-timer{font-size:38px}
+body>#challengeFloatingTimer{top:max(76px,calc(env(safe-area-inset-top) + 68px));right:18px;width:280px;padding:16px 18px;border-width:2px;border-radius:20px;background:var(--surface)}
+#challengeFloatingTimer .challenge-timer-label{font-size:11px;margin-bottom:8px}
+#challengeFloatingTimer>span{font-size:10px}
+#challengeFloatingTimer .timer{font-size:52px;line-height:1.05}
+#challengeFloatingTimer .challenge-time-track{height:7px;margin-top:10px}
+.challenge-game-screen .challenge-topbar{justify-content:flex-start;max-width:calc(100% - 320px)}
+.challenge-game-screen .challenge-stats{width:100%;max-width:760px;grid-template-columns:repeat(5,minmax(0,1fr));margin-right:auto}
+.challenge-game-screen .challenge-stat{min-width:0;padding:12px 10px}
+.challenge-game-screen .challenge-stat strong{font-size:clamp(20px,2.1vw,29px)}
+.challenge-result-screen{max-width:900px;margin-inline:auto}
+.challenge-result-screen .challenge-result-wrap{width:100%;max-width:760px;margin:32px auto;padding:clamp(22px,4vw,42px)}
+.challenge-result-screen .challenge-result-wrap>h1{margin:14px 0}
+@media(max-width:760px){
+ .challenge-game-screen .challenge-topbar{max-width:calc(100% - 190px)}
+ .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .challenge-game-screen .challenge-stat{min-height:60px;padding:9px 8px}
+ body>#timerDock{right:10px;min-width:0;padding:9px}
+ #timerDock .timer-box{min-width:92px;padding:8px}
+ #timerDock .timer{font-size:36px}
+ #timerDock .match-timer{font-size:29px}
+ body>#challengeFloatingTimer{right:10px;width:190px;padding:11px}
+ #challengeFloatingTimer .timer{font-size:40px}
+}
+@media(max-width:480px){
+ .challenge-game-screen .challenge-topbar{max-width:calc(100% - 155px)}
+ .challenge-game-screen .challenge-stats{grid-template-columns:1fr 1fr}
+ .challenge-game-screen .challenge-stat strong{font-size:20px}
+ body>#challengeFloatingTimer{width:150px}
+ #challengeFloatingTimer .timer{font-size:34px}
+}
