@@ -151,7 +151,7 @@
             <p>自分がホストになって対戦を始めます。好きな文字で4〜30文字のコードを設定して、友達に共有しましょう。</p>
             <label for="createRoomCode">ルームコード（4〜30文字）</label>
             <input id="createRoomCode" maxlength="30" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="例：ことばChain2026" aria-describedby="entryMessage">
-            <button class="primary-button full-button" id="create" disabled><span>このコードでルームを作成</span><b>↗</b></button>
+            <button class="primary-button full-button" id="create" type="button" disabled><span>このコードでルームを作成</span><b>↗</b></button>
           </section>
 
           <section class="surface room-action-card join-room-card">
@@ -161,7 +161,7 @@
             <p>友達から受け取ったルームコードを入力してください。</p>
             <label for="roomcode">招待コード</label>
             <input id="roomcode" maxlength="30" inputmode="text" autocomplete="off" placeholder="受け取ったコードを入力" aria-label="ルームコード">
-            <button class="secondary-button full-button" id="join" disabled>このコードで参加する <b>→</b></button>
+            <button class="secondary-button full-button" id="join" type="button" disabled>このコードで参加する <b>→</b></button>
           </section>
         </div>
         <p class="form-message online-entry-message" id="entryMessage" aria-live="polite"></p>
@@ -292,7 +292,7 @@
               <p class="muted-copy" id="lobbyRulesNotice">ホストが設定を変更できます。</p>
             </div>
           </details>
-          <div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" disabled>ゲーム開始 <b>→</b></button></section>
+          <div id="lobbyMessage" class="notice">参加者を待っています。</div><button class="primary-button full-button" id="start" type="button" disabled>ゲーム開始 <b>→</b></button></section>
         <section class="surface participants-card"><div class="card-title-row"><div><div class="section-kicker">PLAYERS</div><h2>参加者</h2></div><span class="live-label"><i></i> LIVE</span></div><div id="lobbyPlayers" class="players-list"></div></section>
       </div>
     </section>
@@ -453,10 +453,10 @@
   </main>
 
   <!-- Viewport-level floating timers: outside the app layout. -->
-  <div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+  <div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer" role="timer" aria-live="off">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
   <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-handle" id="challengeTimerHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動">⠿ TIMER <small>DRAG</small></div>
           <span>TIME LEFT</span>
-          <strong class="timer" id="challengeTimer">--</strong>
+          <strong class="timer" id="challengeTimer" role="timer" aria-live="off">--</strong>
           <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
         </div>
 
