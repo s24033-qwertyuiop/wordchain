@@ -152,54 +152,6 @@ function hideCorrectFeedback() {
   layer.setAttribute("aria-hidden", "true");
 }
 
-function initChallengeTimerDrag() {
-  const dock = $("challengeFloatingTimer");
-  const handle = $("challengeTimerHandle");
-  if (!dock || !handle || dock.dataset.dragReady) return;
-  dock.dataset.dragReady = "true";
-  let drag = null;
-  const finish = event => {
-    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.id)) return;
-    drag = null;
-    dock.classList.remove("is-dragging");
-  };
-  handle.addEventListener("pointerdown", event => {
-    if (event.button !== undefined && event.button !== 0) return;
-    const rect = dock.getBoundingClientRect();
-    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, left:rect.left, top:rect.top };
-    dock.style.left = rect.left + "px";
-    dock.style.top = rect.top + "px";
-    dock.style.right = "auto";
-    dock.classList.add("is-dragging");
-    try { handle.setPointerCapture(event.pointerId); } catch (_) {}
-    event.preventDefault();
-  });
-  document.addEventListener("pointermove", event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const maxX = Math.max(8, innerWidth - dock.offsetWidth - 8);
-    const maxY = Math.max(8, innerHeight - dock.offsetHeight - 8);
-    dock.style.left = Math.max(8,Math.min(maxX,drag.left+event.clientX-drag.x))+"px";
-    dock.style.top = Math.max(8,Math.min(maxY,drag.top+event.clientY-drag.y))+"px";
-    event.preventDefault();
-  }, {passive:false});
-  document.addEventListener("pointerup", finish);
-  document.addEventListener("pointercancel", finish);
-  handle.addEventListener("keydown", event => {
-    const step = event.shiftKey ? 40 : 12;
-    const rect = dock.getBoundingClientRect();
-    if (event.key === "Home") {
-      dock.style.left = "auto"; dock.style.right = "12px"; dock.style.top = "12px";
-      event.preventDefault(); return;
-    }
-    const moves = { ArrowLeft: [-step,0], ArrowRight: [step,0], ArrowUp: [0,-step], ArrowDown: [0,step] };
-    const move = moves[event.key];
-    if (!move) return;
-    dock.style.left = Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,rect.left+move[0]))+"px";
-    dock.style.top = Math.max(8,Math.min(innerHeight-dock.offsetHeight-8,rect.top+move[1]))+"px";
-    dock.style.right = "auto";
-    event.preventDefault();
-  });
-}
 function renderChallengeClock(secondsLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))) {
   const timer = $("challengeTimer");
   const progress = $("challengeTimerProgress");
@@ -400,7 +352,6 @@ function confirmLeaveChallenge() {
   showScreen("homeScreen");
 }
 function initChallenge() {
-  initChallengeTimerDrag();
   window.addEventListener("wc-screen-restore", event => {
     if (event.detail?.screenId === "homeScreen" && state) {
       if (!confirm("チャレンジを終了してホームに戻りますか？今回の結果は保存されません。")) {
