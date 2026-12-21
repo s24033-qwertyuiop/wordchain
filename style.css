@@ -3162,3 +3162,129 @@ body>#challengeFloatingTimer{
   .challenge-game-screen .challenge-topbar{max-width:100%!important;margin-top:76px!important}
   .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Layout pass: timers belong to their game headers, never float over account UI. */
+#gameScreen .game-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:18px 0 14px;
+}
+#gameScreen .game-heading-main{min-width:0}
+#gameScreen .game-heading #timerDock{
+  position:static!important;
+  inset:auto!important;
+  display:flex!important;
+  flex:0 1 390px;
+  width:min(390px,48%);
+  max-width:100%;
+  min-width:0;
+  align-items:center;
+  gap:12px;
+  padding:8px 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  backdrop-filter:none;
+  contain:none;
+  isolation:auto;
+  transform:none!important;
+}
+#gameScreen #timerDock .timer-dock-label{
+  display:none;
+}
+#gameScreen #timerDock .timer-cluster{
+  width:100%;
+  display:flex;
+  flex-direction:row;
+  gap:8px;
+}
+#gameScreen #timerDock .timer-box{
+  display:flex;
+  flex:1 1 0;
+  min-width:0;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 10px;
+  border:0;
+  border-radius:9px;
+  background:color-mix(in srgb,var(--surface) 78%,var(--line));
+}
+#gameScreen #timerDock .timer-box span{font-size:8px;white-space:nowrap}
+#gameScreen #timerDock .timer{font-size:32px;line-height:1}
+#gameScreen #timerDock .match-timer{font-size:26px}
+.challenge-game-screen .challenge-topbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(220px,290px);
+  align-items:center;
+  gap:12px;
+  margin:12px 0 12px;
+}
+.challenge-game-screen .challenge-stats{
+  width:100%!important;
+  max-width:none!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:7px;
+}
+.challenge-game-screen .challenge-stat{padding:9px 10px}
+.challenge-game-screen .challenge-stat strong{font-size:clamp(19px,1.8vw,25px)}
+.challenge-game-screen #challengeFloatingTimer{
+  position:relative!important;
+  inset:auto!important;
+  display:flex!important;
+  width:100%!important;
+  min-width:0;
+  max-width:none;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  backdrop-filter:none;
+  contain:none;
+  isolation:auto;
+  transform:none!important;
+}
+.challenge-game-screen #challengeFloatingTimer .challenge-timer-label{display:none}
+.challenge-game-screen #challengeFloatingTimer>span{font-size:8px;white-space:nowrap}
+.challenge-game-screen #challengeFloatingTimer .timer{font-size:34px;line-height:1}
+.challenge-game-screen #challengeFloatingTimer .challenge-time-track{
+  position:absolute;left:12px;right:12px;bottom:3px;height:3px;margin:0;
+}
+
+/* Reduce excess vertical gaps consistently without flattening the card hierarchy. */
+.app-shell{padding-top:16px;padding-bottom:18px}
+.topbar{padding-bottom:12px;min-height:54px}
+.screen-heading{padding:24px 0 16px;gap:14px}
+.hero-copy{padding-top:clamp(34px,5vw,54px);padding-bottom:26px}
+.home-mode-picker{gap:12px;margin:4px 0 16px}
+.home-mode-card{min-height:230px;padding:21px 23px}
+.online-setup-layout,.lobby-grid,.game-layout{gap:14px}
+.surface{backdrop-filter:blur(7px)}
+#challengeGameScreen .challenge-play-card{padding:20px 22px}
+#challengeGameScreen .challenge-history-card{margin-top:10px}
+#challengeGameScreen .challenge-topbar{margin-top:8px}
+@media(max-width:760px){
+  #gameScreen .game-heading{align-items:stretch;flex-direction:column;gap:10px;padding:12px 0}
+  #gameScreen .game-heading #timerDock{width:100%;flex:1 1 auto}
+  .challenge-game-screen .challenge-topbar{grid-template-columns:1fr;gap:8px;margin:8px 0 10px}
+  .challenge-game-screen .challenge-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .challenge-game-screen #challengeFloatingTimer{justify-content:flex-start}
+  .challenge-game-screen #challengeFloatingTimer .timer{margin-left:auto}
+  .app-shell{width:calc(100% - 32px);padding-top:10px}
+  .screen-heading{padding:18px 0 12px}
+  .hero-copy{padding-top:30px;padding-bottom:20px}
+  .home-mode-card{min-height:210px;padding:18px}
+}
+@media(max-width:480px){
+  .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #gameScreen #timerDock .timer{font-size:29px}
+}
