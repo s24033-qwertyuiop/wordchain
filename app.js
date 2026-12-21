@@ -1466,7 +1466,7 @@ function bindEvents() {
     }
   });
   $("lastWord")?.addEventListener("click", toggleLastWordMeaning);
-  // タイマーパネル全体をドラッグ可能にする。座標はoffsetParent基準で計算する。
+  // タイマーは gameScreen の外にある viewport 固定パネル。ドラッグ座標も画面基準。
   const timerDock = $("timerDock");
   const timerDockHandle = $("timerDockHandle");
   if (timerDock && timerDockHandle) {
@@ -1476,36 +1476,23 @@ function bindEvents() {
       dragState = null;
       timerDock.classList.remove("is-dragging");
     };
-    timerDock.addEventListener("pointerdown", event => {
+    timerDockHandle.addEventListener("pointerdown", event => {
       if (event.button !== undefined && event.button !== 0) return;
-      const parent = timerDock.offsetParent || $("gameScreen");
-      if (!parent) return;
-      const left = timerDock.offsetLeft;
-      const top = timerDock.offsetTop;
+      const rect = timerDock.getBoundingClientRect();
+      dragState = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
+      timerDock.style.left = rect.left + "px";
+      timerDock.style.top = rect.top + "px";
       timerDock.style.right = "auto";
-      timerDock.style.left = left + "px";
-      timerDock.style.top = top + "px";
-      dragState = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        startLeft: left,
-        startTop: top,
-        parent
-      };
       timerDock.classList.add("is-dragging");
-      try { timerDock.setPointerCapture(event.pointerId); } catch (_) {}
+      try { timerDockHandle.setPointerCapture(event.pointerId); } catch (_) {}
       event.preventDefault();
     });
     document.addEventListener("pointermove", event => {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const { parent, startX, startY, startLeft, startTop } = dragState;
-      const maxLeft = Math.max(8, parent.clientWidth - timerDock.offsetWidth - 8);
-      const maxTop = Math.max(8, parent.clientHeight - timerDock.offsetHeight - 8);
-      const left = Math.max(8, Math.min(maxLeft, startLeft + event.clientX - startX));
-      const top = Math.max(8, Math.min(maxTop, startTop + event.clientY - startY));
-      timerDock.style.left = left + "px";
-      timerDock.style.top = top + "px";
+      const maxLeft = Math.max(8, window.innerWidth - timerDock.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - timerDock.offsetHeight - 8);
+      timerDock.style.left = Math.max(8, Math.min(maxLeft, dragState.left + event.clientX - dragState.startX)) + "px";
+      timerDock.style.top = Math.max(8, Math.min(maxTop, dragState.top + event.clientY - dragState.startY)) + "px";
       event.preventDefault();
     }, { passive: false });
     document.addEventListener("pointerup", endTimerDockDrag);
@@ -1513,7 +1500,7 @@ function bindEvents() {
     timerDockHandle.addEventListener("keydown", event => {
       if (event.key === "Home") {
         timerDock.style.left = "auto";
-        timerDock.style.right = "0";
+        timerDock.style.right = "12px";
         timerDock.style.top = "12px";
       }
     });
