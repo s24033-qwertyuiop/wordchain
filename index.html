@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=overall-polish-20261221-1">
+  <link rel="stylesheet" href="style.css?v=timer-fixed-corner-20261221-2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=overall-polish-20261221-1"></script>
+  <script type="module" src="app.js?v=timer-fixed-corner-20261221-2"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -453,8 +453,8 @@
   </main>
 
   <!-- Viewport-level floating timers: outside the app layout. -->
-  <div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer" role="timer" aria-live="off">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
-  <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-handle" id="challengeTimerHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動">⠿ TIMER <small>DRAG</small></div>
+  <div class="timer-dock" id="timerDock"><div class="timer-dock-label"><span aria-hidden="true">⏱</span> TURN TIMER</div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer" role="timer" aria-live="off">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
+  <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-label"><span aria-hidden="true">⏱</span> CHALLENGE TIMER</div>
           <span>TIME LEFT</span>
           <strong class="timer" id="challengeTimer" role="timer" aria-live="off">--</strong>
           <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
