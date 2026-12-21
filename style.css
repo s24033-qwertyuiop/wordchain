@@ -2941,3 +2941,16 @@ body:has(#challengeGameScreen.active) #challengeFloatingTimer{display:flex}
 #challengeFloatingTimer .challenge-time-track{margin-top:8px}
 #challengeFloatingTimer.is-dragging{opacity:.94;box-shadow:0 18px 42px rgba(0,0,0,.3)}
 @media(max-width:560px){#challengeFloatingTimer.challenge-clock{top:10px;right:10px;width:142px;padding:8px}#challengeFloatingTimer .timer{font-size:27px}}
+
+/* Both game timers are direct body children, independent of app-shell and screen layout. */
+body>#timerDock,body>#challengeFloatingTimer{position:fixed!important;z-index:10020;right:12px;left:auto;top:12px;margin:0;max-width:calc(100vw - 24px);transform:none!important;contain:layout style;isolation:isolate}
+body>#timerDock{display:none}
+body:has(#gameScreen.active)>#timerDock{display:block}
+body>#challengeFloatingTimer{display:none}
+body:has(#challengeGameScreen.active)>#challengeFloatingTimer{display:flex}
+#timerDock .timer-dock-handle,#challengeFloatingTimer .challenge-timer-handle{min-height:28px;touch-action:none;cursor:grab}
+#timerDock .timer-dock-handle:focus-visible,#challengeFloatingTimer .challenge-timer-handle:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+#timerDock.is-dragging,#challengeFloatingTimer.is-dragging{z-index:10021;opacity:.96}
+@media(max-width:560px){
+ body>#timerDock,body>#challengeFloatingTimer{top:max(8px,env(safe-area-inset-top));right:8px;max-width:calc(100vw - 16px)}
+}
