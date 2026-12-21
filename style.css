@@ -2916,3 +2916,17 @@ button{min-height:40px}
  .number-wheel-slot{font-size:10px}
  .number-wheel-slot.is-current{min-height:38px;font-size:17px}
 }
+
+/* Floating timer: outside every screen/layout, pinned to the viewport. */
+#timerDock{position:fixed!important;z-index:1000;top:12px;right:12px;left:auto;width:max-content;max-width:min(330px,calc(100vw - 24px));padding:8px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px);touch-action:none;user-select:none;-webkit-user-select:none;display:none}
+body:has(#gameScreen.active) #timerDock{display:block}
+#timerDock .timer-dock-handle{display:flex;align-items:center;gap:7px;padding:2px 5px 8px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+#timerDock .timer-dock-handle:active{cursor:grabbing}
+#timerDock .timer-dock-handle>span{font-size:15px;color:var(--cyan);line-height:1}
+#timerDock .timer-dock-handle small{margin-left:auto;font-size:8px;color:var(--faint);letter-spacing:.12em}
+#timerDock .timer-cluster{display:flex;align-items:stretch;gap:7px}
+#timerDock .timer-box{min-width:104px;padding:8px 12px;border-radius:11px}
+#timerDock .timer{font-size:32px}
+#timerDock .match-timer{font-size:27px}
+#timerDock.is-dragging{cursor:grabbing;opacity:.94;box-shadow:0 18px 42px rgba(0,0,0,.3)}
+@media(max-width:560px){#timerDock{top:10px;max-width:calc(100vw - 20px);padding:6px}#timerDock .timer-cluster{gap:5px}#timerDock .timer-box{min-width:0;width:86px;padding:7px 6px}#timerDock .timer{font-size:26px}#timerDock .match-timer{font-size:22px}#timerDock .timer-box span{font-size:7px;letter-spacing:.08em}}
