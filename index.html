@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1425">
   <title>WORD CHAIN — Online English Word Game</title>
-  <link rel="stylesheet" href="style.css?v=timer-fixed-corner-20261221-2">
+  <link rel="stylesheet" href="style.css?v=timer-large-result-fix-20261221-3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script type="module" src="app.js?v=timer-fixed-corner-20261221-2"></script>
+  <script type="module" src="app.js?v=timer-large-result-fix-20261221-3"></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -428,6 +428,19 @@
     </section>
 
         
+        <!-- CHALLENGE RESULT -->
+    <section class="screen challenge-result-screen" id="challengeResultScreen">
+      <div class="surface challenge-result-wrap">
+        <div class="result-symbol">✦</div>
+        <span class="eyebrow">CHALLENGE COMPLETE</span>
+        <h1>Challenge over<span class="heading-period">.</span></h1>
+        <p class="result-summary">今回のチャレンジ結果</p>
+        <div class="challenge-result-grid">
+          <div><small>SCORE</small><strong id="challengeResultScore">0 pt</strong></div>
+          <div><small>WORDS</small><strong id="challengeResultWords">0</strong></div>
+          <div><small>DURATION</small><strong id="challengeResultDuration">0分0秒</strong></div>
+          <div><small>RESTRICTIONS</small><strong id="challengeResultRestrictions">0</strong></div>
+        </div>
         <div class="challenge-result-extra"><div><small>BEST STREAK</small><strong id="challengeResultStreak">0</strong></div><div><small>LONGEST WORD</small><strong id="challengeResultLongest">—</strong></div><div><small>PERSONAL BEST</small><strong id="challengeResultBest">—</strong></div></div>
         <div class="section-kicker result-kicker">FINAL RESTRICTIONS</div><ul id="challengeResultList" class="challenge-result-list"></ul>
         <p class="result-summary" id="challengeResultRarity">レア度データ</p>
