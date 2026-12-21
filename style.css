@@ -2932,13 +2932,12 @@ body:has(#gameScreen.active) #timerDock{display:block}
 @media(max-width:560px){#timerDock{top:10px;max-width:calc(100vw - 20px);padding:6px}#timerDock .timer-cluster{gap:5px}#timerDock .timer-box{min-width:0;width:86px;padding:7px 6px}#timerDock .timer{font-size:26px}#timerDock .match-timer{font-size:22px}#timerDock .timer-box span{font-size:7px;letter-spacing:.08em}}
 
 /* Challenge timer is a viewport-level floating panel, independent of the page layout. */
-#challengeFloatingTimer{position:fixed!important;z-index:1001;top:12px;right:12px;left:auto;width:220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px);display:none;touch-action:none;user-select:none;-webkit-user-select:none}
-body:has(#challengeGameScreen.active) #challengeFloatingTimer{display:block}
+#challengeFloatingTimer.challenge-clock{position:fixed!important;z-index:1001;top:12px;right:12px;left:auto;width:220px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px);display:none;flex-direction:column;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
+body:has(#challengeGameScreen.active) #challengeFloatingTimer{display:flex}
 #challengeFloatingTimer .challenge-timer-handle{display:flex;align-items:center;gap:7px;margin-bottom:6px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.16em;cursor:grab;touch-action:none}
 #challengeFloatingTimer .challenge-timer-handle small{margin-left:auto;color:var(--faint);font-size:8px}
-#challengeFloatingTimer .challenge-clock{display:block;width:100%;min-width:0;padding:0;border:0;background:transparent;box-shadow:none}
-#challengeFloatingTimer .challenge-clock>span{display:block}
-#challengeFloatingTimer .challenge-clock .timer{font-size:32px}
+#challengeFloatingTimer>span{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.13em}
+#challengeFloatingTimer .timer{font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
 #challengeFloatingTimer .challenge-time-track{margin-top:8px}
 #challengeFloatingTimer.is-dragging{opacity:.94;box-shadow:0 18px 42px rgba(0,0,0,.3)}
-@media(max-width:560px){#challengeFloatingTimer{top:10px;right:10px;width:142px;padding:8px}#challengeFloatingTimer .challenge-clock .timer{font-size:27px}}
+@media(max-width:560px){#challengeFloatingTimer.challenge-clock{top:10px;right:10px;width:142px;padding:8px}#challengeFloatingTimer .timer{font-size:27px}}
