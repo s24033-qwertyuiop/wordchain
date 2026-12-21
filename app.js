@@ -1466,58 +1466,7 @@ function bindEvents() {
     }
   });
   $("lastWord")?.addEventListener("click", toggleLastWordMeaning);
-  // タイマーは gameScreen の外にある viewport 固定パネル。ドラッグ座標も画面基準。
-  const timerDock = $("timerDock");
-  const timerDockHandle = $("timerDockHandle");
-  if (timerDock && timerDockHandle) {
-    let dragState = null;
-    const endTimerDockDrag = event => {
-      if (!dragState || (event.pointerId !== undefined && event.pointerId !== dragState.pointerId)) return;
-      dragState = null;
-      timerDock.classList.remove("is-dragging");
-    };
-    timerDockHandle.addEventListener("pointerdown", event => {
-      if (event.button !== undefined && event.button !== 0) return;
-      const rect = timerDock.getBoundingClientRect();
-      dragState = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
-      timerDock.style.left = rect.left + "px";
-      timerDock.style.top = rect.top + "px";
-      timerDock.style.right = "auto";
-      timerDock.classList.add("is-dragging");
-      try { timerDockHandle.setPointerCapture(event.pointerId); } catch (_) {}
-      event.preventDefault();
-    });
-    document.addEventListener("pointermove", event => {
-      if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const maxLeft = Math.max(8, window.innerWidth - timerDock.offsetWidth - 8);
-      const maxTop = Math.max(8, window.innerHeight - timerDock.offsetHeight - 8);
-      timerDock.style.left = Math.max(8, Math.min(maxLeft, dragState.left + event.clientX - dragState.startX)) + "px";
-      timerDock.style.top = Math.max(8, Math.min(maxTop, dragState.top + event.clientY - dragState.startY)) + "px";
-      event.preventDefault();
-    }, { passive: false });
-    document.addEventListener("pointerup", endTimerDockDrag);
-    document.addEventListener("pointercancel", endTimerDockDrag);
-    timerDockHandle.addEventListener("keydown", event => {
-      const step = event.shiftKey ? 40 : 12;
-      const rect = timerDock.getBoundingClientRect();
-      if (event.key === "Home") {
-        timerDock.style.left = "auto";
-        timerDock.style.right = "12px";
-        timerDock.style.top = "12px";
-        event.preventDefault();
-        return;
-      }
-      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-      const move = moves[event.key];
-      if (!move) return;
-      const left = Math.max(8, Math.min(innerWidth - timerDock.offsetWidth - 8, rect.left + move[0]));
-      const top = Math.max(8, Math.min(innerHeight - timerDock.offsetHeight - 8, rect.top + move[1]));
-      timerDock.style.left = left + "px";
-      timerDock.style.top = top + "px";
-      timerDock.style.right = "auto";
-      event.preventDefault();
-    });
-  }
+  // タイマーは画面右上に固定。ドラッグ操作は行わない。
 
   $("togglePlayers")?.addEventListener("click", () => {
     const panel = $("gamePlayersCard");
