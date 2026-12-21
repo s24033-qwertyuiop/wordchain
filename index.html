@@ -393,11 +393,7 @@
           <div class="challenge-stat"><span>RULES</span><strong id="challengeRestrictionCount">0</strong><small>個</small></div>
           <div class="challenge-stat challenge-combo-stat"><span>STREAK</span><strong id="challengeCombo">0</strong><small>連続</small></div><div class="challenge-stat challenge-best-stat"><span>PERSONAL BEST</span><strong id="challengeLiveBest">0</strong><small>PT</small></div>
         </div>
-        <div class="challenge-clock">
-          <span>TIME LEFT</span>
-          <strong class="timer" id="challengeTimer">--</strong>
-          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
-        </div>
+
       </div>
       <section class="surface challenge-play-card">
         <div class="challenge-current">
@@ -430,6 +426,12 @@
       <button class="text-button game-home-button" id="challengeLeave" type="button">← チャレンジを終了</button>
       <div id="restrictionAnnouncement" class="restriction-announcement" aria-live="assertive"></div>
     </section>
+
+        <div class="challenge-clock challenge-floating-timer" id="challengeFloatingTimer"><div class="challenge-timer-handle" id="challengeTimerHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動">⠿ TIMER <small>DRAG</small></div>
+          <span>TIME LEFT</span>
+          <strong class="timer" id="challengeTimer">--</strong>
+          <div class="challenge-time-track" role="progressbar" aria-label="残り時間" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="challengeTimerProgress"></span></div>
+        </div>
 
     <!-- CHALLENGE RESULT -->
     <section class="screen" id="challengeResultScreen">
