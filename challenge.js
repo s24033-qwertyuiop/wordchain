@@ -185,7 +185,19 @@ function initChallengeTimerDrag() {
   document.addEventListener("pointerup", finish);
   document.addEventListener("pointercancel", finish);
   handle.addEventListener("keydown", event => {
-    if (event.key === "Home") { dock.style.left="auto"; dock.style.right="12px"; dock.style.top="12px"; }
+    const step = event.shiftKey ? 40 : 12;
+    const rect = dock.getBoundingClientRect();
+    if (event.key === "Home") {
+      dock.style.left = "auto"; dock.style.right = "12px"; dock.style.top = "12px";
+      event.preventDefault(); return;
+    }
+    const moves = { ArrowLeft: [-step,0], ArrowRight: [step,0], ArrowUp: [0,-step], ArrowDown: [0,step] };
+    const move = moves[event.key];
+    if (!move) return;
+    dock.style.left = Math.max(8,Math.min(innerWidth-dock.offsetWidth-8,rect.left+move[0]))+"px";
+    dock.style.top = Math.max(8,Math.min(innerHeight-dock.offsetHeight-8,rect.top+move[1]))+"px";
+    dock.style.right = "auto";
+    event.preventDefault();
   });
 }
 function renderChallengeClock(secondsLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))) {
