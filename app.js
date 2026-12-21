@@ -1498,11 +1498,24 @@ function bindEvents() {
     document.addEventListener("pointerup", endTimerDockDrag);
     document.addEventListener("pointercancel", endTimerDockDrag);
     timerDockHandle.addEventListener("keydown", event => {
+      const step = event.shiftKey ? 40 : 12;
+      const rect = timerDock.getBoundingClientRect();
       if (event.key === "Home") {
         timerDock.style.left = "auto";
         timerDock.style.right = "12px";
         timerDock.style.top = "12px";
+        event.preventDefault();
+        return;
       }
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      const move = moves[event.key];
+      if (!move) return;
+      const left = Math.max(8, Math.min(innerWidth - timerDock.offsetWidth - 8, rect.left + move[0]));
+      const top = Math.max(8, Math.min(innerHeight - timerDock.offsetHeight - 8, rect.top + move[1]));
+      timerDock.style.left = left + "px";
+      timerDock.style.top = top + "px";
+      timerDock.style.right = "auto";
+      event.preventDefault();
     });
   }
 
