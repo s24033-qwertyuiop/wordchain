@@ -299,7 +299,7 @@
 
     <!-- GAME -->
     <section class="screen" id="gameScreen">
-      <div class="game-heading"><div class="game-heading-main"><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button></div><div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div></div>
+      <div class="game-heading"><div class="game-heading-main"><span class="eyebrow" id="gameMode">SURVIVAL MODE</span><div class="turn-line">TURN <strong id="turnCount">1</strong></div><button class="secondary-button players-toggle" id="togglePlayers" type="button" aria-controls="gamePlayersCard" aria-pressed="true">参加者を隠す</button></div></div>
       <section class="special-challenge-controller hidden" id="specialChallengeController" aria-live="polite">
         <div class="special-challenge-controller-head"><span class="section-kicker">みんなで決める追加ルール</span><span class="special-challenge-selection-timer" id="specialChallengeSelectionTimer">7s</span></div>
         <div class="special-challenge-previous"><small>直前の単語</small><strong id="specialChallengePreviousWord">START</strong><span id="specialChallengeCandidateCount">提出 0/0人</span></div>
@@ -354,6 +354,8 @@
       </div>
       <button class="secondary-button game-home-button home-return-button" id="backHome" type="button"><span aria-hidden="true">←</span> 対戦を終了してホームへ</button>
     </section>
+
+<div class="timer-dock" id="timerDock"><div class="timer-dock-handle" id="timerDockHandle" role="button" tabindex="0" aria-label="タイマーをドラッグして移動"><span aria-hidden="true">⠿</span> TIMER <small>DRAG</small></div><div class="timer-cluster"><div class="timer-box"><span>TURN LEFT</span><strong class="timer" id="timer">--</strong></div><div class="timer-box match-timer-box hidden" id="matchTimerBox"><span>MATCH LEFT</span><strong class="timer match-timer" id="matchTimer">3:00</strong></div></div></div>
 
     <!-- RESULT -->
     <section class="screen" id="resultScreen">
