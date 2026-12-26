@@ -3294,3 +3294,29 @@ body>#challengeFloatingTimer{
 .home-mode-icon svg{display:block;width:25px;height:25px;flex:0 0 25px;overflow:visible}
 .online-mode-card .home-mode-icon{background:rgba(104,174,255,.18);color:#9ed5ff;border:1px solid rgba(158,213,255,.34)}
 .solo-mode-card .home-mode-icon{background:rgba(99,215,232,.13);color:var(--cyan)}
+
+/* Keep SOLO and ONLINE mode cards visually consistent. */
+.home-mode-card,
+.online-mode-card{
+  background:var(--surface);
+  color:var(--text);
+  border-color:var(--line);
+}
+.home-mode-card .home-mode-number,
+.online-mode-card .home-mode-number{
+  color:var(--cyan);
+}
+.home-mode-card .home-mode-description,
+.online-mode-card .home-mode-description{
+  color:var(--muted);
+}
+.home-mode-card .home-mode-action,
+.online-mode-card .home-mode-action{
+  color:var(--blue);
+}
+.home-mode-card .home-mode-icon,
+.online-mode-card .home-mode-icon{
+  background:rgba(99,215,232,.13);
+  color:var(--cyan);
+  border:1px solid rgba(99,215,232,.22);
+}
