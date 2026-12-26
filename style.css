@@ -3288,3 +3288,9 @@ body>#challengeFloatingTimer{
   .challenge-game-screen .challenge-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   #gameScreen #timerDock .timer{font-size:29px}
 }
+
+
+/* Fix home mode SVG sizing and improve online icon contrast */
+.home-mode-icon svg{display:block;width:25px;height:25px;flex:0 0 25px;overflow:visible}
+.online-mode-card .home-mode-icon{background:rgba(104,174,255,.18);color:#9ed5ff;border:1px solid rgba(158,213,255,.34)}
+.solo-mode-card .home-mode-icon{background:rgba(99,215,232,.13);color:var(--cyan)}
