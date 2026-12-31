@@ -424,10 +424,64 @@ function initNumericDials() {
     const select = $(id);
     if (!select || select.dataset.dialReady === "true") return;
     const options = [...select.options];
-    if (options.length < 2 || !options.every(option => /^\d+$/.test(option.value))) return;
+    if (options.length < 2 || !options.every(option => /^\\d+$/.test(option.value))) return;
     select.dataset.dialReady = "true";
     const label = document.querySelector(`label[for="${id}"]`)?.textContent.trim()
       || select.getAttribute("aria-label") || "数値設定";
+    const isTime = id === "limit" || id === "challengeSeconds";
+    const isMinimum = id === "minWordLength" || id === "lobbyMinLength";
+    const format = option => {
+      if (!option) return "";
+      const n = option.value;
+      if (n === "0") return "制限なし";
+      if (isMinimum && n === "2") return "指定なし";
+      return n + (isTime ? " 秒" : " 文字");
+    };
+
+    // 文字数の範囲は前後の候補を見せず、矢印だけで1段階ずつ変更する。
+    if (["minWordLength", "maxWordLength", "lobbyMinLength", "lobbyMaxLength"].includes(id)) {
+      const stepper = document.createElement("div");
+      stepper.className = "number-stepper";
+      stepper.setAttribute("role", "group");
+      stepper.setAttribute("aria-label", label + "を調整");
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "number-stepper-arrow";
+      previous.textContent = "＜";
+      previous.setAttribute("aria-label", label + "を小さくする");
+      const value = document.createElement("output");
+      value.className = "number-stepper-value";
+      value.setAttribute("aria-live", "polite");
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "number-stepper-arrow";
+      next.textContent = "＞";
+      next.setAttribute("aria-label", label + "を大きくする");
+      stepper.append(previous, value, next);
+
+      const update = () => {
+        value.textContent = format(options[select.selectedIndex]);
+        stepper.dataset.value = select.value;
+        previous.disabled = select.selectedIndex <= 0;
+        next.disabled = select.selectedIndex >= options.length - 1;
+      };
+      const move = direction => {
+        const index = Math.max(0, Math.min(options.length - 1, select.selectedIndex + direction));
+        if (index === select.selectedIndex) return;
+        select.selectedIndex = index;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        update();
+      };
+      previous.addEventListener("click", () => move(-1));
+      next.addEventListener("click", () => move(1));
+      select.addEventListener("change", update);
+      select.classList.add("number-dial-source");
+      select.tabIndex = -1;
+      select.insertAdjacentElement("afterend", stepper);
+      update();
+      return;
+    }
+
     const dial = document.createElement("div");
     dial.className = "number-wheel";
     dial.setAttribute("role", "group");
@@ -442,15 +496,6 @@ function initNumericDials() {
     });
     slots[1].tabIndex = 0;
     slots[1].setAttribute("aria-live", "polite");
-    const format = option => {
-      if (!option) return "";
-      const n = option.value;
-      const isTime = id === "limit" || id === "challengeSeconds";
-      const isMinimum = id === "minWordLength" || id === "lobbyMinLength";
-      if (n === "0") return "制限なし";
-      if (isMinimum && n === "2") return "指定なし";
-      return n + (isTime ? " 秒" : " 文字");
-    };
     const update = () => {
       const index = select.selectedIndex;
       slots.forEach((slot, i) => {
@@ -487,7 +532,6 @@ function initNumericDials() {
     dial.addEventListener("touchstart", event => {
       touchX = event.touches[0]?.clientX ?? null;
     }, { passive: true });
-    // ダイヤル上の縦スワイプをページスクロールに渡さず、値の変更に専有する。
     dial.addEventListener("touchmove", event => {
       if (touchX !== null) event.preventDefault();
     }, { passive: false });
@@ -512,7 +556,6 @@ function initNumericDials() {
     update();
   });
 }
-
 async function initApp() {
   // Header popovers must always start closed after a page load/recovery.
   $("accountPanel")?.classList.add("hidden");
