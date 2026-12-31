@@ -3439,3 +3439,19 @@ body>#challengeFloatingTimer{
   .number-stepper-arrow{min-width:40px;min-height:42px}
   .number-stepper-value{min-height:42px;font-size:16px}
 }
+
+
+/* Hide the original native select after its arrow-stepper is mounted. */
+select.number-dial-source{
+  display:none!important;
+  position:absolute!important;
+  width:0!important;
+  height:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
