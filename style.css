@@ -3356,3 +3356,34 @@ body>#challengeFloatingTimer{
 }
 .home-mode-card.solo-mode-card:hover{border-color:var(--cyan)}
 .home-mode-card.online-mode-card:hover{border-color:#5795ef}
+
+
+/* Stronger home mode contrast: SOLO = deep burgundy, ONLINE = vivid blue. */
+.home-mode-card.solo-mode-card{
+  background:linear-gradient(145deg,
+    color-mix(in srgb,#8f2638 19%,var(--surface)),
+    color-mix(in srgb,#8f2638 10%,var(--surface)));
+  border-color:color-mix(in srgb,#a83249 58%,var(--line));
+}
+.home-mode-card.solo-mode-card .home-mode-number,
+.home-mode-card.solo-mode-card .home-mode-action{color:#b83d52}
+.home-mode-card.solo-mode-card .home-mode-icon{
+  background:color-mix(in srgb,#a83249 19%,transparent);
+  color:#b83d52;
+  border-color:color-mix(in srgb,#a83249 48%,transparent);
+}
+.home-mode-card.solo-mode-card:hover{border-color:#b83d52}
+.home-mode-card.online-mode-card{
+  background:linear-gradient(145deg,
+    color-mix(in srgb,#245fc4 20%,var(--surface)),
+    color-mix(in srgb,#245fc4 10%,var(--surface)));
+  border-color:color-mix(in srgb,#3979dc 58%,var(--line));
+}
+.home-mode-card.online-mode-card .home-mode-number,
+.home-mode-card.online-mode-card .home-mode-action{color:#3979dc}
+.home-mode-card.online-mode-card .home-mode-icon{
+  background:color-mix(in srgb,#3979dc 19%,transparent);
+  color:#3979dc;
+  border-color:color-mix(in srgb,#3979dc 48%,transparent);
+}
+.home-mode-card.online-mode-card:hover{border-color:#3979dc}
