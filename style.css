@@ -3325,3 +3325,34 @@ body>#challengeFloatingTimer{
 /* Header brand: use the same WORD CHAIN mark as the site favicon. */
 .brand-mark{background:none;box-shadow:none;overflow:hidden;padding:0;border-radius:11px;}
 .brand-mark svg{display:block;width:100%;height:100%;}
+
+
+/* Home mode distinction: SOLO = teal, ONLINE = blue. */
+.home-mode-card.solo-mode-card{
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--cyan) 12%,var(--surface)),
+    color-mix(in srgb,var(--cyan) 5%,var(--surface)));
+  border-color:color-mix(in srgb,var(--cyan) 38%,var(--line));
+}
+.home-mode-card.online-mode-card{
+  background:linear-gradient(145deg,
+    color-mix(in srgb,#397fe0 17%,var(--surface)),
+    color-mix(in srgb,#397fe0 7%,var(--surface)));
+  border-color:color-mix(in srgb,#5795ef 42%,var(--line));
+}
+.home-mode-card.solo-mode-card .home-mode-number,
+.home-mode-card.solo-mode-card .home-mode-action{color:var(--cyan)}
+.home-mode-card.online-mode-card .home-mode-number,
+.home-mode-card.online-mode-card .home-mode-action{color:color-mix(in srgb,#5795ef 82%,var(--text))}
+.home-mode-card.solo-mode-card .home-mode-icon{
+  background:color-mix(in srgb,var(--cyan) 17%,transparent);
+  color:var(--cyan);
+  border-color:color-mix(in srgb,var(--cyan) 35%,transparent);
+}
+.home-mode-card.online-mode-card .home-mode-icon{
+  background:color-mix(in srgb,#5795ef 18%,transparent);
+  color:color-mix(in srgb,#5795ef 85%,var(--text));
+  border-color:color-mix(in srgb,#5795ef 38%,transparent);
+}
+.home-mode-card.solo-mode-card:hover{border-color:var(--cyan)}
+.home-mode-card.online-mode-card:hover{border-color:#5795ef}
