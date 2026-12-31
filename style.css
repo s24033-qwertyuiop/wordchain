@@ -3455,3 +3455,85 @@ select.number-dial-source{
   opacity:0!important;
   pointer-events:none!important;
 }
+
+
+/* Visual refresh: richer accent palette with clearer type hierarchy. */
+:root{
+  --accent-violet:#a78bfa;
+  --accent-pink:#f08bb4;
+  --accent-orange:#f0a45b;
+  --accent-green:#5fc9a3;
+  --accent-blue:#68a9ff;
+}
+:root[data-theme=light]{
+  --accent-violet:#7654c8;
+  --accent-pink:#c34e83;
+  --accent-orange:#b96b24;
+  --accent-green:#168765;
+  --accent-blue:#286bd1;
+}
+
+/* Raise the everyday reading size without making the layout bulky. */
+body{font-size:15px}
+.hero-copy p,.screen-heading p{font-size:15px;line-height:1.65}
+h2{font-size:23px}
+h3{font-size:19px}
+label{font-size:12px;letter-spacing:.045em}
+input,select{font-size:15px;min-height:46px}
+.primary-button,.secondary-button{font-size:14px;padding:14px 17px}
+.form-message,.notice{font-size:13px;line-height:1.6}
+.muted-copy{font-size:12px;line-height:1.55}
+.how-list strong{font-size:14px}
+.how-list small,.mode-note small{font-size:12px}
+.player-name{font-size:13px}
+.player-meta{font-size:11px}
+.word-caption{font-size:11px}
+.next-hint{font-size:13px}
+.input-caption{font-size:11px}
+.section-kicker,.eyebrow{font-size:11px}
+.home-footer,.global-footer{font-size:10px}
+
+/* Give each major area its own accent while keeping the same overall theme. */
+.setup-card{border-top:3px solid var(--accent-blue)}
+.info-card{border-top:3px solid var(--accent-violet)}
+.room-card{border-top:3px solid var(--accent-blue)}
+.participants-card{border-top:3px solid var(--accent-green)}
+.play-card{border-top:3px solid var(--accent-violet)}
+.game-players-card{border-top:3px solid var(--accent-orange)}
+.challenge-setup-card,.challenge-play-card{border-top:3px solid var(--accent-pink)}
+.challenge-history-card{border-top:3px solid var(--accent-green)}
+.result-left{border-top:3px solid var(--accent-orange)}
+.result-right{border-top:3px solid var(--accent-blue)}
+.section-kicker{color:var(--accent-violet)}
+.eyebrow{color:var(--accent-blue)}
+.info-card .section-kicker,.challenge-history-heading{color:var(--accent-violet)}
+.room-card .section-kicker,.room-meta strong{color:var(--accent-blue)}
+.participants-card .section-kicker{color:var(--accent-green)}
+.game-players-card .section-kicker{color:var(--accent-orange)}
+.challenge-setup-card .section-kicker,.challenge-play-card .section-kicker{color:var(--accent-pink)}
+
+/* More colorful but restrained surfaces and interactive states. */
+.surface{
+  background:
+    linear-gradient(145deg,color-mix(in srgb,var(--blue) 4%,transparent),transparent 48%),
+    var(--surface);
+}
+.player-row:nth-child(4n+1){border-left:3px solid var(--accent-blue)}
+.player-row:nth-child(4n+2){border-left:3px solid var(--accent-violet)}
+.player-row:nth-child(4n+3){border-left:3px solid var(--accent-green)}
+.player-row:nth-child(4n){border-left:3px solid var(--accent-orange)}
+.how-list li:nth-child(4n+1)>span{color:var(--accent-blue)}
+.how-list li:nth-child(4n+2)>span{color:var(--accent-violet)}
+.how-list li:nth-child(4n+3)>span{color:var(--accent-green)}
+.how-list li:nth-child(4n)>span{color:var(--accent-orange)}
+.mode-icon{background:color-mix(in srgb,var(--accent-violet) 16%,transparent);color:var(--accent-violet)}
+.timer-box{border-color:color-mix(in srgb,var(--accent-blue) 32%,var(--line))}
+.number-stepper-value{border-color:color-mix(in srgb,var(--accent-violet) 34%,var(--line))}
+.number-stepper-arrow:hover:not(:disabled){border-color:var(--accent-blue);color:var(--accent-blue)}
+input:focus,select:focus{border-color:var(--accent-violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-violet) 17%,transparent)}
+.secondary-button:hover:not(:disabled){border-color:var(--accent-violet);background:color-mix(in srgb,var(--accent-violet) 8%,var(--surface2))}
+@media(max-width:480px){
+  .hero-copy p,.screen-heading p{font-size:14px}
+  label{font-size:12px}
+  .primary-button,.secondary-button{font-size:14px}
+}
